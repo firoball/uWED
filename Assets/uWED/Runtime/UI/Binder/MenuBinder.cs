@@ -7,6 +7,7 @@ using uWED.Runtime.Core.Utilities;
 using uWED.Runtime.Platform;
 using uWED.Runtime.UI.EventBus;
 using uWED.Runtime.UI.Help;
+using uWED.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.View2D;
 
 namespace uWED.Runtime.UI.Binder
@@ -16,9 +17,11 @@ namespace uWED.Runtime.UI.Binder
         private Label m_gridSizeValue;
         private Label m_angleSizeValue;
 
-        public MenuBinder(EditorView ev, EditorHelp eh, VisualElement menuParent, Action onEditorClose)
+        public MenuBinder(EditorView ev, EditorHelp eh, VisualElement menuParent, Action onEditorClose,
+            VisualTreeAsset manipulatorUxml, VisualElement windowParent, IManipulatorSettings settings)
         {
             BindFileMenu(menuParent, onEditorClose);
+            BindTemplatesMenu(menuParent, manipulatorUxml, windowParent, settings);
             BindEditorMode(ev, eh, menuParent);
             BindSnapControl(ev, menuParent);
             BindHelpButton(eh, menuParent);
@@ -39,6 +42,32 @@ namespace uWED.Runtime.UI.Binder
             }
             else
                 Debug.LogError("Element 'fileMenu' not found.");
+        }
+
+        // The window is created here, once; each menu entry opens it on one Template type. The menu stays
+        // hidden unless an extension registered an ITemplateWindowProvider.
+        private void BindTemplatesMenu(VisualElement parent, VisualTreeAsset uxml, VisualElement windowParent, IManipulatorSettings settings)
+        {
+            if (parent.Q("templates") is not MenuButton templatesMenu)
+            {
+                Debug.LogError("Element 'templates' not found.");
+                return;
+            }
+
+            if (!ServiceLocator.TryGet<ITemplateWindowProvider>(out var provider) || !ServiceLocator.TryGet<IMapUsageProvider>(out var usage))
+            {
+                templatesMenu.style.display = DisplayStyle.None;
+                return;
+            }
+
+            ITemplateWindow window = provider.Create(uxml, settings);
+            windowParent.Add(window.Element);
+
+            for (int i = 0; i < provider.TemplateTypes.Count; i++)
+            {
+                int typeIndex = i;
+                templatesMenu.menu.AppendAction(provider.TemplateTypes[i], _ => window.Open(usage, typeIndex));
+            }
         }
 
         private void BindEditorMode(EditorView ev, EditorHelp eh, VisualElement parent)

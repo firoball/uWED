@@ -49,6 +49,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
                 Sanitizer = m_templateRegistry.Sanitizer,
                 VisibleRowCount = 6,
                 AllowDelete = false,
+                AddTooltip = "Create a new empty Template",
             };
             m_templateCombo.RegisterValueChangedCallback(OnTemplateComboValueChanged);
             m_templateCombo.AddToClassList("manip-picker-dropdown");
@@ -62,7 +63,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         }
 
         /// <summary>An ordinary row selection of a registered Template just becomes current; a confirmed
-        /// "+" (a candidate not yet registered) is persisted as a clone of the current Template.</summary>
+        /// "+" (a candidate not yet registered) is persisted as a new empty Template.</summary>
         void OnTemplateComboValueChanged(ChangeEvent<WayTemplate> evt)
         {
             var newValue = evt.newValue;
@@ -73,7 +74,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             }
 
             m_templateRegistry.Choices.Remove(newValue);
-            m_currentTemplate = m_templateRegistry.Clone(m_currentTemplate, newValue.Name);
+            m_currentTemplate = m_templateRegistry.Create(newValue.Name);
             m_templateCombo.SetValueWithoutNotify(m_currentTemplate);
             m_templateCombo.Refresh();
         }

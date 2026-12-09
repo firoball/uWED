@@ -26,11 +26,16 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// <summary>Short explanatory text shown below the fields, or null.</summary>
         public string Note { get; }
 
+        /// <summary>Captions replacing a property's name, keyed by property name; null if every property is
+        /// captioned with its own name.</summary>
+        public IReadOnlyDictionary<string, string> Labels { get; }
+
         /// <summary>Creates a group of properties, laid out in columns columns; clearAllButton adds a button
         /// that sets every bool property of the group to false. placeholders lists properties shown as
-        /// disabled rows, note is shown below the fields.</summary>
+        /// disabled rows, note is shown below the fields, labels replaces the captions of the properties it
+        /// names.</summary>
         public TemplatePropertyGroup(string title, IReadOnlyList<string> properties, int columns = 1, bool clearAllButton = false,
-            IReadOnlyList<string> placeholders = null, string note = null)
+            IReadOnlyList<string> placeholders = null, string note = null, IReadOnlyDictionary<string, string> labels = null)
         {
             Title = title;
             Properties = properties;
@@ -38,6 +43,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             ClearAllButton = clearAllButton;
             Placeholders = placeholders;
             Note = note;
+            Labels = labels;
         }
     }
 }

@@ -38,7 +38,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         // Instance name -> number of Segments carrying it, as last handed to SetCountByName.
         IReadOnlyDictionary<string, int> m_countByName;
 
-        /// <summary>Builds the window against the given collaborators - Choices and Clone (the picker's
+        /// <summary>Builds the window against the given collaborators - Choices and Create (the picker's
         /// "+") read from templateRegistry directly; Segment→Template resolution (including the
         /// no-match-yet default policy) goes through templateResolver instead, which wraps that same
         /// registry.</summary>
@@ -101,7 +101,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
                 // Choices/ItemFactory/Sanitizer read straight off the registry, which implements
                 // IGenericNameProvider<WallTemplate> for exactly this purpose - the registry's ItemFactory
                 // stays in-memory only (see TemplateRegistry.BuildTransientCandidate); the real persist-on-Add
-                // is committed separately in OnTemplateComboValueChanged via TemplateRegistry.Clone.
+                // is committed separately in OnTemplateComboValueChanged via TemplateRegistry.Create.
                 Choices = m_templateRegistry.Choices,
                 ItemFactory = m_templateRegistry.ItemFactory,
                 Sanitizer = m_templateRegistry.Sanitizer,
@@ -114,6 +114,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
                 // A WallTemplate can be shared by many Segments (resolved by Name), and deletion needs a
                 // deliberate design for that - not implemented, so the picker's own remove action stays off.
                 AllowDelete = false,
+                AddTooltip = "Create a new empty Template",
             };
             m_templateCombo.RegisterValueChangedCallback(OnTemplateComboValueChanged);
             m_templateCombo.AddToClassList("manip-picker-dropdown");
@@ -169,8 +170,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
 
         /// <summary>Distinguishes an ordinary row selection (already-registered Template) from a
         /// confirmed "+" (a candidate not yet in TemplateRegistry.ByName), and for the latter, persists
-        /// and registers it via TemplateRegistry.Clone - sourced from m_currentTemplate, not
-        /// evt.previousValue, which does not reliably reflect the Template LoadValues resolved.</summary>
+        /// and registers it as a new empty Template via TemplateRegistry.Create.</summary>
         void OnTemplateComboValueChanged(ChangeEvent<WallTemplate> evt)
         {
             var newValue = evt.newValue;
@@ -182,7 +182,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             }
 
             m_templateRegistry.Choices.Remove(newValue);
-            SelectTemplate(m_templateRegistry.Clone(m_currentTemplate, newValue.Name));
+            SelectTemplate(m_templateRegistry.Create(newValue.Name));
         }
 
         /// <summary>Makes template the selected one: shows it in the picker and rebinds the Template tabs to it.</summary>

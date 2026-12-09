@@ -25,6 +25,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly List<PropertyInfo> m_boolProperties = new();
         readonly List<NumberStepperField> m_floatSteppers = new();
         readonly List<NumberStepperField> m_integerSteppers = new();
+        readonly IReadOnlyDictionary<string, string> m_labels;
         TemplateEditSession m_session;
         bool m_refreshing;
 
@@ -32,10 +33,12 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// given order. Names that don't resolve to a supported property are logged and skipped. With
         /// columns above 1 the fields flow in that many columns. With clearAllButton a button above the
         /// fields sets every bool property of the panel to false. Each name in placeholders is shown as a
-        /// disabled row without a property behind it, and note as a muted text below the fields.</summary>
+        /// disabled row without a property behind it, and note as a muted text below the fields. labels
+        /// replaces the caption of the properties it names, which is otherwise the property name.</summary>
         public TemplatePropertyPanel(Type templateType, IReadOnlyList<string> propertyNames, int columns = 1, bool clearAllButton = false,
-            IReadOnlyList<string> placeholders = null, string note = null)
+            IReadOnlyList<string> placeholders = null, string note = null, IReadOnlyDictionary<string, string> labels = null)
         {
+            m_labels = labels;
             if (columns > 1)
             {
                 style.flexDirection = FlexDirection.Row;
@@ -126,6 +129,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_refreshing = false;
         }
 
+        string LabelOf(PropertyInfo info) => m_labels != null && m_labels.TryGetValue(info.Name, out var label) ? label : info.Name;
+
         VisualElement BuildField(PropertyInfo info)
         {
             Type type = info.PropertyType;
@@ -192,14 +197,14 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         VisualElement BuildToggle(PropertyInfo info)
         {
-            var toggle = new Toggle { text = info.Name };
+            var toggle = new Toggle { text = LabelOf(info) };
             Wire(info, toggle);
             return toggle;
         }
 
         VisualElement BuildRow<TValue>(PropertyInfo info, BaseField<TValue> field)
         {
-            var row = BuildLabeledRow(info.Name, field);
+            var row = BuildLabeledRow(LabelOf(info), field);
             Wire(info, field);
             return row;
         }
@@ -244,7 +249,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             };
 
             m_refreshers.Add(() => stepper.Value = Convert.ToSingle(info.GetValue(m_session.Current)));
-            return BuildLabeledRow(info.Name, stepper);
+            return BuildLabeledRow(LabelOf(info), stepper);
         }
 
         /// <summary>Text row: input is run through NameSanitizer on every change.</summary>
@@ -269,7 +274,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             });
 
             m_refreshers.Add(() => field.SetValueWithoutNotify(ReadValue<string>(info)));
-            return BuildLabeledRow(info.Name, field);
+            return BuildLabeledRow(LabelOf(info), field);
         }
 
         void Wire<TValue>(PropertyInfo info, BaseField<TValue> field)

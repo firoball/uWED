@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Runtime.Core.Map.Container;
 using uWED.Runtime.Core.Map.IO;
+using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.Core.Model;
 using uWED.Runtime.Core.Modes;
 using uWED.Runtime.Platform;
@@ -10,7 +12,7 @@ using uWED.Runtime.UI.EventBus;
 
 namespace uWED.Runtime.UI.View2D
 {
-    public class EditorManipulator : MouseManipulator
+    public class EditorManipulator : MouseManipulator, uWED.Runtime.UI.Manipulator.IMapUsageProvider
     {
         private MapData m_mapData; //TODO: move to EditorView?
         private EditorStatus.Construct m_constructMode;
@@ -254,6 +256,21 @@ namespace uWED.Runtime.UI.View2D
             return m_mapData.Max();
         }
         
+        /// <inheritdoc/>
+        public IReadOnlyDictionary<string, int> GetNameCounts(Type dataType)
+        {
+            if (dataType == typeof(Segment))
+                return m_mapData.GetSegmentNames();
+            if (dataType == typeof(Region))
+                return m_mapData.GetRegionNames();
+            if (dataType == typeof(MapObject))
+                return m_mapData.GetObjectNames();
+            if (dataType == typeof(Way))
+                return m_mapData.GetWayNames();
+
+            return new Dictionary<string, int>();
+        }
+
         private void OnLoadMap(IMapLoader loader, string name)
         {
             if (loader != null && !string.IsNullOrWhiteSpace(name))

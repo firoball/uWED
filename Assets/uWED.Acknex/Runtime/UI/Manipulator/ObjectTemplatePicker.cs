@@ -55,7 +55,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         /// <summary>The Template currently selected, typed.</summary>
         public T Selected => m_current;
 
-        /// <summary>Builds the picker against registry (Choices and the "+" clone) and resolver (Name to
+        /// <summary>Builds the picker against registry (Choices and the "+" creation) and resolver (Name to
         /// Template). selectionChanged is invoked after the user picks or adds a Template.</summary>
         public ObjectTemplatePicker(TemplateRegistry<T> registry, TemplateResolver<T> resolver, System.Action selectionChanged)
         {
@@ -80,6 +80,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
                 DetailVisibleRowCount = 3,
                 // A Template can be shared by many objects (resolved by Name); deletion is not supported.
                 AllowDelete = false,
+                AddTooltip = "Create a new empty Template",
             };
             m_combo.RegisterValueChangedCallback(OnComboValueChanged);
             m_combo.AddToClassList("manip-picker-dropdown");
@@ -116,7 +117,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         public void Refresh() => m_combo.Refresh();
 
         /// <summary>Ordinary selection of a registered Template just becomes current; a confirmed "+"
-        /// (a candidate not yet in the registry) is persisted as a clone of the current Template.</summary>
+        /// (a candidate not yet in the registry) is persisted as a new empty Template.</summary>
         void OnComboValueChanged(ChangeEvent<T> evt)
         {
             var newValue = evt.newValue;
@@ -127,7 +128,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             else
             {
                 m_registry.Choices.Remove(newValue);
-                m_current = m_registry.Clone(m_current, newValue.Name);
+                m_current = m_registry.Create(newValue.Name);
                 m_combo.SetValueWithoutNotify(m_current);
                 m_combo.Refresh();
             }

@@ -34,10 +34,10 @@ namespace uWED.Acknex.Runtime.Registry
         /// <summary>Live, mutable view of every registered T - the same list instance across calls.</summary>
         public IList<T> Choices => m_choices;
 
-        /// <summary>Builds an unpersisted, unregistered in-memory copy of previous (or a blank
-        /// instance if previous is null) named text. Never touches storage or ByName/Choices - a
-        /// GenericComboBoxField&lt;T&gt; calls this on every keystroke to test whether Add should be
-        /// enabled, so it must stay side-effect-free; a confirmed Add is committed separately via Clone.</summary>
+        /// <summary>Builds an unpersisted, unregistered, blank in-memory T named text. Never touches
+        /// storage or ByName/Choices - a GenericComboBoxField&lt;T&gt; calls this on every keystroke to
+        /// test whether Add should be enabled, so it must stay side-effect-free; a confirmed Add is
+        /// committed separately via Create.</summary>
         public Func<string, T, T> ItemFactory { get; } = BuildTransientCandidate;
 
         /// <summary>Normalizes typed text into a legal WDL identifier before Add/selection logic sees it.</summary>
@@ -105,6 +105,18 @@ namespace uWED.Acknex.Runtime.Registry
             var template = Register(m_storage.Create<T>(NameSanitizer.Sanitize(name)));
             ListChanged?.Invoke();
             return template;
+        }
+
+        /// <summary>Removes template from ByName and Choices and deletes its backing storage entry.
+        /// Raises ListChanged. Instances still carrying the Name resolve to a new blank Template.</summary>
+        public void Delete(T template)
+        {
+            if (m_byName.TryGetValue(template.Name, out var registered) && registered == template)
+                m_byName.Remove(template.Name);
+            m_choices.Remove(template);
+
+            m_storage.Delete(template);
+            ListChanged?.Invoke();
         }
 
         /// <summary>Re-reads every T from storage, rebuilding both views from scratch and raising
@@ -207,9 +219,9 @@ namespace uWED.Acknex.Runtime.Registry
             return template;
         }
 
-        static T BuildTransientCandidate(string text, T previous)
+        static T BuildTransientCandidate(string text, T _)
         {
-            var candidate = previous != null ? UnityEngine.Object.Instantiate(previous) : ScriptableObject.CreateInstance<T>();
+            var candidate = ScriptableObject.CreateInstance<T>();
             candidate.Name = text;
             return candidate;
         }

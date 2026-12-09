@@ -7,6 +7,9 @@
         <ui:VisualElement name="editorMode" class="uwed-toolbar-group">
             <ui:DropdownField choices="Objects,Segments,Regions,Ways" name="editorModes" tooltip="Activate different editor modes" index="0" class="uwed-editor-mode"/>
         </ui:VisualElement>
+        <ui:VisualElement name="templateMenu" class="uwed-toolbar-group">
+            <UI.Controls.MenuButton name="templates" tooltip="Edit Templates" text="Templates" style="height: 23px" use-default-menu-appearance="true"/>
+        </ui:VisualElement>
         <ui:VisualElement name="editorView" class="uwed-editor-view">
             <ui:Button text="Construct" parse-escape-sequences="true" display-tooltip-when-elided="true" name="construct" tooltip="Activate construction view" class="uwed-view-button"/>
             <ui:Button text="Design" parse-escape-sequences="true" display-tooltip-when-elided="true" name="design" tooltip="Activate designer view" class="uwed-view-button"/>

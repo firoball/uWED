@@ -45,7 +45,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         // base.LoadValues, before this override's own code runs) see it already resolved.
         RegionTemplate m_currentTemplate;
 
-        /// <summary>Builds the window against the given collaborators - Choices and Clone (the picker's
+        /// <summary>Builds the window against the given collaborators - Choices and Create (the picker's
         /// "+") read from templateRegistry directly; Segment/Region→Template resolution (including the
         /// no-match-yet default policy) goes through templateResolver instead, which wraps that same
         /// registry.</summary>
@@ -133,7 +133,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
                 // IGenericNameProvider<RegionTemplate> for exactly this purpose - the registry's
                 // ItemFactory stays in-memory only (see TemplateRegistry.BuildTransientCandidate); the real
                 // persist-on-Add is committed separately in OnTemplateComboValueChanged via
-                // TemplateRegistry.Clone.
+                // TemplateRegistry.Create.
                 Choices = m_templateRegistry.Choices,
                 ItemFactory = m_templateRegistry.ItemFactory,
                 Sanitizer = m_templateRegistry.Sanitizer,
@@ -144,6 +144,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
                 // A RegionTemplate can be shared by many Regions (resolved by Name), and deletion needs a
                 // deliberate design for that - not implemented, so the picker's own remove action stays off.
                 AllowDelete = false,
+                AddTooltip = "Create a new empty Template",
             };
             m_templateCombo.RegisterValueChangedCallback(OnTemplateComboValueChanged);
             m_templateCombo.AddToClassList("manip-picker-dropdown");
@@ -283,8 +284,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
 
         /// <summary>Distinguishes an ordinary row selection (already-registered Template) from a
         /// confirmed "+" (a candidate not yet in TemplateRegistry.ByName), and for the latter, persists
-        /// and registers it via TemplateRegistry.Clone - sourced from m_currentTemplate, not
-        /// evt.previousValue, which does not reliably reflect the Template LoadValues resolved.</summary>
+        /// and registers it as a new empty Template via TemplateRegistry.Create.</summary>
         void OnTemplateComboValueChanged(ChangeEvent<RegionTemplate> evt)
         {
             var newValue = evt.newValue;
@@ -297,7 +297,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             }
 
             m_templateRegistry.Choices.Remove(newValue);
-            SelectTemplate(m_templateRegistry.Clone(m_currentTemplate, newValue.Name));
+            SelectTemplate(m_templateRegistry.Create(newValue.Name));
         }
 
         protected override void LoadValues(Region copy)

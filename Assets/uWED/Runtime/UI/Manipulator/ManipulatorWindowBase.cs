@@ -29,7 +29,6 @@ namespace uWED.Runtime.UI.Manipulator
         Button m_cancelButton;
         Button m_okButton;
         TabView m_tabView;
-        bool m_tabbingBackwards;
 
         VisualElement m_typeSelectorRow;
         DropdownField m_typeSelector;
@@ -153,25 +152,10 @@ namespace uWED.Runtime.UI.Manipulator
                 else if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter) { Apply(); evt.StopPropagation(); }
             });
 
-            m_manipRoot.RegisterCallback<KeyDownEvent>(evt =>
-            {
-                if (evt.keyCode == KeyCode.Tab)
-                    m_tabbingBackwards = evt.shiftKey;
-            }, TrickleDown.TrickleDown);
-
-            // Focus trap: default Tab navigation runs untouched (so in-window
-            // tabbing behaves normally); if it ever lands outside m_manipRoot
-            // (only possible at the very first/last field), wrap around to the
-            // first control (Tab) or the last one (Shift+Tab).
-            // Registered on the panel root, not m_manipRoot, since the escaping
-            // element is by definition not a descendant of m_manipRoot anymore.
-            RegisterCallback<AttachToPanelEvent>(evt =>
-                evt.destinationPanel?.visualTree.RegisterCallback<FocusInEvent>(OnPanelFocusIn, TrickleDown.TrickleDown));
-            RegisterCallback<DetachFromPanelEvent>(evt =>
-                evt.originPanel?.visualTree.UnregisterCallback<FocusInEvent>(OnPanelFocusIn, TrickleDown.TrickleDown));
+            new FocusTrap(this, m_manipRoot);
 
             PopulateContent(m_contentContainer);
-            instance.Query<ScrollView>().ForEach(RemoveScrollbarsFromFocusOrder);
+            FocusTrap.ExcludeScrollbars(instance);
             Add(instance);
         }
 
@@ -314,39 +298,6 @@ namespace uWED.Runtime.UI.Manipulator
                 if (stepper.ClassListContains(AngleStepperClass) == angle)
                     stepper.Step = step;
             });
-        }
-
-        void OnPanelFocusIn(FocusInEvent evt)
-        {
-            if (m_manipRoot.style.display != DisplayStyle.Flex) return;
-            if (evt.target is VisualElement target && target != m_manipRoot && !m_manipRoot.Contains(target))
-                FocusEdgeControl(m_tabbingBackwards);
-        }
-
-        /// <summary>Takes a ScrollView and its scrollbars (sliders and buttons) out of the Tab order. The
-        /// controls placed inside the ScrollView stay Tab stops.</summary>
-        static void RemoveScrollbarsFromFocusOrder(ScrollView scroll)
-        {
-            scroll.focusable = false;
-            scroll.Query<Scroller>().ForEach(scroller =>
-            {
-                scroller.focusable = false;
-                scroller.Query<VisualElement>().ForEach(element => element.focusable = false);
-            });
-        }
-
-        /// <summary>Focuses the first (or, if last is set, the last) control of the window that can take
-        /// focus through the Tab key. Falls back to the window root if there is none.</summary>
-        void FocusEdgeControl(bool last)
-        {
-            VisualElement edge = null;
-            m_manipRoot.Query<VisualElement>().ForEach(element =>
-            {
-                if (element != m_manipRoot && element.tabIndex >= 0 && element.canGrabFocus && (last || edge == null))
-                    edge = element;
-            });
-
-            (edge ?? m_manipRoot).Focus();
         }
 
         /// <summary>Linear step size currently set in the settings bar.</summary>

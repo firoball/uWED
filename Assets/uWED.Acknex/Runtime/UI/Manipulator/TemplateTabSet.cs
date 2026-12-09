@@ -22,6 +22,12 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         /// <summary>Raised with true when editing begins and false when it ends or the set is rebound.</summary>
         event Action<bool> EditingChanged;
 
+        /// <summary>True while the bound Template is being edited and a field differs from the saved value.</summary>
+        bool IsDirty { get; }
+
+        /// <summary>Raised when IsDirty may have changed: after an edit, Apply, Discard or rebinding.</summary>
+        event Action DirtyChanged;
+
         /// <summary>Raised when the saved values of the bound Template changed: after Apply, or because
         /// something else (e.g. the Inspector) edited it.</summary>
         event Action Changed;
@@ -62,6 +68,12 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         public event Action<bool> EditingChanged;
 
         /// <inheritdoc/>
+        public bool IsDirty => m_session != null && m_session.IsEditing && m_session.IsDirty;
+
+        /// <inheritdoc/>
+        public event Action DirtyChanged;
+
+        /// <inheritdoc/>
         public event Action Changed;
 
         /// <summary>Builds one tab per group. registry persists applied edits, resolver and usageNoun
@@ -90,9 +102,12 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             if (m_session != null)
             {
                 m_session.StateChanged += () => EditingChanged?.Invoke(m_session != null && m_session.IsEditing);
+                m_session.StateChanged += () => DirtyChanged?.Invoke();
+                m_session.Edited += () => DirtyChanged?.Invoke();
             }
 
             EditingChanged?.Invoke(false);
+            DirtyChanged?.Invoke();
 
             string usageText = BuildUsageText(template, openName, countByName);
             foreach (var tab in m_tabs)

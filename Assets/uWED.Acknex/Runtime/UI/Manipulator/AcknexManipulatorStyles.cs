@@ -53,6 +53,29 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         /// <summary>Modifier of a TemplateBarButton that marks a toggled-on state (pressed look).</summary>
         public const string TemplateBarButtonActive = "acknex-template-bar-button--active";
 
+        /// <summary>Panel of the Template window, wider than a Manipulator panel.</summary>
+        public const string TemplateWindowPanel = "acknex-template-window";
+        /// <summary>Split view of the Template window holding the list and the editor.</summary>
+        public const string TemplateWindowSplit = "acknex-template-window-split";
+        /// <summary>Pane of the Template window's split view.</summary>
+        public const string TemplateWindowPane = "acknex-template-window-pane";
+        /// <summary>Title of the Template window's detail side.</summary>
+        public const string TemplateTitle = "acknex-template-title";
+        /// <summary>Detail side of the Template window (Name row, note, step bar, tabs).</summary>
+        public const string TemplateDetail = "acknex-template-detail";
+        /// <summary>Row of the Template window holding a text field and its button.</summary>
+        public const string TemplateFieldRow = "acknex-template-field-row";
+        /// <summary>Modifier of a Template row whose Template no instance in the open map uses.</summary>
+        public const string TemplateRowUnused = "acknex-template-row-unused";
+        /// <summary>Status line of the Template window.</summary>
+        public const string TemplateWindowStatus = "acknex-template-window-status";
+        /// <summary>Overlay covering the Template window content while a confirmation is shown.</summary>
+        public const string TemplateConfirm = "acknex-template-confirm";
+        /// <summary>Box with the message and buttons of a TemplateConfirm overlay.</summary>
+        public const string TemplateConfirmBox = "acknex-template-confirm-box";
+        /// <summary>Button row of a TemplateConfirmBox.</summary>
+        public const string TemplateConfirmButtons = "acknex-template-confirm-buttons";
+
         static StyleSheet s_styleSheet;
 
         /// <summary>Adds this stylesheet to target's styleSheets, loading and caching it from Resources on

@@ -71,7 +71,9 @@ namespace uWED.Runtime.Bootstrap
             dialogContainer.Add(EditorHelp);
             inspector?.Add(statisticsPanel);
 
-            MenuBinder menuBinder = new MenuBinder(EditorView, EditorHelp, menu, closeAction);
+            ServiceLocator.Register(EditorView.MapUsage);
+
+            MenuBinder menuBinder = new MenuBinder(EditorView, EditorHelp, menu, closeAction, m_manipulatorUxml, dialogContainer, settings);
             InspectorBinder inspectorBinder = new InspectorBinder(Root, InfoPanel, MeshPreviewPanel, statisticsPanel);
             ManipulatorBinder manipulatorBinder = new ManipulatorBinder(m_manipulatorUxml, dialogContainer, settings);
             KeyBinder keyBinder = new KeyBinder(Root);

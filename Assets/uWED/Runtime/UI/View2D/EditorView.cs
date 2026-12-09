@@ -18,6 +18,9 @@ namespace uWED.Runtime.UI.View2D
 
         public EditorInterface Interface => m_interface;
 
+        /// <summary>The open map's name usage and selection.</summary>
+        public uWED.Runtime.UI.Manipulator.IMapUsageProvider MapUsage => m_editorManipulator;
+
         public EditorView()
         {
             m_enableSnapping = true;
