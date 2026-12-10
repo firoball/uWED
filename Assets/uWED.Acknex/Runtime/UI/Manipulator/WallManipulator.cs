@@ -29,6 +29,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         const string UsageNoun = "segment";
 
         readonly TemplateTabSet<WallTemplate> m_templateTabs;
+        NameTextureSlot m_textureSlot;
 
         // Resolved once per Open() in LoadValues, valid until the next LoadValues/WriteBack - avoids a
         // second by-name lookup in WriteBack and lets LoadTextureInfo (called from inside
@@ -66,6 +67,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             m_templateTabs.CloneRequested += CloneCurrentTemplate;
             m_templateTabs.EditingChanged += editing => m_templateCombo.SetEnabled(!editing);
             m_templateTabs.Changed += m_templateCombo.Refresh;
+            m_templateTabs.DirtyChanged += RefreshTextureInfo;
 
             foreach (var tab in m_templateTabs.Tabs)
             {
@@ -236,15 +238,24 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             m_templateTabs.Apply(); // confirming the window also applies pending Template edits
         }
 
+        /// <summary>Shows the Texture of the Template as the tabs hold it, including pending edits.</summary>
+        void RefreshTextureInfo() => ShowTexture((m_templateTabs.CurrentTemplate as WallTemplate)?.Texture);
+
+        void ShowTexture(TextureTemplate texture)
+        {
+            if (m_textureSlot == null)
+                return;
+
+            m_textureSlot.TextureHintValue.style.display = DisplayStyle.None;
+            TextureReferenceDetailView.ShowInSlot(m_textureSlot, texture);
+        }
+
         /// <summary>Shows the resolved Template's Texture (if any) in the base texture slot, in place of
         /// the base class's permanent placeholder text.</summary>
         protected override void LoadTextureInfo(NameTextureSlot slot, Segment copy)
         {
-            var texture = m_currentTemplate?.Texture;
-            slot.TextureNameValue.text = texture?.Name ?? "-";
-            slot.ScaleValue.text = texture?.Template != null
-                ? $"Scale X/Y: {texture.Template.Scale_x:0.###} / {texture.Template.Scale_y:0.###}"
-                : "Scale X/Y: -";
+            m_textureSlot = slot;
+            ShowTexture(m_currentTemplate?.Texture);
         }
 
         /// <summary>nameProvider.Choices carries every Segment's current Name in the map, handed fresh on

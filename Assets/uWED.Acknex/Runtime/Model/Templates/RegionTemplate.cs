@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using uWED.Acknex.Runtime.Model.Instances;
 
 namespace uWED.Acknex.Runtime.Model.Templates
 {
@@ -17,12 +16,12 @@ namespace uWED.Acknex.Runtime.Model.Templates
         public const float DefaultClipDist = 1000f;
 
         [SerializeField] RegionTemplate m_below;
-        [SerializeReference] TextureInstance m_floorTex;
-        [SerializeReference] TextureInstance m_ceilTex;
-        [SerializeReference] TextureInstance m_texture1;
-        [SerializeReference] TextureInstance m_texture2;
-        [SerializeReference] TextureInstance m_texture3;
-        [SerializeReference] TextureInstance m_texture4;
+        [SerializeField] TextureTemplate m_floorTex;
+        [SerializeField] TextureTemplate m_ceilTex;
+        [SerializeField] TextureTemplate m_texture1;
+        [SerializeField] TextureTemplate m_texture2;
+        [SerializeField] TextureTemplate m_texture3;
+        [SerializeField] TextureTemplate m_texture4;
         [SerializeField] ThingTemplate m_genius;
         [SerializeField] float m_floorHgt;
         [SerializeField] float m_ceilHgt;
@@ -44,17 +43,17 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// <summary>Region below this one.</summary>
         public RegionTemplate Below { get => m_below; set => m_below = value; }
         /// <summary>Floor texture.</summary>
-        public TextureInstance Floor_tex { get => m_floorTex; set => m_floorTex = value; }
+        public TextureTemplate Floor_tex { get => m_floorTex; set => m_floorTex = value; }
         /// <summary>Ceiling texture.</summary>
-        public TextureInstance Ceil_tex { get => m_ceilTex; set => m_ceilTex = value; }
+        public TextureTemplate Ceil_tex { get => m_ceilTex; set => m_ceilTex = value; }
         /// <summary>Additional texture slot 1.</summary>
-        public TextureInstance Texture1 { get => m_texture1; set => m_texture1 = value; }
+        public TextureTemplate Texture1 { get => m_texture1; set => m_texture1 = value; }
         /// <summary>Additional texture slot 2.</summary>
-        public TextureInstance Texture2 { get => m_texture2; set => m_texture2 = value; }
+        public TextureTemplate Texture2 { get => m_texture2; set => m_texture2 = value; }
         /// <summary>Additional texture slot 3.</summary>
-        public TextureInstance Texture3 { get => m_texture3; set => m_texture3 = value; }
+        public TextureTemplate Texture3 { get => m_texture3; set => m_texture3 = value; }
         /// <summary>Additional texture slot 4.</summary>
-        public TextureInstance Texture4 { get => m_texture4; set => m_texture4 = value; }
+        public TextureTemplate Texture4 { get => m_texture4; set => m_texture4 = value; }
         /// <summary>The Thing/Actor Template driving this Region's behavior. ActorTemplate : ThingTemplate, so either fits here.</summary>
         public ThingTemplate Genius { get => m_genius; set => m_genius = value; }
         /// <summary>Floor height.</summary>

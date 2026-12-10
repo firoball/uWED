@@ -4,8 +4,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
     /// <summary>
     /// Which TextureTemplate properties are shown, and how they are grouped. Shared by every host of the
-    /// Template fields (Template window, Inspector). Asset references (Bmaps, Flic, Model, Font, Sound,
-    /// Attach) are shown as disabled placeholders until the asset manager exists. Title is left as a
+    /// Template fields (Template window, Inspector). Asset references (Bmaps, Flic, Model, Font, Sound)
+    /// are shown as disabled placeholders until the asset manager exists. Title is left as a
     /// placeholder too: the text fields sanitize their input into identifiers. Scycle is not shown:
     /// Scycles carries the per-cycle values. The Flags and Geometry notes cover the properties known only
     /// as WDL keywords.
@@ -31,8 +31,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 }, showPreview: true),
             new TemplatePropertyGroup("Geometry", new[]
             {
-                "Scale_x", "Scale_y", "Pos_x", "Pos_y", "Far_dist", "Far_color", "Map_color",
-            }, placeholders: new[] { "Font", "Attach", "Title" },
+                "Scale_x", "Scale_y", "Pos_x", "Pos_y", "Far_dist", "Far_color", "Map_color", "Attach",
+            }, placeholders: new[] { "Font", "Title" },
                 note: "Far_dist, Far_color and Map_color are keywords of the WDL texture block; their meaning is not documented."),
             new TemplatePropertyGroup("Light", new[] { "Ambient", "Albedo", "Radiance" }),
             new TemplatePropertyGroup("Sound", new[] { "Svol", "Sdist", "Svdist", "Scycles" },

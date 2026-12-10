@@ -110,6 +110,11 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             };
             tabs.EditingChanged += editing => picker.SetEnabled(!editing);
             tabs.Changed += picker.Refresh;
+            tabs.DirtyChanged += () =>
+            {
+                if (ReferenceEquals(tabs, ActiveTabs))
+                    ShowTexture((tabs.CurrentTemplate as BaseObjectTemplate)?.Texture);
+            };
 
             foreach (var tab in tabs.Tabs)
             {
@@ -222,11 +227,16 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             m_slot = slot;
             m_loadedCopy = copy;
 
-            var texture = ActivePicker?.Current?.Texture;
-            slot.TextureNameValue.text = texture?.Name ?? "-";
-            slot.ScaleValue.text = texture?.Template != null
-                ? $"Scale X/Y: {texture.Template.Scale_x:0.###} / {texture.Template.Scale_y:0.###}"
-                : "Scale X/Y: -";
+            ShowTexture(ActivePicker?.Current?.Texture);
+        }
+
+        void ShowTexture(TextureTemplate texture)
+        {
+            if (m_slot == null)
+                return;
+
+            m_slot.TextureHintValue.style.display = DisplayStyle.None;
+            TextureReferenceDetailView.ShowInSlot(m_slot, texture);
         }
 
         void RefreshTextureInfo()

@@ -4,9 +4,8 @@ namespace uWED.Runtime.UI.Manipulator
 {
     /// <summary>
     /// Generic texture reference: a name plus a direct Unity texture and its
-    /// dimensions. Not Acknex-specific - existing Manipulators (Wall/Region/
-    /// Thing/Actor) use this as a plain convenience slot, independent of any
-    /// Acknex-specific texture data (see uWED.Acknex's TextureInstance).
+    /// dimensions. Not Acknex-specific - a plain convenience slot, independent of
+    /// any Acknex-specific texture data.
     /// </summary>
     [Serializable]
     public class Texture

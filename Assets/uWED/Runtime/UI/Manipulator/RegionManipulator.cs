@@ -24,7 +24,6 @@ namespace uWED.Runtime.UI.Manipulator
         protected override bool UsesAngleStep => false;
 
         IGenericNameProvider<string> m_nameProvider = new SimpleGenericNameProvider(new List<string>());
-        ITextureProvider m_textureProvider;
 
         Label m_minValue;
         Label m_maxValue;
@@ -42,12 +41,11 @@ namespace uWED.Runtime.UI.Manipulator
         }
 
         /// <summary>Call once providers are ready. nameProvider backs the Name combo box
-        /// (null falls back to the default in-memory provider); textureProvider backs both
-        /// texture slots' "..." select (placeholder, shared between Floor and Ceiling).</summary>
+        /// (null falls back to the default in-memory provider); textureProvider is not used by the
+        /// texture slots, which are display-only.</summary>
         public virtual void SetProviders(IGenericNameProvider<string> nameProvider, ITextureProvider textureProvider)
         {
             m_nameProvider = nameProvider ?? new SimpleGenericNameProvider(new List<string>());
-            m_textureProvider = textureProvider;
             WireNameProvider();
         }
 
@@ -140,26 +138,13 @@ namespace uWED.Runtime.UI.Manipulator
             m_floorSlot = new NameTextureSlot();
             m_floorSlot.AddToClassList("manip-slot-first");
             m_floorSlot.SetOffsetSectionVisible(false); // no confirmed per-surface offset property
-            WireSlotTextureButton(m_floorSlot);
             row.Add(m_floorSlot);
 
             m_ceilSlot = new NameTextureSlot();
             m_ceilSlot.SetOffsetSectionVisible(false);
-            WireSlotTextureButton(m_ceilSlot);
             row.Add(m_ceilSlot);
 
             container.Add(row);
-        }
-
-        void WireSlotTextureButton(NameTextureSlot slot)
-        {
-            slot.TextureSelectButton.clicked += () =>
-            {
-                var names = m_textureProvider != null
-                    ? m_textureProvider.GetTextureNames()
-                    : (IReadOnlyList<string>)new List<string>();
-                Debug.Log($"TODO: open texture selection menu. Available: {string.Join(", ", names)}");
-            };
         }
 
         protected override Region Clone(Region source)

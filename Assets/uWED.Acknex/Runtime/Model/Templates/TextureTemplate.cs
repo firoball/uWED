@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using uWED.Acknex.Runtime.Model.Assets;
-using uWED.Acknex.Runtime.Model.Instances;
 
 namespace uWED.Acknex.Runtime.Model.Templates
 {
@@ -15,7 +14,9 @@ namespace uWED.Acknex.Runtime.Model.Templates
     /// type and meaning are undocumented; they are held as plain integers. The image comes from Bmaps,
     /// Flic or Model, which the reference lists as alternatives; which one wins when several are set is
     /// not documented. Texture is edited in the
-    /// Template window and Inspector; it has no Manipulator popup.
+    /// Template window and Inspector; it has no Manipulator popup. The Template owns the animation of its
+    /// image: DisplayTexture is the current frame and DisplayTextureChanged tells subscribers when it
+    /// changes (see TextureAnimationClock); consumers only display it.
     /// </summary>
     public class TextureTemplate : TemplateAsset, IPreviewSource
     {
@@ -61,7 +62,7 @@ namespace uWED.Acknex.Runtime.Model.Templates
         [SerializeField] int m_farDist;
         [SerializeField] int m_farColor;
         [SerializeField] int m_mapColor;
-        [SerializeReference] TextureInstance m_attach; // plain-class self-reference - see TextureInstance's own doc comment
+        [SerializeField] TextureTemplate m_attach;
         [SerializeField] float m_posX;
         [SerializeField] float m_posY;
         [SerializeField] string m_touch;
@@ -70,7 +71,10 @@ namespace uWED.Acknex.Runtime.Model.Templates
         [SerializeField] string m_ifRelease;
         [SerializeField] string m_ifKlick;
         [SerializeField] uint m_flags;
-        [NonSerialized] readonly List<Texture2D> m_previewFrames = new();
+        [NonSerialized] readonly List<Texture2D> m_frames = new();
+        [NonSerialized] int m_frameIndex;
+        [NonSerialized] double m_nextFrameTime;
+        [NonSerialized] Action m_displayTextureChanged;
 
         /// <summary>Number of sides (views) per cycle, at least 1. Setting it reshapes the lists (see SetShape).</summary>
         public int Sides { get => m_sides; set => SetShape(value, m_cycles); }
@@ -125,7 +129,7 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// <summary>Single sound-cycle timing value. Assumed to be Scycles[0]; not documented. Not shown in the editor.</summary>
         public float Scycle { get => m_scycle; set => m_scycle = value; }
         /// <summary>Another Texture this one attaches to. Self-referential - a resolver walking this chain needs a cycle guard.</summary>
-        public TextureInstance Attach { get => m_attach; set => m_attach = value; }
+        public TextureTemplate Attach { get => m_attach; set => m_attach = value; }
         /// <summary>Far-distance value. Keyword of the WDL TEXTURE block; type and meaning are undocumented.</summary>
         public int Far_dist { get => m_farDist; set => m_farDist = value; }
         /// <summary>Far color value. Keyword of the WDL TEXTURE block; type and meaning are undocumented.</summary>
@@ -147,20 +151,63 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// <summary>WDL function/label name invoked on klick.</summary>
         public string If_klick { get => m_ifKlick; set => m_ifKlick = value; }
 
-        /// <inheritdoc/>
-        public IReadOnlyList<Texture2D> PreviewFrames => m_previewFrames;
+        // TODO: re-check frame selection (Frame, Sides, Cycles), the Delay unit and per-cycle Delay once the
+        // frames are created from real bitmap assets.
 
         /// <inheritdoc/>
-        public float PreviewFrameSeconds
+        public Texture2D DisplayTexture => m_frameIndex >= 0 && m_frameIndex < m_frames.Count ? m_frames[m_frameIndex] : null;
+
+        /// <inheritdoc/>
+        public event Action DisplayTextureChanged
+        {
+            add
+            {
+                m_displayTextureChanged += value;
+                TextureAnimationClock.Register(this);
+            }
+            remove
+            {
+                m_displayTextureChanged -= value;
+                if (m_displayTextureChanged == null)
+                    TextureAnimationClock.Unregister(this);
+            }
+        }
+
+        float FrameSeconds
             => m_delay != null && m_delay.Count > 0 && m_delay[0] > 0f ? m_delay[0] / TicksPerSecond : DefaultPreviewFrameSeconds;
 
-        /// <summary>Replaces the preview frames. The frames are a cache of the current bitmap state, not
-        /// saved with the Template, and not copied by cloning or by an edit session's working copy.</summary>
-        public void SetPreviewFrames(IEnumerable<Texture2D> frames)
+        /// <summary>Replaces the frames of the image, in playback order, and starts at the frame selected by
+        /// Frame. The frames are a cache of the current bitmap state, not saved with the Template, and not
+        /// copied by cloning or by an edit session's working copy.</summary>
+        public void SetFrames(IEnumerable<Texture2D> frames)
         {
-            m_previewFrames.Clear();
+            m_frames.Clear();
             if (frames != null)
-                m_previewFrames.AddRange(frames);
+                m_frames.AddRange(frames);
+
+            m_frameIndex = m_frames.Count == 0 ? -1 : Mathf.Clamp(m_frame - 1, 0, m_frames.Count - 1);
+            m_nextFrameTime = 0d;
+            m_displayTextureChanged?.Invoke();
+        }
+
+        /// <summary>Moves to the next frame if its time has come. Called by TextureAnimationClock.</summary>
+        internal void Advance(double now)
+        {
+            if (m_frames.Count < 2)
+                return;
+
+            if (m_nextFrameTime <= 0d)
+            {
+                m_nextFrameTime = now + FrameSeconds;
+                return;
+            }
+
+            if (now < m_nextFrameTime)
+                return;
+
+            m_frameIndex = (m_frameIndex + 1) % m_frames.Count;
+            m_nextFrameTime = now + FrameSeconds;
+            m_displayTextureChanged?.Invoke();
         }
 
         void OnEnable() => EnsureShape();

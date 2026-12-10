@@ -26,7 +26,6 @@ namespace uWED.Runtime.UI.Manipulator
         protected override bool UsesAngleStep => false;
 
         IGenericNameProvider<string> m_nameProvider = new SimpleGenericNameProvider(new List<string>());
-        ITextureProvider m_textureProvider;
 
         Label m_vertex1Value;
         Label m_vertex2Value;
@@ -45,12 +44,11 @@ namespace uWED.Runtime.UI.Manipulator
         }
 
         /// <summary>Call once providers are ready. nameProvider backs the Name combo box
-        /// (null falls back to the default in-memory provider); textureProvider backs the
-        /// texture slot's "..." select (placeholder).</summary>
+        /// (null falls back to the default in-memory provider); textureProvider is not used by the
+        /// texture slot, which is display-only.</summary>
         public virtual void SetProviders(IGenericNameProvider<string> nameProvider, ITextureProvider textureProvider)
         {
             m_nameProvider = nameProvider ?? new SimpleGenericNameProvider(new List<string>());
-            m_textureProvider = textureProvider;
             WireNameProvider();
         }
 
@@ -141,13 +139,6 @@ namespace uWED.Runtime.UI.Manipulator
             // Offset section stays visible (default) - Segment.Offset is real,
             // instance-specific data, unlike MapObject/Region's hidden offsets.
 
-            m_slot.TextureSelectButton.clicked += () =>
-            {
-                var names = m_textureProvider != null
-                    ? m_textureProvider.GetTextureNames()
-                    : (IReadOnlyList<string>)new List<string>();
-                Debug.Log($"TODO: open texture selection menu. Available: {string.Join(", ", names)}");
-            };
 
             row.Add(m_slot);
             container.Add(row);

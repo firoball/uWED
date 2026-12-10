@@ -6,8 +6,7 @@ namespace uWED.Runtime.UI.Manipulator
     /// <summary>
     /// Texture-display slot: an Offset stepper, then a Texture card (square
     /// preview with a Hint label overlaid top-left, read-only Name label
-    /// below, Scale X/Y below that, and a placeholder "..." button for a
-    /// future texture-asset picker). Purely display-only - Name/variant
+    /// below, Scale X/Y below that). Purely display-only - Name/variant
     /// selection lives in its own field elsewhere (GenericComboBoxField),
     /// not in this slot.
     ///
@@ -19,8 +18,7 @@ namespace uWED.Runtime.UI.Manipulator
     ///
     /// Holds no texture data of its own. The caller (e.g. a uWED.Acknex
     /// Manipulator reading its Template's Texture reference) calls
-    /// SetTexture() after LoadValues(). Scale X/Y and the "..." select
-    /// button aren't wired by SetTexture() - both remain placeholders.
+    /// SetTexture() after LoadValues(). Scale X/Y isn't written by SetTexture().
     /// </summary>
     public class NameTextureSlot : VisualElement
     {
@@ -33,8 +31,6 @@ namespace uWED.Runtime.UI.Manipulator
         public Label TextureHintValue { get; }
         /// <summary>Read-only label showing the texture's Name.</summary>
         public Label TextureNameValue { get; }
-        /// <summary>Placeholder button for a future texture-asset picker; not wired up yet.</summary>
-        public Button TextureSelectButton { get; }
         /// <summary>Label showing Scale X/Y; not written to by SetTexture().</summary>
         public Label ScaleValue { get; }
 
@@ -64,7 +60,7 @@ namespace uWED.Runtime.UI.Manipulator
             TexturePreview = new VisualElement();
             TexturePreview.AddToClassList("manip-texture-preview");
 
-            m_previewPlaceholderLabel = new Label("No preview\n(placeholder)");
+            m_previewPlaceholderLabel = new Label("No preview");
             m_previewPlaceholderLabel.AddToClassList("manip-texture-preview-label");
             TexturePreview.Add(m_previewPlaceholderLabel);
 
@@ -80,11 +76,6 @@ namespace uWED.Runtime.UI.Manipulator
             TextureNameValue = new Label("-");
             TextureNameValue.AddToClassList("manip-texture-info-label");
             textureNameRow.Add(TextureNameValue);
-
-            TextureSelectButton = new Button { text = "..." };
-            TextureSelectButton.AddToClassList("manip-texture-select-button");
-            TextureSelectButton.tooltip = "Open texture selection (not implemented yet)";
-            textureNameRow.Add(TextureSelectButton);
 
             textureCard.Add(textureNameRow);
 
@@ -108,7 +99,7 @@ namespace uWED.Runtime.UI.Manipulator
         /// <summary>
         /// Displays the texture's preview image and Name, or resets to the
         /// placeholder state if <paramref name="texture"/> or its Value is
-        /// null. Doesn't touch ScaleValue or TextureSelectButton.
+        /// null. Doesn't touch ScaleValue.
         /// </summary>
         public void SetTexture(Texture texture)
         {

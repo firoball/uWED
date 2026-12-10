@@ -1,81 +1,83 @@
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.UIElements;
-using uWED.Acknex.Runtime.Model.Instances;
+using uWED.Acknex.Runtime.Model.Templates;
+using uWED.Runtime.UI.Manipulator;
 
 namespace uWED.Acknex.Runtime.UI.Manipulator
 {
     /// <summary>
-    /// Texture thumbnail/compact-info rendering shared by every Template picker's DetailViewBuilder
-    /// (WallManipulator, and ThingManipulator/ActorManipulator/RegionManipulator's floor/ceiling Texture
-    /// once built) that shows a Template's Texture next to the Template's own Name. Pure
-    /// UnityEngine.UIElements, no UnityEditor dependency - usable from both the Manipulator popup and a
-    /// Unity Inspector CreateInspectorGUI(). Reuses uWED core's existing "manip-texture-preview"/
-    /// "manip-texture-preview-label" USS classes (see NameTextureSlot) rather than duplicating them. Not
-    /// used by a standalone Texture-reference property picker (e.g. editing a Texture field directly) -
-    /// that's deferred to the future Texture Manager and would get its own view if its layout needs differ.
+    /// Display of a referenced TextureTemplate, shared by every Template picker's DetailViewBuilder, the
+    /// Template list rows, the Texture reference fields and the Manipulators' texture slots. Everything is
+    /// drawn from the TextureTemplate itself: its current image (animated by the Template), name, size and
+    /// scale. Pure UnityEngine.UIElements, no UnityEditor dependency.
     /// </summary>
     public static class TextureReferenceDetailView
     {
-        /// <summary>Square preview box for texture, sized to size pixels - shows the placeholder state
-        /// (no image) for a null texture or one with no Value assigned yet.</summary>
-        public static VisualElement BuildThumbnail(TextureInstance texture, float size = 64)
+        const string EmptyLabelClass = "manip-texture-preview-label";
+
+        static readonly ConditionalWeakTable<VisualElement, TextureDisplayBinding> s_slotBindings = new();
+
+        /// <summary>Square image box of texture, sized to size pixels; it shows "No preview" for a null
+        /// texture or one without an image.</summary>
+        public static VisualElement BuildThumbnail(TextureTemplate texture, float size = 64)
         {
-            var thumb = new VisualElement();
-            thumb.style.width = size;
-            thumb.style.height = size;
-            thumb.AddToClassList("manip-texture-preview");
-
-            // UnityEngine.Texture itself has no StyleBackground conversion - only Texture2D/
-            // RenderTexture do (mirrors NameTextureSlot.SetTexture's own pattern for the same reason).
-            Background? background = texture?.Value switch
-            {
-                Texture2D tex2D => Background.FromTexture2D(tex2D),
-                RenderTexture renderTex => Background.FromRenderTexture(renderTex),
-                _ => null, // no Value, or a type UI Toolkit can't show as a flat preview (e.g. Cubemap/Texture3D)
-            };
-
-            if (background.HasValue)
-            {
-                thumb.style.backgroundImage = new StyleBackground(background.Value);
-                thumb.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain); // keeps aspect ratio within the fixed box
-            }
-            else
-            {
-                var placeholder = new Label("No preview");
-                placeholder.AddToClassList("manip-texture-preview-label");
-                thumb.Add(placeholder);
-            }
-
-            return thumb;
+            var view = new TemplateTextureView(size);
+            view.Show(texture);
+            return view;
         }
 
-        /// <summary>Texture Name + Size + Scale on one line ("name · WxH · Scale x/y"), reading "-" for a
-        /// null texture. Kept to one line and meant to carry a visually distinct (muted) style wherever it
-        /// sits next to another Name of its own - e.g. a WallTemplate's Name above it in a Template
-        /// picker's detail row - so the two Names read as a Wall's Name and its Texture's info, not two
-        /// same-weight Names easily mistaken for each other.</summary>
-        public static Label BuildCompactInfoLabel(TextureInstance texture) => BuildCompactInfoLabel(null, texture);
+        /// <summary>Texture name, size and scale on one line, "-" for a null texture. Meant to carry a
+        /// muted style wherever it sits next to another Name of its own, so the two read as a Template's
+        /// Name and its Texture's info.</summary>
+        public static Label BuildCompactInfoLabel(TextureTemplate texture) => new TextureInfoLabel(texture);
 
-        /// <summary>Same as BuildCompactInfoLabel(TextureInstance), with a short label ("Floor"/"Ceil")
-        /// prepended - for a Template picker's detail row that shows more than one Texture at once (e.g.
-        /// RegionManipulator's floor/ceiling pair), where the prefix is what tells the two stat lines
-        /// apart since their thumbnails sit side by side rather than each getting its own row. suffix, if
-        /// given, is appended as one more "·"-separated segment (e.g. a surface height the caller knows
-        /// about but this view doesn't).</summary>
-        public static Label BuildCompactInfoLabel(string prefix, TextureInstance texture, string suffix = null)
+        /// <summary>Same as BuildCompactInfoLabel(TextureTemplate), with a short label ("Floor"/"Ceil")
+        /// prepended - for a detail row that shows more than one Texture at once. suffix, if given, is
+        /// appended as one more "·"-separated segment.</summary>
+        public static Label BuildCompactInfoLabel(string prefix, TextureTemplate texture, string suffix = null)
+            => new TextureInfoLabel(texture, prefix, suffix);
+
+        /// <summary>Row of a Texture in a list or picker: the name above, the image beside the info line.</summary>
+        public static VisualElement BuildDetailRow(TextureTemplate texture)
         {
-            string prefixPart = string.IsNullOrEmpty(prefix) ? string.Empty : $"{prefix}: ";
-            string suffixPart = string.IsNullOrEmpty(suffix) ? string.Empty : $"  ·  {suffix}";
+            var row = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, flexGrow = 1 } };
+            row.AddToClassList(AcknexManipulatorStyles.PickerDetailRow);
 
-            if (texture == null)
-                return new Label($"{prefixPart}-{suffixPart}");
+            var stack = new VisualElement { style = { flexDirection = FlexDirection.Column, flexGrow = 1 } };
+            row.Add(stack);
 
-            string size = texture.Value != null ? $"{texture.Value.width}x{texture.Value.height}" : "-";
-            string scale = texture.Template != null
-                ? $"{texture.Template.Scale_x:0.###}/{texture.Template.Scale_y:0.###}"
-                : "-";
+            var name = new Label(texture != null ? texture.Name : "-") { style = { unityTextAlign = TextAnchor.MiddleLeft } };
+            name.AddToClassList(AcknexManipulatorStyles.PickerTemplateName);
+            stack.Add(name);
 
-            return new Label($"{prefixPart}{texture.Name ?? "-"}  ·  {size}  ·  Scale {scale}{suffixPart}");
+            var content = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, marginTop = 2 } };
+            content.Add(BuildThumbnail(texture, size: 40));
+
+            var info = BuildCompactInfoLabel(texture);
+            info.AddToClassList(AcknexManipulatorStyles.PickerTextureInfo);
+            info.style.marginLeft = 6;
+            content.Add(info);
+            stack.Add(content);
+            return row;
+        }
+
+        /// <summary>Shows texture in a Manipulator's texture slot: its image, name and scale. A null
+        /// texture shows the slot's empty state.</summary>
+        public static void ShowInSlot(NameTextureSlot slot, TextureTemplate texture)
+        {
+            if (!s_slotBindings.TryGetValue(slot.TexturePreview, out var binding))
+            {
+                var emptyLabel = slot.TexturePreview.Q<Label>(className: EmptyLabelClass);
+                binding = new TextureDisplayBinding(slot.TexturePreview, emptyLabel);
+                s_slotBindings.Add(slot.TexturePreview, binding);
+            }
+
+            binding.Show(texture);
+            slot.TextureNameValue.text = texture != null ? texture.Name : "-";
+            slot.ScaleValue.text = texture != null
+                ? $"Scale X/Y: {texture.Scale_x:0.###} / {texture.Scale_y:0.###}"
+                : "Scale X/Y: -";
         }
     }
 }

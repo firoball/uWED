@@ -27,7 +27,6 @@ namespace uWED.Runtime.UI.Manipulator
         protected override string TypeLabel => "Object";
 
         IGenericNameProvider<string> m_nameProvider = new SimpleGenericNameProvider(new List<string>());
-        ITextureProvider m_textureProvider;
 
         Label m_posXValue;
         Label m_posYValue;
@@ -47,12 +46,11 @@ namespace uWED.Runtime.UI.Manipulator
         }
 
         /// <summary>Call once providers are ready. nameProvider backs the Name combo box
-        /// (null falls back to the default in-memory provider); textureProvider backs the
-        /// texture slot's "..." select (placeholder).</summary>
+        /// (null falls back to the default in-memory provider); textureProvider is not used by the
+        /// texture slot, which is display-only.</summary>
         public virtual void SetProviders(IGenericNameProvider<string> nameProvider, ITextureProvider textureProvider)
         {
             m_nameProvider = nameProvider ?? new SimpleGenericNameProvider(new List<string>());
-            m_textureProvider = textureProvider;
             WireNameProvider();
         }
 
@@ -177,13 +175,6 @@ namespace uWED.Runtime.UI.Manipulator
             m_slot = new NameTextureSlot();
             m_slot.AddToClassList("manip-slot-first");
             m_slot.SetOffsetSectionVisible(false); // no confirmed per-object offset property
-            m_slot.TextureSelectButton.clicked += () =>
-            {
-                var names = m_textureProvider != null
-                    ? m_textureProvider.GetTextureNames()
-                    : (IReadOnlyList<string>)new List<string>();
-                Debug.Log($"TODO: open texture selection menu. Available: {string.Join(", ", names)}");
-            };
             row.Add(m_slot);
             container.Add(row);
         }

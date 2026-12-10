@@ -32,6 +32,10 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         /// something else (e.g. the Inspector) edited it.</summary>
         event Action Changed;
 
+        /// <summary>The bound Template as the tabs show it: the working copy while editing, otherwise the
+        /// saved Template; null without a bound Template.</summary>
+        TemplateAsset CurrentTemplate { get; }
+
         /// <summary>Starts editing the bound Template. No effect without one.</summary>
         void BeginEdit();
 
@@ -130,6 +134,9 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
 
             Changed?.Invoke();
         }
+
+        /// <inheritdoc/>
+        public TemplateAsset CurrentTemplate => m_session?.Current;
 
         /// <inheritdoc/>
         public void BeginEdit() => m_session?.BeginEdit();

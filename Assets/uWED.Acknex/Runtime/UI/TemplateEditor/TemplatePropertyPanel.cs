@@ -22,6 +22,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
     /// </summary>
     public class TemplatePropertyPanel : VisualElement
     {
+        const float PreviewSize = 96f;
+
         readonly List<Action> m_refreshers = new();
         readonly List<PropertyInfo> m_properties = new();
         readonly List<PropertyInfo> m_boolProperties = new();
@@ -29,7 +31,10 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly List<NumberStepperField> m_integerSteppers = new();
         readonly IReadOnlyDictionary<string, string> m_labels;
         readonly List<GridField> m_grids = new();
-        TemplatePreviewView m_preview;
+        readonly List<ITemplateReferenceField> m_references = new();
+        readonly List<(string Name, string Caption, NameTextureSlot Card)> m_referencePreviews = new();
+        readonly IReadOnlyList<IReadOnlyList<string>> m_previewRows;
+        TemplateTextureView m_preview;
         TemplateEditSession m_session;
         bool m_refreshing;
 
@@ -40,9 +45,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// disabled row without a property behind it, and note as a muted text below the fields. labels
         /// replaces the caption of the properties it names, which is otherwise the property name.</summary>
         public TemplatePropertyPanel(Type templateType, IReadOnlyList<string> propertyNames, int columns = 1, bool clearAllButton = false,
-            IReadOnlyList<string> placeholders = null, string note = null, IReadOnlyDictionary<string, string> labels = null)
+            IReadOnlyList<string> placeholders = null, string note = null, IReadOnlyDictionary<string, string> labels = null,
+            IReadOnlyList<IReadOnlyList<string>> previewRows = null)
         {
             m_labels = labels;
+            m_previewRows = previewRows;
             if (columns > 1)
             {
                 style.flexDirection = FlexDirection.Row;
@@ -88,6 +95,9 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (!string.IsNullOrEmpty(note))
                 Add(BuildNote(note));
 
+            if (m_referencePreviews.Count > 0)
+                Add(BuildReferencePreviews());
+
             if (clearAllButton)
                 Insert(0, BuildClearAllButton());
         }
@@ -95,12 +105,12 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// <summary>Builds the panel of group for templateType (see the full constructor), plus the preview
         /// image above the fields if the group asks for it and the Template has one.</summary>
         public TemplatePropertyPanel(Type templateType, TemplatePropertyGroup group)
-            : this(templateType, group.Properties, group.Columns, group.ClearAllButton, group.Placeholders, group.Note, group.Labels)
+            : this(templateType, group.Properties, group.Columns, group.ClearAllButton, group.Placeholders, group.Note, group.Labels, group.PreviewRows)
         {
             if (!group.ShowPreview || !typeof(IPreviewSource).IsAssignableFrom(templateType))
                 return;
 
-            m_preview = new TemplatePreviewView();
+            m_preview = new TemplateTextureView(PreviewSize) { style = { marginBottom = 6, alignSelf = Align.FlexStart } };
             Insert(0, m_preview);
         }
 
@@ -120,6 +130,9 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
             foreach (var property in m_properties)
                 m_session.Track(property);
+
+            foreach (var reference in m_references)
+                reference.SetExcluded(m_session.Original);
 
             m_session.StateChanged += Refresh;
             m_session.Edited += OnSessionEdited;
@@ -170,6 +183,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (type.IsEnum) return BuildRow(info, new EnumField((Enum)Activator.CreateInstance(type)));
             if (typeof(IList).IsAssignableFrom(type) && info.GetCustomAttribute<TemplateGridAttribute>() != null)
                 return BuildGrid(info);
+            if (typeof(TemplateAsset).IsAssignableFrom(type))
+                return BuildReference(info);
             return null;
         }
 
@@ -178,6 +193,53 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             var field = new TextField { value = "–", tooltip = "Not editable yet" };
             field.SetEnabled(false);
             return BuildLabeledRow(name, field);
+        }
+
+        /// <summary>Section with a texture card, as in the Manipulators, for every referenced Texture
+        /// Template, arranged in the lines of the group's PreviewRows.</summary>
+        VisualElement BuildReferencePreviews()
+        {
+            var section = new VisualElement();
+            section.style.width = Length.Percent(100);
+            section.style.marginTop = 8;
+
+            var cards = new Dictionary<string, NameTextureSlot>();
+            foreach (var preview in m_referencePreviews)
+                cards[preview.Name] = preview.Card;
+
+            var placed = new HashSet<string>();
+            if (m_previewRows != null)
+            {
+                foreach (var names in m_previewRows)
+                    AddPreviewRow(section, names, cards, placed);
+            }
+
+            var rest = new List<string>();
+            foreach (var preview in m_referencePreviews)
+            {
+                if (!placed.Contains(preview.Name))
+                    rest.Add(preview.Name);
+            }
+            AddPreviewRow(section, rest, cards, placed);
+
+            return section;
+        }
+
+        static void AddPreviewRow(VisualElement section, IReadOnlyList<string> names, Dictionary<string, NameTextureSlot> cards, HashSet<string> placed)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("manip-slots-row");
+            foreach (var name in names)
+            {
+                if (!cards.TryGetValue(name, out var card) || !placed.Add(name))
+                    continue;
+
+                card.style.marginRight = 8;
+                row.Add(card);
+            }
+
+            if (row.childCount > 0)
+                section.Add(row);
         }
 
         static Label BuildNote(string text)
@@ -232,6 +294,43 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_grids.Add(grid);
             m_refreshers.Add(grid.Rebuild);
             return grid;
+        }
+
+        /// <summary>Reference row: a TemplateReferenceField over the registry of the property's Template type.</summary>
+        VisualElement BuildReference(PropertyInfo info)
+        {
+            var field = (ITemplateReferenceField)Activator.CreateInstance(typeof(TemplateReferenceField<>).MakeGenericType(info.PropertyType));
+            NameTextureSlot card = null;
+            if (info.PropertyType == typeof(TextureTemplate))
+            {
+                card = new NameTextureSlot();
+                card.SetOffsetSectionVisible(false);
+                card.TextureHintValue.text = LabelOf(info);
+                TextureReferenceDetailView.ShowInSlot(card, null);
+                m_referencePreviews.Add((info.Name, LabelOf(info), card));
+            }
+
+            field.ValueChanged += value =>
+            {
+                if (m_refreshing || m_session == null || !m_session.IsEditing)
+                    return;
+
+                m_session.NotifyEditing();
+                info.SetValue(m_session.Current, value);
+                m_session.NotifyEdited();
+                if (card != null)
+                    TextureReferenceDetailView.ShowInSlot(card, value as TextureTemplate);
+            };
+
+            m_references.Add(field);
+            m_refreshers.Add(() =>
+            {
+                var value = (TemplateAsset)info.GetValue(m_session.Current);
+                field.SetValue(value);
+                if (card != null)
+                    TextureReferenceDetailView.ShowInSlot(card, value as TextureTemplate);
+            });
+            return BuildLabeledRow(LabelOf(info), (VisualElement)field);
         }
 
         VisualElement BuildToggle(PropertyInfo info)

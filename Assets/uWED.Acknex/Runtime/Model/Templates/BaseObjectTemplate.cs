@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using uWED.Acknex.Runtime.Model.Instances;
 
 namespace uWED.Acknex.Runtime.Model.Templates
 {
@@ -15,8 +14,8 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// <summary>Map_color of a newly created Template.</summary>
         public const int DefaultMapColor = 1;
 
-        [SerializeReference] TextureInstance m_texture; // plain-class reference - see TextureInstance's own doc comment
-        [SerializeReference] TextureInstance m_attach; // plain-class reference - see TextureInstance's own doc comment
+        [SerializeField] TextureTemplate m_texture;
+        [SerializeField] TextureTemplate m_attach;
         [SerializeField] int m_mapColor = DefaultMapColor;
         [SerializeField] float m_dist;
         [SerializeField] string m_ifNear;
@@ -26,10 +25,10 @@ namespace uWED.Acknex.Runtime.Model.Templates
         [SerializeField] string m_eachCycle;
         [SerializeField] string m_eachTick;
 
-        /// <summary>Texture this object renders with. Parallel to, not a replacement for, uWED core's own convenience texture-preview slot.</summary>
-        public TextureInstance Texture { get => m_texture; set => m_texture = value; }
+        /// <summary>Texture this object renders with.</summary>
+        public TextureTemplate Texture { get => m_texture; set => m_texture = value; }
         /// <summary>Another Texture this object's Texture attaches to.</summary>
-        public TextureInstance Attach { get => m_attach; set => m_attach = value; }
+        public TextureTemplate Attach { get => m_attach; set => m_attach = value; }
         /// <summary>Map/palette color index.</summary>
         public int Map_color { get => m_mapColor; set => m_mapColor = value; }
         /// <summary>Interaction distance.</summary>

@@ -31,6 +31,8 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         const string UsageNoun = "region";
 
         readonly TemplateTabSet<RegionTemplate> m_templateTabs;
+        NameTextureSlot m_floorTextureSlot;
+        NameTextureSlot m_ceilTextureSlot;
 
         // Region name -> number of Regions carrying it, as last handed to SetCountByName.
         IReadOnlyDictionary<string, int> m_countByName;
@@ -75,6 +77,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
                 m_templateCombo.Refresh();
                 RefreshHeightDefaults();
             };
+            m_templateTabs.DirtyChanged += RefreshTextureInfo;
 
             foreach (var tab in m_templateTabs.Tabs)
             {
@@ -332,6 +335,17 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             m_templateTabs.Apply(); // confirming the window also applies pending Template edits
         }
 
+        /// <summary>Shows the Floor and Ceiling Texture of the Template as the tabs hold it, including
+        /// pending edits.</summary>
+        void RefreshTextureInfo()
+        {
+            var template = m_templateTabs.CurrentTemplate as RegionTemplate;
+            if (m_floorTextureSlot != null)
+                TextureReferenceDetailView.ShowInSlot(m_floorTextureSlot, template?.Floor_tex);
+            if (m_ceilTextureSlot != null)
+                TextureReferenceDetailView.ShowInSlot(m_ceilTextureSlot, template?.Ceil_tex);
+        }
+
         /// <summary>Shows the resolved Template's Floor/Ceiling Texture (matching isFloor) in the given
         /// slot, in place of the base class's permanent placeholder text. Called twice per LoadValues, once
         /// per slot - isFloor is the base class's own way of telling the two calls apart.</summary>
@@ -339,11 +353,12 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         {
             slot.TextureHintValue.text = isFloor ? "Floor" : "Ceiling";
 
-            var texture = isFloor ? m_currentTemplate?.Floor_tex : m_currentTemplate?.Ceil_tex;
-            slot.TextureNameValue.text = texture?.Name ?? "-";
-            slot.ScaleValue.text = texture?.Template != null
-                ? $"Scale X/Y: {texture.Template.Scale_x:0.###} / {texture.Template.Scale_y:0.###}"
-                : "Scale X/Y: -";
+            if (isFloor)
+                m_floorTextureSlot = slot;
+            else
+                m_ceilTextureSlot = slot;
+
+            TextureReferenceDetailView.ShowInSlot(slot, isFloor ? m_currentTemplate?.Floor_tex : m_currentTemplate?.Ceil_tex);
         }
 
         /// <summary>nameProvider.Choices carries every Region's current Name in the map, handed fresh on

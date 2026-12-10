@@ -290,22 +290,6 @@
     margin-top: 4px;
 }
 
-.manip-texture-select-button {
-    width: 24px;
-    height: 20px;
-    padding: 0;
-    margin-left: 4px;
-    border-radius: 3px;
-    background-color: rgb(65, 65, 65);
-    color: rgb(220, 220, 220);
-    -unity-text-align: middle-center;
-    border-width: 0;
-}
-
-.manip-texture-select-button:hover {
-    background-color: rgb(85, 85, 85);
-}
-
 /* ---------------- Name/Texture slots ---------------- */
 
 .manip-slots-row {
