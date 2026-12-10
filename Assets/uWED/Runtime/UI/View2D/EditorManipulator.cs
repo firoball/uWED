@@ -257,14 +257,17 @@ namespace uWED.Runtime.UI.View2D
         }
         
         /// <inheritdoc/>
-        public IReadOnlyDictionary<string, int> GetNameCounts(Type dataType)
+        public IReadOnlyDictionary<string, int> GetNameCounts(Type dataType) => GetNameCounts(dataType, null);
+
+        /// <inheritdoc/>
+        public IReadOnlyDictionary<string, int> GetNameCounts(Type dataType, Func<int, bool> typeFilter)
         {
             if (dataType == typeof(Segment))
                 return m_mapData.GetSegmentNames();
             if (dataType == typeof(Region))
                 return m_mapData.GetRegionNames();
             if (dataType == typeof(MapObject))
-                return m_mapData.GetObjectNames();
+                return m_mapData.GetObjectNames(typeFilter);
             if (dataType == typeof(Way))
                 return m_mapData.GetWayNames();
 

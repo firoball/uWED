@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using uWED.Acknex.Runtime.Model.Templates;
@@ -91,8 +93,24 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             return false;
         }
 
+        static object CopyValue(object value)
+            => value is IList list ? Activator.CreateInstance(list.GetType(), list) : value;
+
         static bool ValuesEqual(object a, object b)
         {
+            if (a is IList listA && b is IList listB)
+            {
+                if (listA.Count != listB.Count)
+                    return false;
+
+                for (int i = 0; i < listA.Count; i++)
+                {
+                    if (!ValuesEqual(listA[i], listB[i]))
+                        return false;
+                }
+                return true;
+            }
+
             if (a is float floatA && b is float floatB)
                 return Mathf.Approximately(floatA, floatB);
 
@@ -108,8 +126,10 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (IsDirect || !IsEditing)
                 return;
 
-            foreach (var property in m_tracked)
-                property.SetValue(Original, property.GetValue(m_workingCopy));
+            // Lists last: setting Sides or Cycles reshapes the original's lists, which the working copy's
+            // lists then replace.
+            foreach (var property in m_tracked.OrderBy(p => typeof(IList).IsAssignableFrom(p.PropertyType)))
+                property.SetValue(Original, CopyValue(property.GetValue(m_workingCopy)));
 
             m_markDirty?.Invoke(Original);
             EndEdit();

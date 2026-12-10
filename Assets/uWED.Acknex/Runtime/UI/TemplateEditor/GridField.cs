@@ -1,0 +1,144 @@
+using System;
+using System.Collections;
+using System.Reflection;
+using UnityEngine;
+using UnityEngine.UIElements;
+using uWED.Acknex.Runtime.Model.Templates;
+
+namespace uWED.Acknex.Runtime.UI.TemplateEditor
+{
+    /// <summary>
+    /// Editor of a list property laid out as a grid (see TemplateGridAttribute): one cell per entry, rows
+    /// and columns taken from two int properties of the Template. float entries get a number field, bool
+    /// entries a toggle; any other entry type (an asset reference) is shown as a disabled text. Reads and
+    /// writes the session's Current Template.
+    /// </summary>
+    internal class GridField : VisualElement
+    {
+        const float CellWidth = 52f;
+        const string EmptyCell = "–";
+
+        readonly PropertyInfo m_property;
+        readonly TemplateGridAttribute m_grid;
+        readonly Func<TemplateEditSession> m_session;
+        readonly Func<bool> m_isRefreshing;
+        readonly VisualElement m_cells = new();
+        int m_rows = -1;
+        int m_columns = -1;
+
+        /// <summary>Creates the editor of property, captioned caption. session gives the session to edit
+        /// (null while unbound) and isRefreshing tells whether the host is currently loading its fields.</summary>
+        public GridField(PropertyInfo property, TemplateGridAttribute grid, string caption,
+            Func<TemplateEditSession> session, Func<bool> isRefreshing)
+        {
+            m_property = property;
+            m_grid = grid;
+            m_session = session;
+            m_isRefreshing = isRefreshing;
+
+            style.marginBottom = 4;
+            var label = new Label(caption);
+            label.AddToClassList("manip-field-label");
+            Add(label);
+            Add(m_cells);
+        }
+
+        /// <summary>Rebuilds every cell from the current values.</summary>
+        public void Rebuild()
+        {
+            var session = m_session();
+            m_cells.Clear();
+            if (session == null)
+                return;
+
+            m_rows = ReadDimension(session, m_grid.Rows);
+            m_columns = ReadDimension(session, m_grid.Columns);
+
+            var list = (IList)m_property.GetValue(session.Current);
+            Type itemType = list.GetType().IsGenericType ? list.GetType().GetGenericArguments()[0] : typeof(object);
+
+            for (int row = 0; row < m_rows; row++)
+            {
+                var rowElement = new VisualElement { style = { flexDirection = FlexDirection.Row } };
+                for (int column = 0; column < m_columns; column++)
+                    rowElement.Add(BuildCell(list, itemType, row * m_columns + column));
+                m_cells.Add(rowElement);
+            }
+        }
+
+        /// <summary>Rebuilds the cells if the grid's rows or columns changed, else leaves them (and the
+        /// focused cell) alone.</summary>
+        public void RebuildIfShapeChanged()
+        {
+            var session = m_session();
+            if (session == null)
+                return;
+
+            if (ReadDimension(session, m_grid.Rows) != m_rows || ReadDimension(session, m_grid.Columns) != m_columns)
+                Rebuild();
+        }
+
+        VisualElement BuildCell(IList list, Type itemType, int index)
+        {
+            VisualElement cell;
+            if (index >= list.Count)
+            {
+                cell = BuildDisabledCell(null);
+            }
+            else if (itemType == typeof(float))
+            {
+                var field = new FloatField();
+                field.SetValueWithoutNotify((float)list[index]);
+                field.RegisterValueChangedCallback(evt => Write(index, evt.newValue));
+                cell = field;
+            }
+            else if (itemType == typeof(bool))
+            {
+                var toggle = new Toggle();
+                toggle.SetValueWithoutNotify((bool)list[index]);
+                toggle.RegisterValueChangedCallback(evt => Write(index, evt.newValue));
+                cell = toggle;
+            }
+            else
+            {
+                cell = BuildDisabledCell(list[index]);
+            }
+
+            cell.style.width = CellWidth;
+            cell.style.marginRight = 2;
+            return cell;
+        }
+
+        static VisualElement BuildDisabledCell(object value)
+        {
+            string text = value == null || (value is UnityEngine.Object unityObject && unityObject == null) ? EmptyCell : value.ToString();
+            var field = new TextField { value = text, tooltip = "Not editable yet" };
+            field.SetEnabled(false);
+            return field;
+        }
+
+        void Write(int index, object value)
+        {
+            var session = m_session();
+            if (m_isRefreshing() || session == null || !session.IsEditing)
+                return;
+
+            var list = (IList)m_property.GetValue(session.Current);
+            if (index >= list.Count || Equals(list[index], value))
+                return;
+
+            session.NotifyEditing();
+            list[index] = value;
+            session.NotifyEdited();
+        }
+
+        static int ReadDimension(TemplateEditSession session, string propertyName)
+        {
+            if (propertyName == null)
+                return 1;
+
+            var property = session.Current.GetType().GetProperty(propertyName, BindingFlags.Public | BindingFlags.Instance);
+            return property == null ? 1 : Mathf.Max(1, Convert.ToInt32(property.GetValue(session.Current)));
+        }
+    }
+}

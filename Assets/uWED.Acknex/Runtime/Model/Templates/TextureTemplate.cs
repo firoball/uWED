@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using uWED.Acknex.Runtime.Model.Assets;
@@ -6,14 +7,25 @@ using uWED.Acknex.Runtime.Model.Instances;
 namespace uWED.Acknex.Runtime.Model.Templates
 {
     /// <summary>
-    /// Acknex Texture properties (see templates/texture.md). Multi-slot properties (Bmaps/Delay/Mirror/
-    /// Offset_x/Offset_y/Scycles) are data-driven lists rather than fixed-size arrays - their length
-    /// follows Sides, not a compile-time constant. `Oneshot` has no property here - it's hidden/
-    /// runtime-only, not settable at definition time. Has no Manipulator/Inspector UI - Texture's
-    /// editing UI is built separately from the other Template types' shared Manipulator popup.
+    /// Acknex Texture properties, following the reverse-engineered WDL property reference (the TEXTURE
+    /// block keywords). The per-frame properties are lists whose lengths follow Sides (S) and Cycles (C):
+    /// Bmaps and Offset_x/Offset_y hold C x S entries (one per Bmap), Mirror holds S, Delay and Scycles
+    /// hold C. The list layout (entry index = cycle * Sides + side) is a modelling choice, not taken from
+    /// the reference. Setting Sides or Cycles reshapes the lists (see SetShape). Far_dist, Far_color and Map_color are keywords of the block whose
+    /// type and meaning are undocumented; they are held as plain integers. The image comes from Bmaps,
+    /// Flic or Model, which the reference lists as alternatives; which one wins when several are set is
+    /// not documented. Texture is edited in the
+    /// Template window and Inspector; it has no Manipulator popup.
     /// </summary>
-    public class TextureTemplate : TemplateAsset
+    public class TextureTemplate : TemplateAsset, IPreviewSource
     {
+        /// <summary>Animation ticks per second. Assumed: Delay values are counted in ticks of an engine
+        /// running 16 ticks per second; the reference does not state the unit.</summary>
+        public const float TicksPerSecond = 16f;
+        /// <summary>Preview frame time used when Delay gives none, in seconds.</summary>
+        public const float DefaultPreviewFrameSeconds = 0.25f;
+        /// <summary>Frame of a newly created Template.</summary>
+        public const int DefaultFrame = 1;
         /// <summary>Sides of a newly created Template.</summary>
         public const int DefaultSides = 1;
         /// <summary>Cycles of a newly created Template.</summary>
@@ -25,15 +37,15 @@ namespace uWED.Acknex.Runtime.Model.Templates
 
         [SerializeField] int m_sides = DefaultSides;
         [SerializeField] int m_cycles = DefaultCycles;
-        [SerializeField] int m_frame;
-        [SerializeField] List<Bmap> m_bmaps = new();
+        [SerializeField] int m_frame = DefaultFrame;
+        [SerializeField] List<Bmap> m_bmaps = new() { null };
         [SerializeField] Flic m_flic;
         [SerializeField] string m_title;
         [SerializeField] Assets.Model m_model;
-        [SerializeField] List<float> m_delay = new();
-        [SerializeField] List<bool> m_mirror = new();
-        [SerializeField] List<float> m_offsetX = new();
-        [SerializeField] List<float> m_offsetY = new();
+        [SerializeField] List<float> m_delay = new() { 0f };
+        [SerializeField] List<bool> m_mirror = new() { false };
+        [SerializeField] List<float> m_offsetX = new() { 0f };
+        [SerializeField] List<float> m_offsetY = new() { 0f };
         [SerializeField] float m_random;
         [SerializeField] float m_scaleX = DefaultScale;
         [SerializeField] float m_scaleY = DefaultScale;
@@ -44,8 +56,11 @@ namespace uWED.Acknex.Runtime.Model.Templates
         [SerializeField] float m_svol = DefaultSvol;
         [SerializeField] float m_sdist;
         [SerializeField] float m_svdist;
-        [SerializeField] List<float> m_scycles = new();
+        [SerializeField] List<float> m_scycles = new() { 0f };
         [SerializeField] float m_scycle;
+        [SerializeField] int m_farDist;
+        [SerializeField] int m_farColor;
+        [SerializeField] int m_mapColor;
         [SerializeReference] TextureInstance m_attach; // plain-class self-reference - see TextureInstance's own doc comment
         [SerializeField] float m_posX;
         [SerializeField] float m_posY;
@@ -55,14 +70,16 @@ namespace uWED.Acknex.Runtime.Model.Templates
         [SerializeField] string m_ifRelease;
         [SerializeField] string m_ifKlick;
         [SerializeField] uint m_flags;
+        [NonSerialized] readonly List<Texture2D> m_previewFrames = new();
 
-        /// <summary>Number of animation frame slots - drives the length of Bmaps/Delay/Mirror/Offset_x/Offset_y.</summary>
-        public int Sides { get => m_sides; set => m_sides = value; }
-        /// <summary>Number of animation cycles to play.</summary>
-        public int Cycles { get => m_cycles; set => m_cycles = value; }
+        /// <summary>Number of sides (views) per cycle, at least 1. Setting it reshapes the lists (see SetShape).</summary>
+        public int Sides { get => m_sides; set => SetShape(value, m_cycles); }
+        /// <summary>Number of animation cycles, at least 1. Setting it reshapes the lists (see SetShape).</summary>
+        public int Cycles { get => m_cycles; set => SetShape(m_sides, value); }
         /// <summary>Current/starting frame index.</summary>
         public int Frame { get => m_frame; set => m_frame = value; }
-        /// <summary>One Bmap per animation frame slot, length = Sides.</summary>
+        /// <summary>One Bmap per cycle and side, Cycles x Sides entries.</summary>
+        [TemplateGrid(nameof(Cycles), nameof(Sides))]
         public List<Bmap> Bmaps { get => m_bmaps; set => m_bmaps = value; }
         /// <summary>Flic animation this Texture plays, if any.</summary>
         public Flic Flic { get => m_flic; set => m_flic = value; }
@@ -70,13 +87,17 @@ namespace uWED.Acknex.Runtime.Model.Templates
         public string Title { get => m_title; set => m_title = value; }
         /// <summary>3D model this Texture represents, if any.</summary>
         public Assets.Model Model { get => m_model; set => m_model = value; }
-        /// <summary>Per-frame delay before advancing to the next slot, length = Sides.</summary>
+        /// <summary>Delay per cycle, Cycles entries.</summary>
+        [TemplateGrid(nameof(Cycles), null)]
         public List<float> Delay { get => m_delay; set => m_delay = value; }
-        /// <summary>Per-frame horizontal-mirror flag, length = Sides.</summary>
+        /// <summary>Horizontal-mirror flag per side, Sides entries.</summary>
+        [TemplateGrid(null, nameof(Sides))]
         public List<bool> Mirror { get => m_mirror; set => m_mirror = value; }
-        /// <summary>Per-frame horizontal offset, length = Sides.</summary>
+        /// <summary>Horizontal offset per Bmap, Cycles x Sides entries.</summary>
+        [TemplateGrid(nameof(Cycles), nameof(Sides))]
         public List<float> Offset_x { get => m_offsetX; set => m_offsetX = value; }
-        /// <summary>Per-frame vertical offset, length = Sides.</summary>
+        /// <summary>Vertical offset per Bmap, Cycles x Sides entries.</summary>
+        [TemplateGrid(nameof(Cycles), nameof(Sides))]
         public List<float> Offset_y { get => m_offsetY; set => m_offsetY = value; }
         /// <summary>Random animation-timing variance.</summary>
         public float Random { get => m_random; set => m_random = value; }
@@ -98,12 +119,19 @@ namespace uWED.Acknex.Runtime.Model.Templates
         public float Sdist { get => m_sdist; set => m_sdist = value; }
         /// <summary>Sound variable/randomized distance.</summary>
         public float Svdist { get => m_svdist; set => m_svdist = value; }
-        /// <summary>Per-frame sound-cycle timing, length = Sides.</summary>
+        /// <summary>Sound-cycle timing per cycle, Cycles entries.</summary>
+        [TemplateGrid(nameof(Cycles), null)]
         public List<float> Scycles { get => m_scycles; set => m_scycles = value; }
-        /// <summary>Single sound-cycle timing value, distinct from the per-frame Scycles list.</summary>
+        /// <summary>Single sound-cycle timing value. Assumed to be Scycles[0]; not documented. Not shown in the editor.</summary>
         public float Scycle { get => m_scycle; set => m_scycle = value; }
         /// <summary>Another Texture this one attaches to. Self-referential - a resolver walking this chain needs a cycle guard.</summary>
         public TextureInstance Attach { get => m_attach; set => m_attach = value; }
+        /// <summary>Far-distance value. Keyword of the WDL TEXTURE block; type and meaning are undocumented.</summary>
+        public int Far_dist { get => m_farDist; set => m_farDist = value; }
+        /// <summary>Far color value. Keyword of the WDL TEXTURE block; type and meaning are undocumented.</summary>
+        public int Far_color { get => m_farColor; set => m_farColor = value; }
+        /// <summary>Map color value. Keyword of the WDL TEXTURE block; type and meaning are undocumented.</summary>
+        public int Map_color { get => m_mapColor; set => m_mapColor = value; }
         /// <summary>Horizontal position.</summary>
         public float Pos_x { get => m_posX; set => m_posX = value; }
         /// <summary>Vertical position.</summary>
@@ -118,6 +146,83 @@ namespace uWED.Acknex.Runtime.Model.Templates
         public string If_release { get => m_ifRelease; set => m_ifRelease = value; }
         /// <summary>WDL function/label name invoked on klick.</summary>
         public string If_klick { get => m_ifKlick; set => m_ifKlick = value; }
+
+        /// <inheritdoc/>
+        public IReadOnlyList<Texture2D> PreviewFrames => m_previewFrames;
+
+        /// <inheritdoc/>
+        public float PreviewFrameSeconds
+            => m_delay != null && m_delay.Count > 0 && m_delay[0] > 0f ? m_delay[0] / TicksPerSecond : DefaultPreviewFrameSeconds;
+
+        /// <summary>Replaces the preview frames. The frames are a cache of the current bitmap state, not
+        /// saved with the Template, and not copied by cloning or by an edit session's working copy.</summary>
+        public void SetPreviewFrames(IEnumerable<Texture2D> frames)
+        {
+            m_previewFrames.Clear();
+            if (frames != null)
+                m_previewFrames.AddRange(frames);
+        }
+
+        void OnEnable() => EnsureShape();
+
+        /// <summary>Sets Sides and Cycles (each at least 1) and reshapes the lists to match, keeping every
+        /// entry at its (cycle, side) position and filling new entries with defaults.</summary>
+        public void SetShape(int sides, int cycles)
+        {
+            sides = Mathf.Max(1, sides);
+            cycles = Mathf.Max(1, cycles);
+
+            m_bmaps = Reshape(m_bmaps, m_cycles, m_sides, cycles, sides);
+            m_offsetX = Reshape(m_offsetX, m_cycles, m_sides, cycles, sides);
+            m_offsetY = Reshape(m_offsetY, m_cycles, m_sides, cycles, sides);
+            m_mirror = Resize(m_mirror, sides);
+            m_delay = Resize(m_delay, cycles);
+            m_scycles = Resize(m_scycles, cycles);
+            m_sides = sides;
+            m_cycles = cycles;
+        }
+
+        /// <summary>Restores the list lengths demanded by the current Sides and Cycles, e.g. after loading
+        /// an asset saved with other lengths.</summary>
+        public void EnsureShape() => SetShape(m_sides, m_cycles);
+
+        static List<TItem> Reshape<TItem>(List<TItem> source, int oldCycles, int oldSides, int cycles, int sides)
+        {
+            var result = new List<TItem>(cycles * sides);
+            for (int cycle = 0; cycle < cycles; cycle++)
+            {
+                for (int side = 0; side < sides; side++)
+                {
+                    int oldIndex = cycle * oldSides + side;
+                    bool existed = source != null && cycle < oldCycles && side < oldSides && oldIndex < source.Count;
+                    result.Add(existed ? source[oldIndex] : default);
+                }
+            }
+            return result;
+        }
+
+        static List<TItem> Resize<TItem>(List<TItem> source, int count)
+        {
+            var result = new List<TItem>(count);
+            for (int i = 0; i < count; i++)
+                result.Add(source != null && i < source.Count ? source[i] : default);
+            return result;
+        }
+
+        /// <summary>Oneshot flag.</summary>
+        public bool Oneshot { get => m_flags.IsSet(AcknexFlag.Oneshot); set => m_flags = value ? m_flags.Set(AcknexFlag.Oneshot) : m_flags.Reset(AcknexFlag.Oneshot); }
+        /// <summary>Floor flag. Known only as a WDL texture flag keyword; its meaning is undocumented.</summary>
+        public bool Floor { get => m_flags.IsSet(AcknexFlag.Floor); set => m_flags = value ? m_flags.Set(AcknexFlag.Floor) : m_flags.Reset(AcknexFlag.Floor); }
+        /// <summary>Svis flag. Known only as a WDL texture flag keyword; its meaning is undocumented.</summary>
+        public bool Svis { get => m_flags.IsSet(AcknexFlag.Svis); set => m_flags = value ? m_flags.Set(AcknexFlag.Svis) : m_flags.Reset(AcknexFlag.Svis); }
+        /// <summary>Walking flag. Known only as a WDL texture flag keyword; its meaning is undocumented.</summary>
+        public bool Walking { get => m_flags.IsSet(AcknexFlag.Walking); set => m_flags = value ? m_flags.Set(AcknexFlag.Walking) : m_flags.Reset(AcknexFlag.Walking); }
+        /// <summary>Standby flag. Known only as a WDL texture flag keyword; its meaning is undocumented.</summary>
+        public bool Standby { get => m_flags.IsSet(AcknexFlag.Standby); set => m_flags = value ? m_flags.Set(AcknexFlag.Standby) : m_flags.Reset(AcknexFlag.Standby); }
+        /// <summary>Reflect flag.</summary>
+        public bool Reflect { get => m_flags.IsSet(AcknexFlag.Reflect); set => m_flags = value ? m_flags.Set(AcknexFlag.Reflect) : m_flags.Reset(AcknexFlag.Reflect); }
+        /// <summary>Rope flag. Known only as a WDL texture flag keyword; its meaning is undocumented.</summary>
+        public bool Rope { get => m_flags.IsSet(AcknexFlag.Rope); set => m_flags = value ? m_flags.Set(AcknexFlag.Rope) : m_flags.Reset(AcknexFlag.Rope); }
 
         /// <summary>Ghost flag.</summary>
         public bool Ghost { get => m_flags.IsSet(AcknexFlag.Ghost); set => m_flags = value ? m_flags.Set(AcknexFlag.Ghost) : m_flags.Reset(AcknexFlag.Ghost); }

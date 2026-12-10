@@ -1,8 +1,10 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.UIElements;
+using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Manipulator;
 
@@ -26,6 +28,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly List<NumberStepperField> m_floatSteppers = new();
         readonly List<NumberStepperField> m_integerSteppers = new();
         readonly IReadOnlyDictionary<string, string> m_labels;
+        readonly List<GridField> m_grids = new();
+        TemplatePreviewView m_preview;
         TemplateEditSession m_session;
         bool m_refreshing;
 
@@ -88,12 +92,27 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 Insert(0, BuildClearAllButton());
         }
 
+        /// <summary>Builds the panel of group for templateType (see the full constructor), plus the preview
+        /// image above the fields if the group asks for it and the Template has one.</summary>
+        public TemplatePropertyPanel(Type templateType, TemplatePropertyGroup group)
+            : this(templateType, group.Properties, group.Columns, group.ClearAllButton, group.Placeholders, group.Note, group.Labels)
+        {
+            if (!group.ShowPreview || !typeof(IPreviewSource).IsAssignableFrom(templateType))
+                return;
+
+            m_preview = new TemplatePreviewView();
+            Insert(0, m_preview);
+        }
+
         /// <summary>Shows and edits session's Template (null unbinds). Registers this panel's properties with
         /// the session so Apply writes them back.</summary>
         public void Bind(TemplateEditSession session)
         {
             if (m_session != null)
+            {
                 m_session.StateChanged -= Refresh;
+                m_session.Edited -= OnSessionEdited;
+            }
 
             m_session = session;
             if (m_session == null)
@@ -103,6 +122,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 m_session.Track(property);
 
             m_session.StateChanged += Refresh;
+            m_session.Edited += OnSessionEdited;
             Refresh();
         }
 
@@ -127,6 +147,15 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             foreach (var refresh in m_refreshers)
                 refresh();
             m_refreshing = false;
+
+            m_preview?.Show(m_session.Original as IPreviewSource);
+        }
+
+        // A change of one field can change the shape of a grid (e.g. Sides, Cycles), also in another panel.
+        void OnSessionEdited()
+        {
+            foreach (var grid in m_grids)
+                grid.RebuildIfShapeChanged();
         }
 
         string LabelOf(PropertyInfo info) => m_labels != null && m_labels.TryGetValue(info.Name, out var label) ? label : info.Name;
@@ -139,6 +168,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (type == typeof(int)) return BuildNumberRow(info, isInteger: true);
             if (type == typeof(string)) return BuildTextRow(info);
             if (type.IsEnum) return BuildRow(info, new EnumField((Enum)Activator.CreateInstance(type)));
+            if (typeof(IList).IsAssignableFrom(type) && info.GetCustomAttribute<TemplateGridAttribute>() != null)
+                return BuildGrid(info);
             return null;
         }
 
@@ -195,6 +226,14 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             Refresh();
         }
 
+        VisualElement BuildGrid(PropertyInfo info)
+        {
+            var grid = new GridField(info, info.GetCustomAttribute<TemplateGridAttribute>(), LabelOf(info), () => m_session, () => m_refreshing);
+            m_grids.Add(grid);
+            m_refreshers.Add(grid.Rebuild);
+            return grid;
+        }
+
         VisualElement BuildToggle(PropertyInfo info)
         {
             var toggle = new Toggle { text = LabelOf(info) };
@@ -246,6 +285,15 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 m_session.NotifyEditing();
                 info.SetValue(m_session.Current, isInteger ? Mathf.RoundToInt(value) : (object)value);
                 m_session.NotifyEdited();
+
+                // The Template may have corrected the value (e.g. a minimum); show what it holds.
+                float actual = Convert.ToSingle(info.GetValue(m_session.Current));
+                if (!Mathf.Approximately(actual, value))
+                {
+                    m_refreshing = true;
+                    stepper.Value = actual;
+                    m_refreshing = false;
+                }
             };
 
             m_refreshers.Add(() => stepper.Value = Convert.ToSingle(info.GetValue(m_session.Current)));

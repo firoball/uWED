@@ -50,6 +50,8 @@ namespace uWED.Acknex.Editor.Bootstrap
                     existingActorTemplates.Reload();
                 if (ServiceLocator.TryGet<TemplateRegistry<WayTemplate>>(out var existingWayTemplates))
                     existingWayTemplates.Reload();
+                if (ServiceLocator.TryGet<TemplateRegistry<TextureTemplate>>(out var existingTextureTemplates))
+                    existingTextureTemplates.Reload();
                 return;
             }
 
@@ -78,17 +80,26 @@ namespace uWED.Acknex.Editor.Bootstrap
             ServiceLocator.Register<TemplateRegistry<ActorTemplate>>(actorTemplates);
             ServiceLocator.Register<TemplateResolver<ActorTemplate>>(actorResolver);
 
+            // Things and Actors are both MapObjects looked up by Name, so a Name belongs to one of them.
+            thingTemplates.NameReserved = name => actorTemplates.ByName.ContainsKey(name);
+            actorTemplates.NameReserved = name => thingTemplates.ByName.ContainsKey(name);
+
             var wayTemplates = new TemplateRegistry<WayTemplate>(storage);
             ServiceLocator.Register<TemplateRegistry<WayTemplate>>(wayTemplates);
             var wayResolver = new TemplateResolver<WayTemplate>(wayTemplates);
             ServiceLocator.Register<TemplateResolver<WayTemplate>>(wayResolver);
             ServiceLocator.Register<IWayManipulatorProvider>(new AcknexWayManipulatorProvider(wayTemplates, wayResolver));
 
+            var textureTemplates = new TemplateRegistry<TextureTemplate>(storage);
+            var textureResolver = new TemplateResolver<TextureTemplate>(textureTemplates);
+            ServiceLocator.Register<TemplateRegistry<TextureTemplate>>(textureTemplates);
+            ServiceLocator.Register<TemplateResolver<TextureTemplate>>(textureResolver);
+
             ServiceLocator.Register<IMapObjectManipulatorProvider>(new AcknexMapObjectManipulatorProvider(thingTemplates, thingResolver, actorTemplates, actorResolver));
             ServiceLocator.Register<IManipulatorTypeProvider>(new AcknexManipulatorTypeProvider());
             ServiceLocator.Register<ITemplateWindowProvider>(new AcknexTemplateWindowProvider(
                 wallTemplates, wallResolver, regionTemplates, regionResolver, thingTemplates, thingResolver,
-                actorTemplates, actorResolver, wayTemplates, wayResolver));
+                actorTemplates, actorResolver, wayTemplates, wayResolver, textureTemplates, textureResolver));
         }
     }
 }

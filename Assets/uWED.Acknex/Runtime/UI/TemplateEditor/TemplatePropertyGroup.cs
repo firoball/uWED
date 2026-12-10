@@ -30,13 +30,17 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// captioned with its own name.</summary>
         public IReadOnlyDictionary<string, string> Labels { get; }
 
+        /// <summary>True if the group shows the Template's preview image (see IPreviewSource) above the fields.</summary>
+        public bool ShowPreview { get; }
+
         /// <summary>Creates a group of properties, laid out in columns columns; clearAllButton adds a button
         /// that sets every bool property of the group to false. placeholders lists properties shown as
         /// disabled rows, note is shown below the fields, labels replaces the captions of the properties it
-        /// names.</summary>
+        /// names, showPreview adds the Template's preview image above the fields.</summary>
         public TemplatePropertyGroup(string title, IReadOnlyList<string> properties, int columns = 1, bool clearAllButton = false,
-            IReadOnlyList<string> placeholders = null, string note = null, IReadOnlyDictionary<string, string> labels = null)
+            IReadOnlyList<string> placeholders = null, string note = null, IReadOnlyDictionary<string, string> labels = null, bool showPreview = false)
         {
+            ShowPreview = showPreview;
             Title = title;
             Properties = properties;
             Columns = columns;

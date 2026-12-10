@@ -56,6 +56,10 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// <summary>Raised when the pane needs the user to choose: a message and the choices to offer.</summary>
         event Action<string, IReadOnlyList<PromptOption>> PromptRequested;
 
+        /// <summary>Reads the usage counts of this type's Templates from the open map: the number of
+        /// instances per name, for the map data whose TypeId passes the type's filter.</summary>
+        IReadOnlyDictionary<string, int> ReadCounts(IMapUsageProvider usage);
+
         /// <summary>Starts a session: countByName is the number of instances per name in the open map,
         /// linearStep the step of the float fields. Selects the first Template.</summary>
         void Open(IReadOnlyDictionary<string, int> countByName, float linearStep);
@@ -102,6 +106,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly Func<T, VisualElement> m_rowBuilder;
         readonly Func<string, string, int> m_onRenamed;
         readonly string m_usageNoun;
+        readonly Func<int, bool> m_typeFilter;
+        readonly bool m_usageTracked;
         readonly TemplateBrowser<T> m_browser;
         readonly Label m_title;
         readonly TextField m_nameField;
@@ -141,11 +147,16 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// <summary>Builds the pane for the Templates of registry. groups lays out the property tabs (none
         /// for a Template that only has a Name), rowBuilder builds the detail row of a Template. onRenamed,
         /// if given, is called with the old and new Name after a rename and returns how many Actor
-        /// Templates it updated.</summary>
+        /// Templates it updated. typeFilter, if given, restricts the usage counts to map data whose TypeId
+        /// passes it (several Template types can share one kind of map data). With usageTracked false the
+        /// map's use of the Templates is unknown: no Template is greyed out and none can be renamed or
+        /// deleted.</summary>
         public TemplateTypePane(string caption, Type dataType, TemplateRegistry<T> registry, TemplateResolver<T> resolver,
             IReadOnlyList<TemplatePropertyGroup> groups, string usageNoun, Func<T, VisualElement> rowBuilder,
-            Func<string, string, int> onRenamed = null)
+            Func<string, string, int> onRenamed = null, Func<int, bool> typeFilter = null, bool usageTracked = true)
         {
+            m_typeFilter = typeFilter;
+            m_usageTracked = usageTracked;
             Caption = caption;
             DataType = dataType;
             m_registry = registry;
@@ -192,6 +203,9 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 DetailSide.Add(note);
             }
         }
+
+        /// <inheritdoc/>
+        public IReadOnlyDictionary<string, int> ReadCounts(IMapUsageProvider usage) => m_usageTracked ? usage.GetNameCounts(DataType, m_typeFilter) : s_noCounts;
 
         /// <inheritdoc/>
         public void Open(IReadOnlyDictionary<string, int> countByName, float linearStep)
@@ -305,7 +319,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             return row;
         }
 
-        bool IsUnused(T template) => m_resolver.CountUsers(m_countByName, template) == 0;
+        bool IsUnused(T template) => m_usageTracked && m_resolver.CountUsers(m_countByName, template) == 0;
 
         bool IsDefault(T template) => template.Name == TemplateResolver<T>.DefaultName;
 
@@ -322,7 +336,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         void Bind(T template)
         {
             m_selected = template;
-            m_tabs?.Bind(template, template?.Name, m_countByName, m_step);
+            m_tabs?.Bind(template, template?.Name, m_usageTracked ? m_countByName : null, m_step);
             if (template != null)
                 m_tabs?.BeginEdit();
 
@@ -348,10 +362,10 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_title.text = hasTemplate ? $"{Caption}: {m_selected.Name}" : Caption;
             m_nameField.SetValueWithoutNotify(hasTemplate ? m_selected.Name : string.Empty);
 
-            int users = hasTemplate ? m_resolver.CountUsers(m_countByName, m_selected) : 0;
+            int users = hasTemplate && m_usageTracked ? m_resolver.CountUsers(m_countByName, m_selected) : 0;
             bool isDefault = hasTemplate && IsDefault(m_selected);
             bool settled = hasTemplate && !IsDirty;
-            bool canRename = settled && users == 0 && !isDefault;
+            bool canRename = settled && m_usageTracked && users == 0 && !isDefault;
             m_nameField.SetEnabled(canRename);
             m_renameButton.SetEnabled(canRename);
             m_deleteButton.SetEnabled(canRename);
@@ -361,6 +375,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 m_renameNote.text = string.Empty;
             else if (!settled)
                 m_renameNote.text = "Apply or discard the pending edits to rename, clone or delete.";
+            else if (!m_usageTracked)
+                m_renameNote.text = $"The use of {Caption} Templates in the map is not tracked yet, so they can't be renamed or deleted here.";
             else if (isDefault)
                 m_renameNote.text = "The default Template can't be renamed or deleted.";
             else if (users > 0)
@@ -382,8 +398,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         void CreateTemplate(string name)
         {
-            if (m_registry.ByName.ContainsKey(name))
+            if (m_registry.IsNameTaken(name))
+            {
+                StatusChanged?.Invoke(TakenMessage(name));
                 return;
+            }
 
             var created = m_registry.Create(name);
             StatusChanged?.Invoke($"Created {Caption} Template '{created.Name}'.");
@@ -404,9 +423,9 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 return;
             }
 
-            if (m_registry.ByName.ContainsKey(newName))
+            if (m_registry.IsNameTaken(newName))
             {
-                StatusChanged?.Invoke($"A {Caption} Template named '{newName}' already exists.");
+                StatusChanged?.Invoke(TakenMessage(newName));
                 return;
             }
 
@@ -419,6 +438,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             Debug.Log(message);
             StatusChanged?.Invoke(message);
         }
+
+        string TakenMessage(string name)
+            => m_registry.ByName.ContainsKey(name)
+                ? $"A {Caption} Template named '{name}' already exists."
+                : $"'{name}' is already used by a Template of another type.";
 
         void OnCloneClicked()
         {

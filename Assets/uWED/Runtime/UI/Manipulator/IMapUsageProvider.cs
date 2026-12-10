@@ -12,5 +12,9 @@ namespace uWED.Runtime.UI.Manipulator
         /// <summary>Number of map data items carrying each name, for dataType (Segment, Region, MapObject
         /// or Way). A name that no item carries is absent. Empty for any other type.</summary>
         IReadOnlyDictionary<string, int> GetNameCounts(Type dataType);
+
+        /// <summary>Like GetNameCounts(Type), counting only the items whose IndexedData.TypeId satisfies
+        /// typeFilter (null counts every item).</summary>
+        IReadOnlyDictionary<string, int> GetNameCounts(Type dataType, Func<int, bool> typeFilter);
     }
 }

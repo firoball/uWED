@@ -43,6 +43,11 @@ namespace uWED.Acknex.Runtime.Registry
         /// <summary>Normalizes typed text into a legal WDL identifier before Add/selection logic sees it.</summary>
         public Func<string, string> Sanitizer { get; } = NameSanitizer.Sanitize;
 
+        /// <summary>Tells whether a Name is reserved by something outside this registry, e.g. a Template of
+        /// another type sharing the same namespace. Reserved Names are treated like registered ones by
+        /// IsNameTaken, UniqueName and Create. Null reserves nothing.</summary>
+        public Func<string, bool> NameReserved { get; set; }
+
         /// <summary>Creates the registry and immediately loads its current contents from storage.</summary>
         public TemplateRegistry(IAssetStorageService storage)
         {
@@ -102,7 +107,15 @@ namespace uWED.Acknex.Runtime.Registry
         /// </summary>
         public T Create(string name)
         {
-            var template = Register(m_storage.Create<T>(NameSanitizer.Sanitize(name)));
+            string sanitized = NameSanitizer.Sanitize(name);
+            if (!m_byName.ContainsKey(sanitized) && IsNameTaken(sanitized))
+            {
+                string unique = UniqueName(sanitized);
+                Debug.LogWarning($"TemplateRegistry<{typeof(T).Name}>: '{sanitized}' is reserved by another Template type; created '{unique}' instead.");
+                sanitized = unique;
+            }
+
+            var template = Register(m_storage.Create<T>(sanitized));
             ListChanged?.Invoke();
             return template;
         }
@@ -158,14 +171,21 @@ namespace uWED.Acknex.Runtime.Registry
             return false;
         }
 
-        /// <summary>Returns baseName (sanitized) if no registered T has that Name, otherwise baseName with
-        /// the first free number appended ("name2", "name3", ...).</summary>
+        /// <summary>True if a registered T has the (sanitized) Name, or the Name is reserved (see NameReserved).</summary>
+        public bool IsNameTaken(string name)
+        {
+            string sanitized = NameSanitizer.Sanitize(name);
+            return m_byName.ContainsKey(sanitized) || (NameReserved?.Invoke(sanitized) ?? false);
+        }
+
+        /// <summary>Returns baseName (sanitized) if the Name is not taken (see IsNameTaken), otherwise baseName
+        /// with the first free number appended ("name2", "name3", ...).</summary>
         public string UniqueName(string baseName)
         {
             string sanitized = NameSanitizer.Sanitize(baseName);
             string candidate = sanitized;
             int suffix = 2;
-            while (m_byName.ContainsKey(candidate))
+            while (IsNameTaken(candidate))
                 candidate = NameSanitizer.Sanitize($"{sanitized}{suffix++}");
             return candidate;
         }

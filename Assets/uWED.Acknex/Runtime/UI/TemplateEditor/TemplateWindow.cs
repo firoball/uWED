@@ -184,7 +184,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
             m_root.style.display = DisplayStyle.Flex;
             m_activePane.HostStepBar(m_stepBar);
-            m_activePane.Open(usage.GetNameCounts(m_activePane.DataType), m_settings.LinearStep);
+            m_activePane.Open(m_activePane.ReadCounts(usage), m_settings.LinearStep);
 
             FocusTrap.ExcludeScrollbars(m_root);
             ExcludeSplitHandle();

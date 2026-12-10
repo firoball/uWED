@@ -140,7 +140,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         public void UpdateButtons()
         {
             string name = NameSanitizer.Sanitize(m_filter.value);
-            m_addButton.SetEnabled(!string.IsNullOrEmpty(name) && !m_registry.ByName.ContainsKey(name));
+            m_addButton.SetEnabled(!string.IsNullOrEmpty(name) && !m_registry.IsNameTaken(name));
         }
 
         void SelectInList(T template)

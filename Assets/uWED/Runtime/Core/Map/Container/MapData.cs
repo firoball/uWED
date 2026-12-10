@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -235,6 +236,16 @@ namespace uWED.Runtime.Core.Map.Container
         public IReadOnlyDictionary<string, int> GetObjectNames()
         {
             return m_data.Objects.GroupBy(x => x.Name).ToDictionary(g => g.Key, g => g.Count());
+        }
+
+        /// <summary>Number of objects carrying each name, counting only the objects whose TypeId
+        /// satisfies typeFilter (null counts every object).</summary>
+        public IReadOnlyDictionary<string, int> GetObjectNames(Func<int, bool> typeFilter)
+        {
+            if (typeFilter == null)
+                return GetObjectNames();
+
+            return m_data.Objects.Where(x => typeFilter(x.TypeId)).GroupBy(x => x.Name).ToDictionary(g => g.Key, g => g.Count());
         }
 
         public IReadOnlyDictionary<string, int> GetSegmentNames()

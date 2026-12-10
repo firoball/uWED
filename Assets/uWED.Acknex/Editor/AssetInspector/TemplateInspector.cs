@@ -84,7 +84,7 @@ namespace uWED.Acknex.Editor.AssetInspector
                 title.AddToClassList(SectionTitleClass);
                 root.Add(title);
 
-                var panel = new TemplatePropertyPanel(target.GetType(), group.Properties, group.Columns, group.ClearAllButton, group.Placeholders, group.Note, group.Labels);
+                var panel = new TemplatePropertyPanel(target.GetType(), group);
                 panel.SetStep(m_step);
                 panel.Bind(m_session);
                 root.Add(panel);

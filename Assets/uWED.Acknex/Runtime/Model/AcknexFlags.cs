@@ -36,7 +36,8 @@ namespace uWED.Acknex.Runtime.Model
         /// <summary>Palette.Blur.</summary>
         Blur = 1u << 2,
 
-        // TextureTemplate.m_flags. Oneshot has no bit here - it's hidden/runtime-only, not a Template property.
+        // TextureTemplate.m_flags: the bits below plus Oneshot, Floor, Svis, Walking, Standby, Reflect and Rope
+        // (bits 17-23, declared after Save).
         /// <summary>TextureTemplate.Ghost.</summary>
         Ghost = 1u << 3,
         /// <summary>TextureTemplate.Diaphanous.</summary>
@@ -65,6 +66,20 @@ namespace uWED.Acknex.Runtime.Model
         Narrow = 1u << 15,
         /// <summary>Shared "Save" concept: TextureTemplate, BaseObjectTemplate (Wall/Thing/Actor), and RegionTemplate each expose their own Save property backed by this same bit, in their own field.</summary>
         Save = 1u << 16,
+        /// <summary>TextureTemplate.Oneshot.</summary>
+        Oneshot = 1u << 17,
+        /// <summary>TextureTemplate.Floor. Meaning not documented; known only as a WDL texture flag keyword.</summary>
+        Floor = 1u << 18,
+        /// <summary>TextureTemplate.Svis. Meaning not documented; known only as a WDL texture flag keyword.</summary>
+        Svis = 1u << 19,
+        /// <summary>TextureTemplate.Walking. Meaning not documented; known only as a WDL texture flag keyword.</summary>
+        Walking = 1u << 20,
+        /// <summary>TextureTemplate.Standby. Meaning not documented; known only as a WDL texture flag keyword.</summary>
+        Standby = 1u << 21,
+        /// <summary>TextureTemplate.Reflect.</summary>
+        Reflect = 1u << 22,
+        /// <summary>TextureTemplate.Rope. Meaning not documented; known only as a WDL texture flag keyword.</summary>
+        Rope = 1u << 23,
 
         // MapObjectTemplate.m_flags, bits 0-7 - the generic Flag1..Flag8 slots. This is the SAME field
         // every MapObjectTemplate-derived class (Wall/Thing/Actor/Region) uses for its own named flags

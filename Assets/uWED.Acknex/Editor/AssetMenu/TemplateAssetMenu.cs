@@ -32,6 +32,9 @@ namespace uWED.Acknex.Editor.AssetMenu
         [MenuItem(MenuRoot + "Way Template", false, CreatePriority + 4)]
         static void CreateWay() => Create(typeof(WayTemplate), "newway");
 
+        [MenuItem(MenuRoot + "Texture Template", false, CreatePriority + 5)]
+        static void CreateTexture() => Create(typeof(TextureTemplate), "newtexture");
+
         [MenuItem(MenuRoot + "Copy of Selected Template", true, CopyPriority)]
         static bool ValidateCopy() => Selection.activeObject is TemplateAsset selected && TemplateTypes.Find(selected.GetType()) != null;
 

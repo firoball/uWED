@@ -41,6 +41,7 @@ namespace uWED.Acknex.Editor.AssetMenu
             new TemplateTypeHandler<ThingTemplate>(),
             new TemplateTypeHandler<ActorTemplate>(),
             new TemplateTypeHandler<WayTemplate>(),
+            new TemplateTypeHandler<TextureTemplate>(),
         };
 
         /// <summary>Every handler.</summary>
