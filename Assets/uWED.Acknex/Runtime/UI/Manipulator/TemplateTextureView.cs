@@ -1,10 +1,10 @@
 using UnityEngine.UIElements;
-using uWED.Acknex.Runtime.Model.Templates;
+using uWED.Runtime.UI.Textures;
 
 namespace uWED.Acknex.Runtime.UI.Manipulator
 {
     /// <summary>
-    /// Square image box showing the DisplayTexture of an IPreviewSource, or "No preview" while it has
+    /// Square image box showing the DisplayTexture of an ITextureSource, or "No preview" while it has
     /// none (the text is left out of boxes smaller than MinSizeForText). It follows the source's animation
     /// without any timing of its own (see TextureDisplayBinding). Uses uWED core's "manip-texture-preview"
     /// classes.
@@ -36,6 +36,6 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         }
 
         /// <summary>Shows source (null shows the empty state).</summary>
-        public void Show(IPreviewSource source) => m_binding.Show(source);
+        public void Show(ITextureSource source) => m_binding.Show(source);
     }
 }

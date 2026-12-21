@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using uWED.Runtime.UI.Textures;
 using uWED.Acknex.Runtime.Model.Assets;
 
 namespace uWED.Acknex.Runtime.Model.Templates
@@ -18,7 +19,7 @@ namespace uWED.Acknex.Runtime.Model.Templates
     /// image: DisplayTexture is the current frame and DisplayTextureChanged tells subscribers when it
     /// changes (see TextureAnimationClock); consumers only display it.
     /// </summary>
-    public class TextureTemplate : TemplateAsset, IPreviewSource
+    public class TextureTemplate : TemplateAsset, ITextureSource
     {
         /// <summary>Animation ticks per second. Assumed: Delay values are counted in ticks of an engine
         /// running 16 ticks per second; the reference does not state the unit.</summary>

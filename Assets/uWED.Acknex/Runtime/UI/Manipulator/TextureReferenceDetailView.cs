@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.UI.Textures;
 
 namespace uWED.Acknex.Runtime.UI.Manipulator
 {

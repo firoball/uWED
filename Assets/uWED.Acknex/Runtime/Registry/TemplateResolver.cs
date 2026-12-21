@@ -82,6 +82,14 @@ namespace uWED.Acknex.Runtime.Registry
             return m_registry.Create(name);
         }
 
+        /// <summary>Looks up the T matching name with the same rules as Resolve, but never creates or logs
+        /// anything: returns null if there is none. Meant for read-only lookups that run often.</summary>
+        public T Find(string name)
+        {
+            string resolved = string.IsNullOrEmpty(name) ? DefaultName : NameSanitizer.Sanitize(name);
+            return m_registry.ByName.TryGetValue(resolved, out var template) ? template : null;
+        }
+
         /// <summary>Resolves every name in names, creating and registering a default T for any that
         /// don't match one yet. Used to populate the registry up front from a full Instance-Name list
         /// (e.g. every Segment's Name in a freshly loaded map) rather than waiting for each one to be

@@ -7,6 +7,7 @@ using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.UI.Textures;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
@@ -107,7 +108,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         public TemplatePropertyPanel(Type templateType, TemplatePropertyGroup group)
             : this(templateType, group.Properties, group.Columns, group.ClearAllButton, group.Placeholders, group.Note, group.Labels, group.PreviewRows)
         {
-            if (!group.ShowPreview || !typeof(IPreviewSource).IsAssignableFrom(templateType))
+            if (!group.ShowPreview || !typeof(ITextureSource).IsAssignableFrom(templateType))
                 return;
 
             m_preview = new TemplateTextureView(PreviewSize) { style = { marginBottom = 6, alignSelf = Align.FlexStart } };
@@ -161,7 +162,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 refresh();
             m_refreshing = false;
 
-            m_preview?.Show(m_session.Original as IPreviewSource);
+            m_preview?.Show(m_session.Original as ITextureSource);
         }
 
         // A change of one field can change the shape of a grid (e.g. Sides, Cycles), also in another panel.

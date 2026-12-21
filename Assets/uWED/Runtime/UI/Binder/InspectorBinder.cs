@@ -6,6 +6,8 @@ using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.Core.Model;
 using uWED.Runtime.UI.EventBus;
 using uWED.Runtime.UI.Inspector;
+using uWED.Runtime.Platform;
+using uWED.Runtime.UI.Textures;
 using Vertex = uWED.Runtime.Core.Map.Model.Vertex;
 
 namespace uWED.Runtime.UI.Binder
@@ -18,6 +20,8 @@ namespace uWED.Runtime.UI.Binder
         private EditorStatus.Mode m_mode;
         private EditorStatus.Construct m_construct;
         private Vector2 m_mousePos;
+        private CursorInfo m_lastCursorInfo;
+        private ITextureInfoProvider m_subscribedProvider;
 
         public InspectorBinder(VisualElement parent, InfoPanel infoPanel, MeshPreviewPanel meshPreviewPanel, StatisticsPanel statistics)
         {
@@ -87,8 +91,35 @@ namespace uWED.Runtime.UI.Binder
             }
         }
 
+        // The provider is registered by the format layer, possibly after this binder exists, so it is looked
+        // up on use and followed if it changes.
+        private ITextureInfoProvider TextureProvider
+        {
+            get
+            {
+                if (!ServiceLocator.TryGet<ITextureInfoProvider>(out var provider))
+                    provider = NullTextureInfoProvider.Instance;
+
+                if (!ReferenceEquals(provider, m_subscribedProvider))
+                {
+                    if (m_subscribedProvider != null)
+                        m_subscribedProvider.TexturesChanged -= OnTexturesChanged;
+                    m_subscribedProvider = provider;
+                    m_subscribedProvider.TexturesChanged += OnTexturesChanged;
+                }
+                return provider;
+            }
+        }
+
+        private void OnTexturesChanged()
+        {
+            if (m_lastCursorInfo != null)
+                OnCursorInfoChanged(m_lastCursorInfo);
+        }
+
         private void OnCursorInfoChanged(CursorInfo ci)
         {
+            m_lastCursorInfo = ci;
             InfoPanelStats ips = new InfoPanelStats()
             {
                 TotalObjects = ci.Objects,
@@ -153,21 +184,25 @@ namespace uWED.Runtime.UI.Binder
             m_statistics.SetExtra(m_mousePos.x, m_mousePos.y, m_construct.ToString());
         }
     
+        private static T First<T>(List<T> list) where T : class => list != null && list.Count > 0 ? list[0] : null;
+
         private void SetObject(MapObject active, List<MapObject> selected)
         {
-            m_infoPanel.SetHover(active, "tex");
-            m_infoPanel.SetSelection(selected);
+            var provider = TextureProvider;
+            m_infoPanel.SetHover(active, provider.GetObjectTexture(active));
+            m_infoPanel.SetSelection(selected, provider.GetObjectTexture(First(selected)));
         }
     
         private void SetVertex(Vertex active, List<Vertex> selectedv, List<Segment> selecteds)
         {
             m_infoPanel.SetHover(active);
-            m_infoPanel.SetSelection(selectedv, selecteds, "leftTex", "rightTex");
+            m_infoPanel.SetSelection(selectedv, selecteds, TextureProvider.GetSegmentTextures(First(selecteds)));
         }
     
         private void SetSegment(Segment active, List<Vertex> selectedv, List<Segment> selecteds)
         {
-            m_infoPanel.SetHover(active, "leftTex", "rightTex");
+            var provider = TextureProvider;
+            m_infoPanel.SetHover(active, provider.GetSegmentTextures(active));
 
             // selected segments always comes with its vertices. Special case single selected segment
             List<Vertex> verts;
@@ -176,13 +211,14 @@ namespace uWED.Runtime.UI.Binder
             else
                 verts = selectedv;
 
-            m_infoPanel.SetSelection(verts, selecteds, "leftTex", "rightTex");
+            m_infoPanel.SetSelection(verts, selecteds, provider.GetSegmentTextures(First(selecteds)));
         }
     
         private void SetRegion(Region active, List<Region> selected)
         {
-            m_infoPanel.SetHover(active, 23, "floorTex", "ceilTex");
-            m_infoPanel.SetSelection(selected, 23, "floorTex", "ceilTex");
+            var provider = TextureProvider;
+            m_infoPanel.SetHover(active, 23, provider.GetRegionTextures(active));
+            m_infoPanel.SetSelection(selected, 23, provider.GetRegionTextures(First(selected)));
         }
     
         private void SetWay(Vertex activeVertex, Way active, List<Way> selected)

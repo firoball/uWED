@@ -1,23 +1,44 @@
 using System.Globalization;
 using UnityEngine.UIElements;
+using uWED.Runtime.UI.Textures;
 using Vertex = uWED.Runtime.Core.Map.Model.Vertex;
 
 namespace uWED.Runtime.UI.Inspector
 {
     /// <summary>
-    /// A texture row's live reference, so Bind(...) can update just the name
-    /// text of an existing row. Texture data isn't on the domain types yet -
-    /// the name is supplied by the caller alongside the entity, as a plain
-    /// string, until a name-to-texture lookup exists.
+    /// A texture slot's live references, so Bind(...) can update just the
+    /// image, name and badge of an existing slot. The texture itself is
+    /// supplied by the caller alongside the entity (see ITextureInfoProvider).
     /// </summary>
     internal readonly struct TextureRowHandle
     {
+        readonly VisualElement _slot;
+        readonly VisualElement _swatch;
+        readonly Label _badge;
         readonly Label _nameLabel;
+        readonly TextureDisplayBinding _binding;
 
-        public TextureRowHandle(Label nameLabel) => _nameLabel = nameLabel;
+        public TextureRowHandle(VisualElement slot, VisualElement swatch, Label badge, Label nameLabel)
+        {
+            _slot = slot;
+            _swatch = swatch;
+            _badge = badge;
+            _nameLabel = nameLabel;
+            _binding = new TextureDisplayBinding(swatch);
+        }
 
-        public void Set(string textureName) =>
-            _nameLabel.text = string.IsNullOrEmpty(textureName) ? "—" : textureName;
+        public void Set(TextureInfo texture)
+        {
+            _binding.Show(texture.Source);
+            _swatch.EnableInClassList("info-texture-swatch--empty", texture.Source == null);
+            _nameLabel.text = string.IsNullOrEmpty(texture.Name) ? "—" : texture.Name;
+            _slot.tooltip = texture.Details ?? string.Empty;
+        }
+
+        public void SetBadge(string text) => _badge.text = text;
+
+        public void SetVisible(bool visible) =>
+            _slot.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
     /// <summary>
@@ -118,9 +139,8 @@ namespace uWED.Runtime.UI.Inspector
         /// <summary>
         /// Creates one texture slot inside a texture row container: a swatch
         /// carrying a static corner badge (floor/ceiling/left/right) plus a
-        /// name label beneath it. Returns a handle to update the name later;
-        /// the badge never changes after creation. Swatch stays in its empty
-        /// state until real thumbnails exist.
+        /// name label beneath it. Returns a handle to update the image, name
+        /// and badge later.
         /// </summary>
         protected TextureRowHandle AddTextureSlot(VisualElement textureRow, string slotLabel)
         {
@@ -142,7 +162,7 @@ namespace uWED.Runtime.UI.Inspector
             slot.Add(nameLabel);
 
             textureRow.Add(slot);
-            return new TextureRowHandle(nameLabel);
+            return new TextureRowHandle(slot, swatch, badge, nameLabel);
         }
     }
 }

@@ -30,7 +30,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// captioned with its own name.</summary>
         public IReadOnlyDictionary<string, string> Labels { get; }
 
-        /// <summary>True if the group shows the Template's preview image (see IPreviewSource) above the fields.</summary>
+        /// <summary>True if the group shows the Template's preview image (see ITextureSource) above the fields.</summary>
         public bool ShowPreview { get; }
 
         /// <summary>Lines of the texture preview cards, each listing the Texture reference properties shown

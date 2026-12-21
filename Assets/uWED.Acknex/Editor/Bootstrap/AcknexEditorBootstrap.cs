@@ -5,7 +5,9 @@ using uWED.Runtime.Platform;
 using uWED.Runtime.UI.Manipulator;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
+using uWED.Acknex.Runtime.UI.Inspector;
 using uWED.Acknex.Runtime.UI.Manipulator;
+using uWED.Runtime.UI.Textures;
 using uWED.Acknex.Editor.Platform;
 
 namespace uWED.Acknex.Editor.Bootstrap
@@ -104,6 +106,9 @@ namespace uWED.Acknex.Editor.Bootstrap
             ServiceLocator.Register<TemplateRegistry<TextureTemplate>>(textureTemplates);
             ServiceLocator.Register<TemplateResolver<TextureTemplate>>(textureResolver);
 
+            ServiceLocator.Register<ITextureInfoProvider>(new AcknexTextureInfoProvider(
+                wallTemplates, wallResolver, regionTemplates, regionResolver, thingTemplates, thingResolver,
+                actorTemplates, actorResolver, textureTemplates));
             ServiceLocator.Register<IMapObjectManipulatorProvider>(new AcknexMapObjectManipulatorProvider(thingTemplates, thingResolver, actorTemplates, actorResolver));
             ServiceLocator.Register<IManipulatorTypeProvider>(new AcknexManipulatorTypeProvider());
             ServiceLocator.Register<ITemplateWindowProvider>(new AcknexTemplateWindowProvider(

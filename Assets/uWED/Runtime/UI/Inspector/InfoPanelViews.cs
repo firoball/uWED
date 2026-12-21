@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Runtime.Core.Map.Model;
+using uWED.Runtime.UI.Textures;
 using Vertex = uWED.Runtime.Core.Map.Model.Vertex;
 
 namespace uWED.Runtime.UI.Inspector
@@ -68,8 +69,9 @@ namespace uWED.Runtime.UI.Inspector
             _right = AddTextureSlot(textureRow, "right");
         }
 
-        /// <summary>Texture names aren't on Segment yet - pass them in until a name-to-texture lookup exists.</summary>
-        public void Bind(Segment s, string leftTextureName, string rightTextureName)
+        /// <summary>The textures aren't on Segment - pass them in. A single texture is shown as "texture" in
+        /// the first slot, two as "left" and "right".</summary>
+        public void Bind(Segment s, SegmentTextures textures)
         {
             SetHeader("Segment", s.Index);
             SetName(s.Name);
@@ -79,8 +81,11 @@ namespace uWED.Runtime.UI.Inspector
             _rightRegion.text = FormatRegionRef(s.Right);
             SetVertexSubBlock(_v1, s.Vertex1);
             SetVertexSubBlock(_v2, s.Vertex2);
-            _left.Set(leftTextureName);
-            _right.Set(rightTextureName);
+            bool single = textures.Count == 1;
+            _left.SetBadge(single ? "texture" : "left");
+            _left.Set(textures.First);
+            _right.SetVisible(!single);
+            _right.Set(textures.Second);
         }
 
         static string FormatRegionRef(Region r) => r != null ? $"{r.Name} #{r.Index}" : "—";
@@ -102,16 +107,16 @@ namespace uWED.Runtime.UI.Inspector
             _ceilingTex = AddTextureSlot(textureRow, "ceiling");
         }
 
-        /// <summary>Segment count isn't tracked on Region itself - pass it in. Same for texture names.</summary>
-        public void Bind(Region r, int segmentCount, string floorTextureName, string ceilingTextureName)
+        /// <summary>Segment count isn't tracked on Region itself - pass it in. Same for the textures.</summary>
+        public void Bind(Region r, int segmentCount, RegionTextures textures)
         {
             SetHeader("Region", r.Index);
             SetName(r.Name);
             _floor.text = FormatFloat(r.FloorHgt);
             _ceiling.text = FormatFloat(r.CeilHgt);
             _segmentCount.text = segmentCount.ToString();
-            _floorTex.Set(floorTextureName);
-            _ceilingTex.Set(ceilingTextureName);
+            _floorTex.Set(textures.Floor);
+            _ceilingTex.Set(textures.Ceiling);
         }
     }
 
@@ -129,18 +134,17 @@ namespace uWED.Runtime.UI.Inspector
         }
 
         /// <summary>
-        /// Texture name isn't on MapObject yet - pass it in until a
-        /// name-to-texture lookup exists. Angle is shown as o.Angle - 90,
+        /// The texture isn't on MapObject - pass it in. Angle is shown as o.Angle - 90,
         /// still in degrees (no radians) - same reference offset used
         /// elsewhere in the project for this value.
         /// </summary>
-        public void Bind(MapObject o, string textureName)
+        public void Bind(MapObject o, TextureInfo texture)
         {
             SetHeader("Object", o.Index);
             SetName(o.Name);
             _angle.text = FormatFloat(Mathf.Repeat(o.Angle * Mathf.Rad2Deg, 360f)) + "°";
             SetVertexSubBlock(_position, o.Position);
-            _texture.Set(textureName);
+            _texture.Set(texture);
         }
     }
 

@@ -1,11 +1,10 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-using uWED.Acknex.Runtime.Model.Templates;
 
-namespace uWED.Acknex.Runtime.UI.Manipulator
+namespace uWED.Runtime.UI.Textures
 {
     /// <summary>
-    /// Shows the DisplayTexture of an IPreviewSource as the background image of an existing element. The
+    /// Shows the DisplayTexture of an ITextureSource as the background image of an existing element. The
     /// binding follows DisplayTextureChanged while the element is attached to a panel and drops the
     /// subscription when it is detached. emptyMarker, if given, is shown only while there is no image.
     /// </summary>
@@ -13,7 +12,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
     {
         readonly VisualElement m_target;
         readonly VisualElement m_emptyMarker;
-        IPreviewSource m_source;
+        ITextureSource m_source;
         bool m_subscribed;
 
         /// <summary>Creates a binding that draws into target.</summary>
@@ -27,7 +26,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         }
 
         /// <summary>Shows source (null shows nothing).</summary>
-        public void Show(IPreviewSource source)
+        public void Show(ITextureSource source)
         {
             Unsubscribe();
             m_source = source;

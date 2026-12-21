@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Runtime.Core.Map.Model;
+using uWED.Runtime.UI.Textures;
 using Vertex = uWED.Runtime.Core.Map.Model.Vertex;
 
 namespace uWED.Runtime.UI.Inspector
@@ -19,10 +20,10 @@ namespace uWED.Runtime.UI.Inspector
     /// Binds directly to the project's own domain types (Vertex, Segment,
     /// Region, MapObject, Way) - no separate DTO layer. Each carries its own
     /// .Index now, so that's read directly rather than passed in. Per-region
-    /// segment count and texture names still aren't stored on those types,
-    /// so they're passed in as extra (optional) parameters - only relevant
-    /// when exactly one item is selected, and still placeholders until a
-    /// real texture lookup exists.
+    /// segment count and the textures aren't stored on those types, so
+    /// they're passed in as extra (optional) parameters - only relevant
+    /// when exactly one item is selected. The segment count is still a
+    /// placeholder; the textures come from an ITextureInfoProvider.
     ///
     /// SetSelection takes the whole selected list per domain: pass 0, 1, or
     /// many and the panel decides internally whether to clear, show the
@@ -136,25 +137,25 @@ namespace uWED.Runtime.UI.Inspector
             _hoverVertex.Bind(v);
         }
 
-        public void SetHover(Segment s, string leftTextureName = null, string rightTextureName = null)
+        public void SetHover(Segment s, SegmentTextures textures = default)
         {
             if (s == null) { ClearHover(); return; }
             ShowHoverView(_hoverSegment);
-            _hoverSegment.Bind(s, leftTextureName, rightTextureName);
+            _hoverSegment.Bind(s, textures);
         }
 
-        public void SetHover(Region r, int segmentCount = 0, string floorTextureName = null, string ceilingTextureName = null)
+        public void SetHover(Region r, int segmentCount = 0, RegionTextures textures = default)
         {
             if (r == null) { ClearHover(); return; }
             ShowHoverView(_hoverRegion);
-            _hoverRegion.Bind(r, segmentCount, floorTextureName, ceilingTextureName);
+            _hoverRegion.Bind(r, segmentCount, textures);
         }
 
-        public void SetHover(MapObject o, string textureName = null)
+        public void SetHover(MapObject o, TextureInfo texture = default)
         {
             if (o == null) { ClearHover(); return; }
             ShowHoverView(_hoverObject);
-            _hoverObject.Bind(o, textureName);
+            _hoverObject.Bind(o, texture);
         }
 
         /// <summary>
@@ -201,11 +202,10 @@ namespace uWED.Runtime.UI.Inspector
         // === selection =====================================================
         // Pass the full selected list; the panel decides internally whether
         // to clear, show the single-item detail, or fall back to counts.
-        // segmentCount/texture-name parameters only matter in the
-        // exactly-one-selected case and are still placeholders.
+        // segmentCount/texture parameters only matter in the
+        // exactly-one-selected case.
 
-        public void SetSelection(List<Vertex> vertices, List<Segment> segments,
-            string leftTextureName = null, string rightTextureName = null)
+        public void SetSelection(List<Vertex> vertices, List<Segment> segments, SegmentTextures textures = default)
         {
             int vertexCount = vertices?.Count ?? 0;
             int segmentCount = segments?.Count ?? 0;
@@ -223,7 +223,7 @@ namespace uWED.Runtime.UI.Inspector
                 else
                 {
                     ShowSelectionView(_selSegment);
-                    _selSegment.Bind(segments[0], leftTextureName, rightTextureName);
+                    _selSegment.Bind(segments[0], textures);
                 }
                 return;
             }
@@ -232,8 +232,7 @@ namespace uWED.Runtime.UI.Inspector
             _selSummary.SetPair("vertices", vertexCount, "segments", segmentCount);
         }
 
-        public void SetSelection(List<Region> regions, int segmentCount = 0,
-            string floorTextureName = null, string ceilingTextureName = null)
+        public void SetSelection(List<Region> regions, int segmentCount = 0, RegionTextures textures = default)
         {
             int count = regions?.Count ?? 0;
             if (count == 0) { ClearSelection(); return; }
@@ -241,7 +240,7 @@ namespace uWED.Runtime.UI.Inspector
             if (count == 1)
             {
                 ShowSelectionView(_selRegion);
-                _selRegion.Bind(regions[0], segmentCount, floorTextureName, ceilingTextureName);
+                _selRegion.Bind(regions[0], segmentCount, textures);
                 return;
             }
 
@@ -249,7 +248,7 @@ namespace uWED.Runtime.UI.Inspector
             _selSummary.SetSingle("regions", count);
         }
 
-        public void SetSelection(List<MapObject> objects, string textureName = null)
+        public void SetSelection(List<MapObject> objects, TextureInfo texture = default)
         {
             int count = objects?.Count ?? 0;
             if (count == 0) { ClearSelection(); return; }
@@ -257,7 +256,7 @@ namespace uWED.Runtime.UI.Inspector
             if (count == 1)
             {
                 ShowSelectionView(_selObject);
-                _selObject.Bind(objects[0], textureName);
+                _selObject.Bind(objects[0], texture);
                 return;
             }
 
