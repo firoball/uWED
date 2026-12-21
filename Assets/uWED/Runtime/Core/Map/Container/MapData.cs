@@ -13,6 +13,16 @@ namespace uWED.Runtime.Core.Map.Container
         private string m_mapName;
 
 
+        /// <summary>Raised synchronously after the map's contents changed (load, add, remove, region assignment).</summary>
+        public event Action<MapChangeFlags> Changed;
+
+        /// <summary>Reports a change made to the map's items outside Add/Remove, e.g. a region assigned to segment sides.</summary>
+        public void NotifyChanged(MapChangeFlags flags)
+        {
+            if (flags != MapChangeFlags.None)
+                Changed?.Invoke(flags);
+        }
+
         public MapData() : this(null) { }
 
         public MapData(MapDataSet data)
@@ -123,7 +133,7 @@ namespace uWED.Runtime.Core.Map.Container
             if (m != null && !m_data.Objects.Contains(m))
             {
                 m_data.Objects.Add(m);
-                Reindex();
+                Reindex(MapChangeFlags.Added);
             }
         }
 
@@ -132,7 +142,7 @@ namespace uWED.Runtime.Core.Map.Container
             if (m != null)
             {
                 m_data.Objects.Remove(m);
-                Reindex();
+                Reindex(MapChangeFlags.Removed);
             }
         }
 
@@ -145,7 +155,7 @@ namespace uWED.Runtime.Core.Map.Container
             if (w != null && !m_data.Ways.Contains(w))
             {
                 m_data.Ways.Add(w);
-                Reindex();
+                Reindex(MapChangeFlags.Added);
             }
         }
 
@@ -154,7 +164,7 @@ namespace uWED.Runtime.Core.Map.Container
             if (w != null)
             {
                 m_data.Ways.Remove(w);
-                Reindex();
+                Reindex(MapChangeFlags.Removed);
             }
         }
 
@@ -167,7 +177,7 @@ namespace uWED.Runtime.Core.Map.Container
             if (v != null && !m_data.Vertices.Contains(v))
             {
                 m_data.Vertices.Add(v);
-                Reindex();
+                Reindex(MapChangeFlags.Added);
             }
         }
 
@@ -194,12 +204,12 @@ namespace uWED.Runtime.Core.Map.Container
             if (v != null && !v.IsConnected())
             {
                 m_data.Vertices.Remove(v);
-                Reindex();
+                Reindex(MapChangeFlags.Removed);
             }
             else if (v != null && force)
             {
                 m_data.Vertices.Remove(v);
-                Reindex();
+                Reindex(MapChangeFlags.Removed);
                 Debug.LogWarning("MapData.Remove: Removed vertex was still connected.");
             }
         }
@@ -215,7 +225,7 @@ namespace uWED.Runtime.Core.Map.Container
                 s.Vertex1.Connect(s);
                 s.Vertex2.Connect(s);
                 m_data.Segments.Add(s);
-                Reindex();
+                Reindex(MapChangeFlags.Added);
             }
         }
 
@@ -223,7 +233,7 @@ namespace uWED.Runtime.Core.Map.Container
         {
             if (s != null && m_data.Segments.Remove(s))
             {
-                Reindex();
+                Reindex(MapChangeFlags.Removed);
                 s.Vertex1.Unconnect(s);
                 s.Vertex2.Unconnect(s);
 
@@ -272,7 +282,7 @@ namespace uWED.Runtime.Core.Map.Container
                 if ((s.Vertex1 == v) || (s.Vertex2 == v))
                 {
                     segments.Add(s);
-                    Reindex();
+                    Reindex(MapChangeFlags.None);
                 }
             }
             return segments;
@@ -298,7 +308,7 @@ namespace uWED.Runtime.Core.Map.Container
             if (r != null && !m_data.Regions.Contains(r))
             {
                 m_data.Regions.Add(r);
-                Reindex();
+                Reindex(MapChangeFlags.Added);
 
             }
             // TODO: find all objects inside region and assign region
@@ -310,7 +320,7 @@ namespace uWED.Runtime.Core.Map.Container
             if (r != null)
             {
                 m_data.Regions.Remove(r);
-                Reindex();
+                Reindex(MapChangeFlags.Removed);
             }
             foreach (MapObject o in m_data.Objects)
             {
@@ -349,10 +359,10 @@ namespace uWED.Runtime.Core.Map.Container
                 s.Vertex2.Connect(s);
             }
 
-            Reindex();
+            Reindex(MapChangeFlags.Loaded);
         }
 
-        private void Reindex()
+        private void Reindex(MapChangeFlags flags)
         {
             for (int o = 0; o < m_data.Objects.Count; o++)
                 m_data.Objects[o].Index = o;
@@ -368,6 +378,8 @@ namespace uWED.Runtime.Core.Map.Container
         
             for (int w = 0; w < m_data.Ways.Count; w++)
                 m_data.Ways[w].Index = w;
+
+            NotifyChanged(flags);
         }
     }
 }

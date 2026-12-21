@@ -78,6 +78,11 @@ namespace uWED.Runtime.Core.Drawers
         private Type m_highlightType;
         private Func<string, bool> m_highlightNameMatcher;
         
+        //Cached segment counts of the hovered / first selected Region
+        private bool m_segmentCountsDirty = true;
+        private Region m_countedHoverRegion;
+        private Region m_countedSelectedRegion;
+
         public CursorInfo CursorInfo => m_cursorInfo;
 
         protected BaseEditorDrawer(MapData mapData) : base()
@@ -85,6 +90,7 @@ namespace uWED.Runtime.Core.Drawers
             //set initial values for derived class in overridden Initialize() method
             m_mapData = mapData;
             m_cursorInfo = new CursorInfo();
+            m_mapData.Changed += _ => m_segmentCountsDirty = true;
 
             m_wayVertexMgr = new MeshManager(MeshTopology.Quads);
             m_waySegmentMgr = new MeshManager(MeshTopology.Lines);
@@ -670,6 +676,31 @@ namespace uWED.Runtime.Core.Drawers
             m_cursorInfo.Regions = m_mapData.Regions.Count;
             m_cursorInfo.Ways = m_mapData.Ways.Count;
 
+            Region hover = m_cursorInfo.HoverRegion;
+            Region selected = m_cursorInfo.SelectedRegions.Count > 0 ? m_cursorInfo.SelectedRegions[0] : null;
+            if (m_segmentCountsDirty || hover != m_countedHoverRegion || selected != m_countedSelectedRegion)
+            {
+                m_cursorInfo.HoverRegionSegments = CountSegments(hover);
+                m_cursorInfo.SelectedRegionSegments = CountSegments(selected);
+                m_countedHoverRegion = hover;
+                m_countedSelectedRegion = selected;
+                m_segmentCountsDirty = false;
+            }
+        }
+
+        private int CountSegments(Region region)
+        {
+            if (region == null)
+                return 0;
+
+            int count = 0;
+            for (int i = 0; i < m_mapData.Segments.Count; i++)
+            {
+                Segment s = m_mapData.Segments[i];
+                if (s.Left == region || s.Right == region)
+                    count++;
+            }
+            return count;
         }
 
         private void OnEnableHighlightObjects(Type type, Func<string, bool> matcher)

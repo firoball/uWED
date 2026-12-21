@@ -86,6 +86,12 @@ namespace uWED.Runtime.Core.Model
 
         public Region HoverRegion { get; set; }
 
+        /// <summary>Number of segments bordering HoverRegion, 0 if no Region is hovered.</summary>
+        public int HoverRegionSegments { get; set; }
+
+        /// <summary>Number of segments bordering the first selected Region, 0 if none is selected.</summary>
+        public int SelectedRegionSegments { get; set; }
+
         public List<Region> SelectedRegions => m_selectedRegions;
         public Contour HoverContour { get; set; }
 

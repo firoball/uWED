@@ -151,7 +151,7 @@ namespace uWED.Runtime.UI.Binder
                     break;
             
                 case EditorStatus.Mode.Regions:
-                    SetRegion(ci.HoverRegion, ci.SelectedRegions); 
+                    SetRegion(ci.HoverRegion, ci.SelectedRegions, ci.HoverRegionSegments, ci.SelectedRegionSegments); 
                     break;
             
                 case EditorStatus.Mode.Ways:
@@ -214,11 +214,11 @@ namespace uWED.Runtime.UI.Binder
             m_infoPanel.SetSelection(verts, selecteds, provider.GetSegmentTextures(First(selecteds)));
         }
     
-        private void SetRegion(Region active, List<Region> selected)
+        private void SetRegion(Region active, List<Region> selected, int hoverSegments, int selectedSegments)
         {
             var provider = TextureProvider;
-            m_infoPanel.SetHover(active, 23, provider.GetRegionTextures(active));
-            m_infoPanel.SetSelection(selected, 23, provider.GetRegionTextures(First(selected)));
+            m_infoPanel.SetHover(active, hoverSegments, provider.GetRegionTextures(active));
+            m_infoPanel.SetSelection(selected, selectedSegments, provider.GetRegionTextures(First(selected)));
         }
     
         private void SetWay(Vertex activeVertex, Way active, List<Way> selected)

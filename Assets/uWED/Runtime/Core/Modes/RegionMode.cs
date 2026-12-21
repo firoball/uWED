@@ -124,6 +124,7 @@ namespace uWED.Runtime.Core.Modes
 
             region.Min = min;
             region.Max = max;
+            m_mapData.NotifyChanged(MapChangeFlags.Assigned);
 
         }
         
