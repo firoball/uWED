@@ -31,7 +31,7 @@ namespace uWED.Editor.Bootstrap
             EditorEventBus.Instance.FitViewToWindow.Raise();
         }
 
-        public static void HighlightObjects(Type mapObjectType, Func<string, bool> matcher)
+        public static void HighlightObjects(Type mapObjectType, Func<string, int, bool> matcher)
         {
             EditorEventBus.Instance.HighlightObjects.Raise(mapObjectType, matcher);
             

@@ -24,7 +24,7 @@ namespace uWED.Runtime.Core.Map.Model
         {
             m_floorHgt = floorHgt;
             m_ceilHgt = ceilHgt;
-            m_name = !string.IsNullOrWhiteSpace(name) ? name : "defaultregion";
+            m_name = !string.IsNullOrWhiteSpace(name) ? name : string.Empty;
 
             m_min = new Vector2(float.MaxValue, float.MaxValue);
             m_max = new Vector2(float.MinValue, float.MinValue);

@@ -25,7 +25,7 @@ namespace uWED.Runtime.Core.Map.Model
             m_position = new Vertex(position);
             m_angle = angle;
             m_region = region;
-            m_name = !string.IsNullOrWhiteSpace(name) ? name : "defaultthing";
+            m_name = !string.IsNullOrWhiteSpace(name) ? name : string.Empty;
         }
 
         public Vertex Position { get => m_position; set => m_position = value; }

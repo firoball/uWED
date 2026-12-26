@@ -45,7 +45,7 @@ namespace uWED.Runtime.UI.Inspector
             SetRowVisible(_wayVertexCount, hasWay);
             if (hasWay)
             {
-                _wayName.text = string.IsNullOrEmpty(owningWay.Name) ? "—" : owningWay.Name;
+                _wayName.text = NameDisplay.Of(owningWay.Name, typeof(Way));
                 _wayVertexCount.text = owningWay.Positions.Count.ToString();
             }
         }
@@ -74,7 +74,7 @@ namespace uWED.Runtime.UI.Inspector
         public void Bind(Segment s, SegmentTextures textures)
         {
             SetHeader("Segment", s.Index);
-            SetName(s.Name);
+            SetName(NameDisplay.Of(s.Name, typeof(Segment)));
             _offsetX.text = FormatFloat(s.Offset.x);
             _offsetY.text = FormatFloat(s.Offset.y);
             _leftRegion.text = FormatRegionRef(s.Left);
@@ -88,7 +88,7 @@ namespace uWED.Runtime.UI.Inspector
             _right.Set(textures.Second);
         }
 
-        static string FormatRegionRef(Region r) => r != null ? $"{r.Name} #{r.Index}" : "—";
+        static string FormatRegionRef(Region r) => r != null ? $"{NameDisplay.Of(r.Name, typeof(Region))} #{r.Index}" : "—";
     }
 
     internal sealed class RegionDetailView : DetailView
@@ -111,7 +111,7 @@ namespace uWED.Runtime.UI.Inspector
         public void Bind(Region r, int segmentCount, RegionTextures textures)
         {
             SetHeader("Region", r.Index);
-            SetName(r.Name);
+            SetName(NameDisplay.Of(r.Name, typeof(Region)));
             _floor.text = FormatFloat(r.FloorHgt);
             _ceiling.text = FormatFloat(r.CeilHgt);
             _segmentCount.text = segmentCount.ToString();
@@ -141,7 +141,7 @@ namespace uWED.Runtime.UI.Inspector
         public void Bind(MapObject o, TextureInfo texture)
         {
             SetHeader("Object", o.Index);
-            SetName(o.Name);
+            SetName(NameDisplay.Of(o.Name, typeof(MapObject), o.TypeId));
             _angle.text = FormatFloat(Mathf.Repeat(o.Angle * Mathf.Rad2Deg, 360f)) + "°";
             SetVertexSubBlock(_position, o.Position);
             _texture.Set(texture);
@@ -167,7 +167,7 @@ namespace uWED.Runtime.UI.Inspector
         public virtual void Bind(Way w)
         {
             SetHeader("Way", w.Index);
-            SetName(w.Name);
+            SetName(NameDisplay.Of(w.Name, typeof(Way)));
             VertexCount.text = w.Positions.Count.ToString();
         }
     }

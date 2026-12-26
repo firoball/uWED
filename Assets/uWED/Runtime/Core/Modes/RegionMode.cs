@@ -94,8 +94,6 @@ namespace uWED.Runtime.Core.Modes
              * the hovered contour, this must be a leftover of some editing activity
              * and therefore can be removed
              */
-            Vector2 min = new Vector2(float.MaxValue, float.MaxValue);
-            Vector2 max = new Vector2(float.MinValue, float.MinValue);
             for (int i = 0; i < m_mapData.Segments.Count; i++)
             {
                 Segment s = m_mapData.Segments[i];
@@ -103,29 +101,20 @@ namespace uWED.Runtime.Core.Modes
                 //remove possible region leftovers from segments
                 if (!hoverContour.Is(s.CLeft) && s.Left == region) //left side
                     s.Left = null;
+                
                 if (!hoverContour.Is(s.CRight) && s.Right == region) //right side
                     s.Right = null;
 
                 //assign region to segments
                 if (hoverContour.Is(s.CLeft) && s.Left != region) //left side
-                {
                     s.Left = region;
-                    //identify region min/max boundaries
-                    SetMinMax(s.Vertex2.WorldPosition, ref min, ref max);
-                }
 
                 if (hoverContour.Is(s.CRight) && s.Right != region) //right side
-                {
                     s.Right = region;
-                    //identify region min/max boundaries
-                    SetMinMax(s.Vertex1.WorldPosition, ref min, ref max);
-                }
             }
 
-            region.Min = min;
-            region.Max = max;
             m_mapData.NotifyChanged(MapChangeFlags.Assigned);
-
+            UpdateBoundaries();
         }
         
         private void DeleteRegion(Region r)

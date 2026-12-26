@@ -17,7 +17,7 @@ namespace uWED.Runtime.Core.Map.Model
 
         public Way (List<Vertex> positions, string name)
         {
-            m_name = !string.IsNullOrWhiteSpace(name) ? name : "defaultway";
+            m_name = !string.IsNullOrWhiteSpace(name) ? name : string.Empty;
             if (positions != null)
                 m_positions = positions;
             else

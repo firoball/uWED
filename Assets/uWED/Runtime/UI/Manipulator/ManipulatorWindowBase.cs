@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.Platform;
+using uWED.Runtime.UI.EventBus;
 
 namespace uWED.Runtime.UI.Manipulator
 {
@@ -193,6 +194,7 @@ namespace uWED.Runtime.UI.Manipulator
             if (m_originalTarget == null) return;
             m_originalTarget.TypeId = m_editedCopy.TypeId;
             WriteBack(m_originalTarget, m_editedCopy);
+            EditorEventBus.Instance.ItemEdited.Raise();
         }
 
         void Cancel()

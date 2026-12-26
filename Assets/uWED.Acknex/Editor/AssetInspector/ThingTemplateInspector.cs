@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEditor;
+using uWED.Acknex.Runtime.Model;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.UI.TemplateEditor;
 using uWED.Runtime.Core.Map.Model;
@@ -16,5 +17,8 @@ namespace uWED.Acknex.Editor.AssetInspector
 
         /// <summary>Things are MapObjects.</summary>
         protected override Type HighlightedDataType => typeof(MapObject);
+
+        /// <summary>Only things use this Template; other map objects share the data type.</summary>
+        protected override bool MatchesTypeId(int typeId) => typeId == (int)AcknexObjectType.Thing;
     }
 }

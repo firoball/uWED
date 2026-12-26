@@ -1,7 +1,9 @@
 using System;
 using UnityEditor;
 using uWED.Editor.Bootstrap;
+using uWED.Runtime.Core.Drawers;
 using uWED.Runtime.Platform;
+using uWED.Runtime.UI.Inspector;
 using uWED.Runtime.UI.Manipulator;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
@@ -18,6 +20,8 @@ namespace uWED.Acknex.Editor.Bootstrap
     [InitializeOnLoad]
     public static class AcknexEditorBootstrap
     {
+        static AcknexTemplateSynchronizer s_synchronizer;
+
         static AcknexEditorBootstrap()
         {
             TextureAnimationClock.PumpStarter = StartAnimationPump;
@@ -109,6 +113,9 @@ namespace uWED.Acknex.Editor.Bootstrap
             ServiceLocator.Register<ITextureInfoProvider>(new AcknexTextureInfoProvider(
                 wallTemplates, wallResolver, regionTemplates, regionResolver, thingTemplates, thingResolver,
                 actorTemplates, actorResolver, textureTemplates));
+            ServiceLocator.Register<IDefaultNameProvider>(new AcknexDefaultNameProvider());
+            ServiceLocator.Register<IItemColorProvider>(new AcknexItemColorProvider());
+            s_synchronizer = new AcknexTemplateSynchronizer(wallResolver, regionResolver, wayResolver, thingResolver, actorResolver);
             ServiceLocator.Register<IMapObjectManipulatorProvider>(new AcknexMapObjectManipulatorProvider(thingTemplates, thingResolver, actorTemplates, actorResolver));
             ServiceLocator.Register<IManipulatorTypeProvider>(new AcknexManipulatorTypeProvider());
             ServiceLocator.Register<ITemplateWindowProvider>(new AcknexTemplateWindowProvider(

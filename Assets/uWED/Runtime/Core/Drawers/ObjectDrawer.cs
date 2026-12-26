@@ -94,7 +94,7 @@ namespace uWED.Runtime.Core.Drawers
                 color = Colors.HoverColor;
             else if (m_cursorInfo.SelectedObjects.Contains(m_mapData.Objects[i]))
                 color = Colors.SelectColor;
-            else if (IsHighlightEnabled(typeof(MapObject), m_mapData.Objects[i].Name))
+            else if (IsHighlightEnabled(typeof(MapObject), m_mapData.Objects[i].Name, m_mapData.Objects[i].TypeId))
                 color = Colors.HighlightColor;
             else
                 color = base.SetObjectColor(i);

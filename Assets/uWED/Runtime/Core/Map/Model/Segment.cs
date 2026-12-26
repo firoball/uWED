@@ -36,7 +36,7 @@ namespace uWED.Runtime.Core.Map.Model
             m_cLeft = null;
             m_cRight = null;
             m_offset = offset;
-            m_name = !string.IsNullOrWhiteSpace(name) ? name : "defaultwall";
+            m_name = !string.IsNullOrWhiteSpace(name) ? name : string.Empty;
         }
 
         public void Flip()

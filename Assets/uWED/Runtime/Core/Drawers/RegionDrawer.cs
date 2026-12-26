@@ -110,8 +110,8 @@ namespace uWED.Runtime.Core.Drawers
                       m_cursorInfo.HoverContour.Is(m_mapData.Segments[i].CRight))
                     )
                 color = Colors.ValidColor; //TODO: proper coloring
-            else if ((rightRegion != null && IsHighlightEnabled(typeof(Region), rightRegion.Name)) ||
-                     (leftRegion != null && IsHighlightEnabled(typeof(Region), leftRegion.Name)))
+            else if ((rightRegion != null && IsHighlightEnabled(typeof(Region), rightRegion.Name, rightRegion.TypeId)) ||
+                     (leftRegion != null && IsHighlightEnabled(typeof(Region), leftRegion.Name, leftRegion.TypeId)))
                 color = Colors.HighlightColor;
             else if (leftRegion != null && rightRegion != null) //two regions assigned
                 color = Colors.LineDarkColor;

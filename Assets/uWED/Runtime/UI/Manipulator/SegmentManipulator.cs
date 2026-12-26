@@ -3,6 +3,7 @@ using UI.Controls;
 using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Runtime.Core.Map.Model;
+using uWED.Runtime.UI.Inspector;
 using Vertex = uWED.Runtime.Core.Map.Model.Vertex;
 
 namespace uWED.Runtime.UI.Manipulator
@@ -181,7 +182,7 @@ namespace uWED.Runtime.UI.Manipulator
 
         static string FormatRegionRef(Region region)
         {
-            return region == null ? "-" : $"{region.Name} #{region.Index}";
+            return region == null ? "-" : $"{NameDisplay.Of(region.Name, typeof(Region))} #{region.Index}";
         }
 
         static string FormatSegmentLength(float f)

@@ -40,6 +40,7 @@ namespace uWED.Acknex.Runtime.Registry
 
         readonly TemplateRegistry<T> m_registry;
         bool m_loggedEmptyNameFallback;
+        readonly HashSet<string> m_warnedConflicts = new HashSet<string>();
 
         /// <summary>Resolves against this one registry for the lifetime of this resolver.</summary>
         public TemplateResolver(TemplateRegistry<T> registry)
@@ -60,18 +61,11 @@ namespace uWED.Acknex.Runtime.Registry
         /// call after the first).</summary>
         public T Resolve(string name)
         {
-            if (string.IsNullOrEmpty(name))
+            name = Normalize(name);
+            if (name == DefaultName && !m_loggedEmptyNameFallback)
             {
-                if (!m_loggedEmptyNameFallback)
-                {
-                    Debug.Log($"TemplateResolver<{typeof(T).Name}>: empty name resolved to the default Template '{DefaultName}'.");
-                    m_loggedEmptyNameFallback = true;
-                }
-                name = DefaultName;
-            }
-            else
-            {
-                name = NameSanitizer.Sanitize(name);
+                Debug.Log($"TemplateResolver<{typeof(T).Name}>: empty name resolved to the default Template '{DefaultName}'.");
+                m_loggedEmptyNameFallback = true;
             }
 
             var existing = m_registry.Get(name);
@@ -86,8 +80,49 @@ namespace uWED.Acknex.Runtime.Registry
         /// anything: returns null if there is none. Meant for read-only lookups that run often.</summary>
         public T Find(string name)
         {
-            string resolved = string.IsNullOrEmpty(name) ? DefaultName : NameSanitizer.Sanitize(name);
-            return m_registry.ByName.TryGetValue(resolved, out var template) ? template : null;
+            return m_registry.ByName.TryGetValue(Normalize(name), out var template) ? template : null;
+        }
+
+        /// <summary>Makes sure a T exists for every name in names, creating a blank one for each name that
+        /// has none, and returns how many were created. Does not log per name. A name already used by a
+        /// Template of another type sharing the namespace is skipped with one warning, since a Template
+        /// cannot be created under it.</summary>
+        public int EnsureAll(IEnumerable<string> names)
+        {
+            int created = 0;
+            m_registry.BeginBatch();
+            try
+            {
+                foreach (var name in names)
+                {
+                    string normalized = Normalize(name);
+                    if (m_registry.Get(normalized) != null)
+                        continue;
+
+                    if (m_registry.IsNameTaken(normalized))
+                    {
+                        if (m_warnedConflicts.Add(normalized))
+                            Debug.LogWarning($"TemplateResolver<{typeof(T).Name}>: '{normalized}' is used by another Template type; no Template was created for it.");
+                        continue;
+                    }
+
+                    m_registry.Create(normalized);
+                    created++;
+                }
+            }
+            finally
+            {
+                m_registry.EndBatch();
+            }
+            return created;
+        }
+
+        /// <summary>The name an Instance name stands for: sanitized, or DefaultName if it is empty or
+        /// nothing is left after sanitizing.</summary>
+        static string Normalize(string instanceName)
+        {
+            string sanitized = string.IsNullOrEmpty(instanceName) ? string.Empty : NameSanitizer.Sanitize(instanceName);
+            return sanitized.Length == 0 ? DefaultName : sanitized;
         }
 
         /// <summary>Resolves every name in names, creating and registering a default T for any that
@@ -115,8 +150,7 @@ namespace uWED.Acknex.Runtime.Registry
         /// Resolve: an empty name belongs to the default Template, every other name is sanitized first.</summary>
         public bool Matches(string instanceName, T template)
         {
-            string resolved = string.IsNullOrEmpty(instanceName) ? DefaultName : NameSanitizer.Sanitize(instanceName);
-            return resolved == template.Name;
+            return Normalize(instanceName) == template.Name;
         }
 
         /// <summary>Number of Instances resolving to template, summing the counts of every name in

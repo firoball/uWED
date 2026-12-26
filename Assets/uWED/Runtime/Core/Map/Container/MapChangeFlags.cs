@@ -20,5 +20,8 @@ namespace uWED.Runtime.Core.Map.Container
 
         /// <summary>Regions were assigned to or removed from segment sides.</summary>
         Assigned = 8,
+
+        /// <summary>An item was edited in a Manipulator, which can change its name and type.</summary>
+        Edited = 16,
     }
 }

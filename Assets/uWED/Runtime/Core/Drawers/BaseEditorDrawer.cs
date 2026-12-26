@@ -6,6 +6,7 @@ using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.Core.Map.Support;
 using uWED.Runtime.Core.Model;
 using uWED.Runtime.Core.Utilities;
+using uWED.Runtime.Platform;
 using uWED.Runtime.UI.EventBus;
 using uWED.Runtime.UI.View2D;
 using Vertex = uWED.Runtime.Core.Map.Model.Vertex;
@@ -76,7 +77,7 @@ namespace uWED.Runtime.Core.Drawers
 
         //Mapdata Highlighting
         private Type m_highlightType;
-        private Func<string, bool> m_highlightNameMatcher;
+        private Func<string, int, bool> m_highlightNameMatcher;
         
         //Cached segment counts of the hovered / first selected Region
         private bool m_segmentCountsDirty = true;
@@ -186,9 +187,26 @@ namespace uWED.Runtime.Core.Drawers
             return true;
         }
 
+        // Looked up on use, since the format layer may register it after the drawer exists.
+        private IItemColorProvider m_itemColors;
+
+        private IItemColorProvider ItemColors
+        {
+            get
+            {
+                if (m_itemColors == null)
+                    ServiceLocator.TryGet(out m_itemColors);
+                return m_itemColors;
+            }
+        }
+
+        /// <summary>The format layer's color for an item of itemType with the given TypeId, or null if it
+        /// has none.</summary>
+        protected Color? TypeColor(Type itemType, int typeId) => ItemColors?.GetColor(itemType, typeId);
+
         protected virtual Color SetObjectColor(int i)
         {
-            return Colors.ObjectColor;
+            return TypeColor(typeof(MapObject), m_mapData.Objects[i].TypeId) ?? Colors.ObjectColor;
         }
 
         protected virtual float SetObjectAngle(int i)
@@ -198,6 +216,11 @@ namespace uWED.Runtime.Core.Drawers
 
         protected virtual Color SetWaypointColor(Way w, int p)
         {
+            // A type color is the way's color; the start point and waypoints are lighter shades of it.
+            Color? typeColor = w != null ? TypeColor(typeof(Way), w.TypeId) : null;
+            if (typeColor.HasValue)
+                return Color.Lerp(typeColor.Value, Color.white, p == 0 ? 0.6f : 0.3f);
+
             if (p == 0)
                 return Colors.WayStartColor;
             else
@@ -206,17 +229,17 @@ namespace uWED.Runtime.Core.Drawers
 
         protected virtual Color SetWaySegmentColor(Way w, int p)
         {
-            return Colors.WayColor;
+            return (w != null ? TypeColor(typeof(Way), w.TypeId) : null) ?? Colors.WayColor;
         }
 
         protected virtual Color SetSegmentColor(int i)
         {
-            return Colors.LineColor;
+            return TypeColor(typeof(Segment), m_mapData.Segments[i].TypeId) ?? Colors.LineColor;
         }
 
         protected virtual Color SetVertexColor(int i)
         {
-            return Colors.VertexColor;
+            return TypeColor(typeof(Vertex), m_mapData.Vertices[i].TypeId) ?? Colors.VertexColor;
         }
 
         protected virtual void HoverTest()
@@ -225,11 +248,11 @@ namespace uWED.Runtime.Core.Drawers
             //m_cursorInfo.Clear(); //nothing to set by default
         }
 
-        protected bool IsHighlightEnabled(Type type, string elementName)
+        protected bool IsHighlightEnabled(Type type, string elementName, int typeId)
         {
             if (type != null && m_highlightType != null && m_highlightType == type &&
-                !string.IsNullOrEmpty(elementName) && m_highlightNameMatcher != null &&
-                m_highlightNameMatcher(elementName))
+                m_highlightNameMatcher != null &&
+                m_highlightNameMatcher(elementName, typeId))
                 return true;
             
             return false;
@@ -703,7 +726,7 @@ namespace uWED.Runtime.Core.Drawers
             return count;
         }
 
-        private void OnEnableHighlightObjects(Type type, Func<string, bool> matcher)
+        private void OnEnableHighlightObjects(Type type, Func<string, int, bool> matcher)
         {
             m_highlightType = type;
             m_highlightNameMatcher = matcher;

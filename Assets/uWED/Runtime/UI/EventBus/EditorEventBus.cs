@@ -131,8 +131,15 @@ namespace uWED.Runtime.UI.EventBus
         public readonly BusEvent<IMapWriter, string> WriteMap = new BusEvent<IMapWriter, string>();
         public readonly BusEvent<IPrefsProvider> LoadPrefs = new BusEvent<IPrefsProvider>();
         public readonly BusEvent<IPrefsProvider> SavePrefs = new BusEvent<IPrefsProvider>();
-        public readonly BusEvent<Type, Func<string, bool>> HighlightObjects = new BusEvent<Type, Func<string, bool>>();
+        public readonly BusEvent<Type, Func<string, int, bool>> HighlightObjects = new BusEvent<Type, Func<string, int, bool>>();
         public readonly BusEvent ClearHighlights = new BusEvent();
+
+        /// <summary>Raised once per editor update after the map changed (load, add, remove, region
+        /// assignment, item edit), with the combined flags of all changes since the last raise.</summary>
+        public readonly BusEvent<MapChangedArgs> MapChanged = new BusEvent<MapChangedArgs>();
+
+        /// <summary>Raised when a Manipulator wrote an edited item back into the map.</summary>
+        public readonly BusEvent ItemEdited = new BusEvent();
 
         #endregion
     }

@@ -33,6 +33,8 @@ namespace uWED.Runtime.UI.View2D
                 new WayMode(m_mapData)
             };
 
+            m_mapData.Changed += OnMapDataChanged;
+            EditorEventBus.Instance.ItemEdited.Subscribe(OnItemEdited);
             EditorEventBus.Instance.LoadMap.Subscribe(OnLoadMap);
             EditorEventBus.Instance.WriteMap.Subscribe(OnWriteMap);
             EditorEventBus.Instance.LoadPrefs.Subscribe(OnLoadPrefs);
@@ -272,6 +274,35 @@ namespace uWED.Runtime.UI.View2D
                 return m_mapData.GetWayNames();
 
             return new Dictionary<string, int>();
+        }
+
+        private MapChangeFlags m_pendingChanges;
+        private bool m_changeFlushScheduled;
+
+        private void OnItemEdited() => m_mapData.NotifyChanged(MapChangeFlags.Edited);
+
+        // Changes are collected and announced once per editor update, so a single user action that changes
+        // many items (e.g. removing a vertex and its segments) raises one MapChanged.
+        private void OnMapDataChanged(MapChangeFlags flags)
+        {
+            m_pendingChanges |= flags;
+            if (m_changeFlushScheduled)
+                return;
+
+            m_changeFlushScheduled = true;
+            if (target != null)
+                target.schedule.Execute(FlushMapChanges);
+            else
+                FlushMapChanges();
+        }
+
+        private void FlushMapChanges()
+        {
+            MapChangeFlags flags = m_pendingChanges;
+            m_pendingChanges = MapChangeFlags.None;
+            m_changeFlushScheduled = false;
+            if (flags != MapChangeFlags.None)
+                EditorEventBus.Instance.MapChanged.Raise(new MapChangedArgs(this, flags, ScopeId.Default));
         }
 
         private void OnLoadMap(IMapLoader loader, string name)

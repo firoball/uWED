@@ -56,7 +56,7 @@ namespace uWED.Acknex.Editor.AssetInspector
 
         /// <summary>Returns a test telling whether an instance of HighlightedDataType with the given name
         /// uses the inspected Template, or null if it can't be built.</summary>
-        protected virtual Func<string, bool> CreateNameMatcher() => null;
+        protected virtual Func<string, int, bool> CreateNameMatcher() => null;
 
         /// <summary>Builds one titled panel per group, bound to a direct session on the inspected Template.</summary>
         public override VisualElement CreateInspectorGUI()
