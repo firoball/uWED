@@ -11,6 +11,7 @@ using uWED.Acknex.Runtime.UI.Inspector;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Textures;
 using uWED.Acknex.Editor.Platform;
+using uWED.Acknex.Runtime.Script;
 
 namespace uWED.Acknex.Editor.Bootstrap
 {
@@ -21,6 +22,7 @@ namespace uWED.Acknex.Editor.Bootstrap
     public static class AcknexEditorBootstrap
     {
         static AcknexTemplateSynchronizer s_synchronizer;
+        static readonly AcknexScriptSession s_scriptSession = new AcknexScriptSession();
 
         static AcknexEditorBootstrap()
         {
@@ -116,6 +118,8 @@ namespace uWED.Acknex.Editor.Bootstrap
             ServiceLocator.Register<IDefaultNameProvider>(new AcknexDefaultNameProvider());
             ServiceLocator.Register<IItemColorProvider>(new AcknexItemColorProvider());
             s_synchronizer = new AcknexTemplateSynchronizer(wallResolver, regionResolver, wayResolver, thingResolver, actorResolver);
+            ServiceLocator.Register<IScriptImportUI>(new EditorScriptImportUI());
+            ServiceLocator.Register<IFileMenuExtension>(new AcknexFileMenuExtension(s_scriptSession));
             ServiceLocator.Register<IMapObjectManipulatorProvider>(new AcknexMapObjectManipulatorProvider(thingTemplates, thingResolver, actorTemplates, actorResolver));
             ServiceLocator.Register<IManipulatorTypeProvider>(new AcknexManipulatorTypeProvider());
             ServiceLocator.Register<ITemplateWindowProvider>(new AcknexTemplateWindowProvider(

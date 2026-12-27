@@ -12,7 +12,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
     public static class ThingTemplateLayout
     {
         /// <summary>Numeric properties of a Thing.</summary>
-        public static readonly IReadOnlyList<string> NumericProperties = new[] { "Map_color", "Dist", "Thing_hgt", "Size_y" };
+        public static readonly IReadOnlyList<string> NumericProperties = new[] { "Map_color", "Dist", "Height", "Thing_hgt", "Size_y" };
 
         /// <summary>Texture Template reference properties of a Thing and an Actor.</summary>
         public static readonly IReadOnlyList<string> ReferenceProperties = new[] { "Texture", "Attach" };
@@ -30,6 +30,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         {
             new TemplatePropertyGroup("Properties", NumericProperties.Concat(ReferenceProperties).ToArray()),
             new TemplatePropertyGroup("Flags", FlagProperties, columns: 3, clearAllButton: true),
+            SkillTemplateLayout.Group,
             new TemplatePropertyGroup("Actions", new[] { "If_near", "If_far", "If_hit", "Each_cycle", "Each_tick" }),
         };
     }

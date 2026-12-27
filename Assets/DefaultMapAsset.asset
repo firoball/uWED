@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DefaultMapAsset
   m_EditorClassIdentifier: 
   m_data:
-    rid: 7672703909010866191
+    rid: 7672703909010866211
   references:
     version: 2
     RefIds:
@@ -21945,7 +21945,106 @@ MonoBehaviour:
         m_worldPosition: {x: 4192, y: 1792}
         m_connectedSegments: 0
         m_connections: []
-    - rid: 7672703909010866191
+    - rid: 7672703909010866193
+      type: {class: Vertex, ns: uWED.Runtime.Core.Map.Model, asm: uWED.Runtime}
+      data:
+        m_typeId: 0
+        m_worldPosition: {x: 5152, y: 1728}
+        m_connectedSegments: 2
+        m_connections:
+        - rid: 7672703909010866197
+        - rid: 7672703909010866200
+    - rid: 7672703909010866194
+      type: {class: Vertex, ns: uWED.Runtime.Core.Map.Model, asm: uWED.Runtime}
+      data:
+        m_typeId: 0
+        m_worldPosition: {x: 5408, y: 1728}
+        m_connectedSegments: 2
+        m_connections:
+        - rid: 7672703909010866197
+        - rid: 7672703909010866198
+    - rid: 7672703909010866195
+      type: {class: Vertex, ns: uWED.Runtime.Core.Map.Model, asm: uWED.Runtime}
+      data:
+        m_typeId: 0
+        m_worldPosition: {x: 5376, y: 1440}
+        m_connectedSegments: 2
+        m_connections:
+        - rid: 7672703909010866198
+        - rid: 7672703909010866199
+    - rid: 7672703909010866196
+      type: {class: Vertex, ns: uWED.Runtime.Core.Map.Model, asm: uWED.Runtime}
+      data:
+        m_typeId: 0
+        m_worldPosition: {x: 5120, y: 1504}
+        m_connectedSegments: 2
+        m_connections:
+        - rid: 7672703909010866199
+        - rid: 7672703909010866200
+    - rid: 7672703909010866197
+      type: {class: Segment, ns: uWED.Runtime.Core.Map.Model, asm: uWED.Runtime}
+      data:
+        m_typeId: 0
+        m_vertex1:
+          rid: 7672703909010866193
+        m_vertex2:
+          rid: 7672703909010866194
+        m_left:
+          rid: -2
+        m_right:
+          rid: 7672703909010866201
+        m_name: 
+        m_offset: {x: 0, y: 0}
+    - rid: 7672703909010866198
+      type: {class: Segment, ns: uWED.Runtime.Core.Map.Model, asm: uWED.Runtime}
+      data:
+        m_typeId: 0
+        m_vertex1:
+          rid: 7672703909010866194
+        m_vertex2:
+          rid: 7672703909010866195
+        m_left:
+          rid: -2
+        m_right:
+          rid: 7672703909010866201
+        m_name: 
+        m_offset: {x: 0, y: 0}
+    - rid: 7672703909010866199
+      type: {class: Segment, ns: uWED.Runtime.Core.Map.Model, asm: uWED.Runtime}
+      data:
+        m_typeId: 0
+        m_vertex1:
+          rid: 7672703909010866195
+        m_vertex2:
+          rid: 7672703909010866196
+        m_left:
+          rid: -2
+        m_right:
+          rid: 7672703909010866201
+        m_name: 
+        m_offset: {x: 0, y: 0}
+    - rid: 7672703909010866200
+      type: {class: Segment, ns: uWED.Runtime.Core.Map.Model, asm: uWED.Runtime}
+      data:
+        m_typeId: 0
+        m_vertex1:
+          rid: 7672703909010866196
+        m_vertex2:
+          rid: 7672703909010866193
+        m_left:
+          rid: -2
+        m_right:
+          rid: 7672703909010866201
+        m_name: 
+        m_offset: {x: 0, y: 0}
+    - rid: 7672703909010866201
+      type: {class: Region, ns: uWED.Runtime.Core.Map.Model, asm: uWED.Runtime}
+      data:
+        m_typeId: 0
+        m_name: __defaultregion
+        m_floorHgt: 0
+        m_ceilHgt: 12
+    - rid: 7672703909010866211
       type: {class: MapDataSet, ns: uWED.Runtime.Core.Map.Container, asm: uWED.Runtime}
       data:
         m_objects:
@@ -22183,6 +22282,7 @@ MonoBehaviour:
         - rid: 7672703909010866183
         - rid: 7672703909010866184
         - rid: 7672703909010866185
+        - rid: 7672703909010866212
         m_ways: []
         m_vertices:
         - rid: 7672703908713072897
@@ -22767,6 +22867,10 @@ MonoBehaviour:
         - rid: 7672703908713073476
         - rid: 7672703909010866178
         - rid: 7672703909010866179
+        - rid: 7672703909010866193
+        - rid: 7672703909010866194
+        - rid: 7672703909010866195
+        - rid: 7672703909010866196
         m_segments:
         - rid: 7672703908713073477
         - rid: 7672703908713073478
@@ -23545,6 +23649,10 @@ MonoBehaviour:
         - rid: 7672703909010866180
         - rid: 7672703909010866176
         - rid: 7672703908840473599
+        - rid: 7672703909010866197
+        - rid: 7672703909010866198
+        - rid: 7672703909010866199
+        - rid: 7672703909010866200
         m_regions:
         - rid: 7672703908840473163
         - rid: 7672703908840473164
@@ -23752,3 +23860,21 @@ MonoBehaviour:
         - rid: 7672703908840473366
         - rid: 7672703908840473367
         - rid: 7672703909010866177
+        - rid: 7672703909010866201
+    - rid: 7672703909010866212
+      type: {class: MapObject, ns: uWED.Runtime.Core.Map.Model, asm: uWED.Runtime}
+      data:
+        m_typeId: 0
+        m_position:
+          rid: 7672703909010866213
+        m_angle: 0
+        m_region:
+          rid: -2
+        m_name: 
+    - rid: 7672703909010866213
+      type: {class: Vertex, ns: uWED.Runtime.Core.Map.Model, asm: uWED.Runtime}
+      data:
+        m_typeId: 0
+        m_worldPosition: {x: 1568, y: -768}
+        m_connectedSegments: 0
+        m_connections: []

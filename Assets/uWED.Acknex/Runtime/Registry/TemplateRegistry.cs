@@ -80,6 +80,7 @@ namespace uWED.Acknex.Runtime.Registry
         /// raises TemplateChanged.</summary>
         public void MarkDirty(T template)
         {
+            template.IsGenerated = false;
             m_storage.MarkDirty(template);
             NotifyChanged(template);
         }
@@ -117,6 +118,15 @@ namespace uWED.Acknex.Runtime.Registry
 
             var template = Register(m_storage.Create<T>(sanitized));
             ListChanged?.Invoke();
+            return template;
+        }
+
+        /// <summary>Like Create, but marks the new Template as a generated placeholder (TemplateAsset.IsGenerated).</summary>
+        public T CreateGenerated(string name)
+        {
+            T template = Create(name);
+            template.IsGenerated = true;
+            m_storage.MarkDirty(template);
             return template;
         }
 

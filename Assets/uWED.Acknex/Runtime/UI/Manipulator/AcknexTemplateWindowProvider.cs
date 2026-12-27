@@ -59,8 +59,6 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         /// <inheritdoc/>
         public ITemplateWindow Create(VisualTreeAsset uxml, IManipulatorSettings settings)
         {
-            var targets = new ActorTargetRenamer(m_actorRegistry);
-
             // Same order as s_types.
             var panes = new List<ITemplateTypePane>
             {
@@ -69,13 +67,13 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
                 new TemplateTypePane<RegionTemplate>(s_types[1], typeof(Region), m_regionRegistry, m_regionResolver,
                     RegionTemplateLayout.Groups, "region", RegionTemplateRow.Build),
                 new TemplateTypePane<ThingTemplate>(s_types[2], typeof(MapObject), m_thingRegistry, m_thingResolver,
-                    ThingTemplateLayout.Groups, ObjectNoun, template => BaseObjectTemplateRow.Build(template), targets.RenameObject,
+                    ThingTemplateLayout.Groups, ObjectNoun, template => BaseObjectTemplateRow.Build(template), null,
                     typeId => typeId != (int)AcknexObjectType.Actor && typeId != (int)AcknexObjectType.Player),
                 new TemplateTypePane<ActorTemplate>(s_types[3], typeof(MapObject), m_actorRegistry, m_actorResolver,
-                    ActorTemplateLayout.Groups, ObjectNoun, template => BaseObjectTemplateRow.Build(template), targets.RenameObject,
+                    ActorTemplateLayout.Groups, ObjectNoun, template => BaseObjectTemplateRow.Build(template), null,
                     typeId => typeId == (int)AcknexObjectType.Actor),
                 new TemplateTypePane<WayTemplate>(s_types[4], typeof(Way), m_wayRegistry, m_wayResolver,
-                    Array.Empty<TemplatePropertyGroup>(), "way", BuildWayRow, targets.RenameWay),
+                    Array.Empty<TemplatePropertyGroup>(), "way", BuildWayRow),
                 new TemplateTypePane<TextureTemplate>(s_types[5], null, m_textureRegistry, m_textureResolver,
                     TextureTemplateLayout.Groups, "map item", BuildNameRow, usageTracked: false),
             };

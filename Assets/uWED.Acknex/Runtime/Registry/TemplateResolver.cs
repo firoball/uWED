@@ -106,7 +106,7 @@ namespace uWED.Acknex.Runtime.Registry
                         continue;
                     }
 
-                    m_registry.Create(normalized);
+                    m_registry.CreateGenerated(normalized);
                     created++;
                 }
             }

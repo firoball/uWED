@@ -5,15 +5,17 @@ namespace uWED.Acknex.Runtime.Model.Templates
     /// <summary>
     /// Acknex Thing properties, on top of the Wall/Thing/Actor-shared set on BaseObjectTemplate (see
     /// thing.md). `Overlay` is not modeled - its resulting type (a UI-namespace Overlay reference) is
-    /// unresolved in the source data. `Height` has no property of its own - AcknexCSApi's `Height` and
-    /// `Thing_hgt` are aliases for the same value, modeled here as the single Thing_hgt property.
+    /// unresolved in the source data. Height is the vertical position, Thing_hgt the vertical size.
     /// </summary>
     public class ThingTemplate : BaseObjectTemplate
     {
+        [SerializeField] float m_height;
         [SerializeField] float m_thingHgt;
         [SerializeField] float m_sizeY;
 
-        /// <summary>Thing height. Same value as AcknexCSApi's Height alias.</summary>
+        /// <summary>Vertical position.</summary>
+        public float Height { get => m_height; set => m_height = value; }
+        /// <summary>Thing height.</summary>
         public float Thing_hgt { get => m_thingHgt; set => m_thingHgt = value; }
         /// <summary>Vertical size.</summary>
         public float Size_y { get => m_sizeY; set => m_sizeY = value; }

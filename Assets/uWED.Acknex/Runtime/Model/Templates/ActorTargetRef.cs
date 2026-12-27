@@ -3,46 +3,75 @@ using System;
 namespace uWED.Acknex.Runtime.Model.Templates
 {
     /// <summary>
-    /// The subset of AcknexCSApi's ActorTarget enum selectable directly as an ActorTargetRef's Mode.
-    /// The remaining ActorTarget values (Null/Move/Bullet/Drop/Stick/Straight/Vertex/Place) are
-    /// runtime/command-driven states, not selectable at definition time.
+    /// The fixed targets of an Actor, the WDL ActorTarget values. The numeric values are stored in
+    /// assets and must not change.
     /// </summary>
     public enum ActorTargetMode
     {
-        Follow,
-        Repel,
-        Node0,
-        Node1,
-        Hold,
+        Follow = 0,
+        Repel = 1,
+        Node0 = 2,
+        Node1 = 3,
+        Hold = 4,
+        Null = 5,
+        Move = 6,
+        Bullet = 7,
+        Stick = 8,
+        Vertex = 9,
     }
 
-    /// <summary>Which of ActorTargetRef's three fields is the active one.</summary>
+    /// <summary>What an Actor's Target points at. The numeric values are stored in assets and must not change.</summary>
     public enum ActorTargetKind
     {
-        /// <summary>Mode is the active field.</summary>
-        Mode,
-        /// <summary>WayName is the active field.</summary>
-        Way,
-        /// <summary>ObjectName is the active field.</summary>
-        Object,
+        /// <summary>A fixed mode; Mode is the active field.</summary>
+        Mode = 0,
+        /// <summary>A Way Template.</summary>
+        Way = 1,
+        /// <summary>A Thing Template.</summary>
+        Thing = 2,
+        /// <summary>A Wall Template.</summary>
+        Wall = 3,
+        /// <summary>An Actor Template.</summary>
+        Actor = 4,
     }
 
     /// <summary>
-    /// An Actor's Target - a three-way variant (a fixed Mode, a specific Way by name, or a specific
-    /// Thing/Actor by name), mirroring AcknexCSApi's own tagged-union BaseObject.Target with an explicit
-    /// Kind discriminator instead of a runtime-type-switched object, so it serializes as a plain
-    /// [Serializable] value without needing [SerializeReference].
+    /// An Actor's Target: either a fixed mode or a reference to a Way, Wall, Thing or Actor Template,
+    /// mirroring AcknexCSApi's multi-typed BaseObject.Target. Kind says which field is active, and
+    /// Template must be of the type Kind names. Compares by value.
     /// </summary>
     [Serializable]
-    public class ActorTargetRef
+    public class ActorTargetRef : IEquatable<ActorTargetRef>
     {
         /// <summary>Which field below is active.</summary>
         public ActorTargetKind Kind;
         /// <summary>The selected mode. Meaningful when Kind == Mode.</summary>
         public ActorTargetMode Mode;
-        /// <summary>Name of the targeted Way. Meaningful when Kind == Way.</summary>
-        public string WayName;
-        /// <summary>Name of the targeted Thing/Actor Template. Meaningful when Kind == Object.</summary>
-        public string ObjectName;
+        /// <summary>The targeted Template. Meaningful when Kind is not Mode.</summary>
+        public TemplateAsset Template;
+
+        /// <summary>The Template type a Kind refers to, or null for Mode.</summary>
+        public static Type TemplateTypeOf(ActorTargetKind kind)
+        {
+            switch (kind)
+            {
+                case ActorTargetKind.Way: return typeof(WayTemplate);
+                case ActorTargetKind.Thing: return typeof(ThingTemplate);
+                case ActorTargetKind.Wall: return typeof(WallTemplate);
+                case ActorTargetKind.Actor: return typeof(ActorTemplate);
+                default: return null;
+            }
+        }
+
+        public bool Equals(ActorTargetRef other)
+        {
+            if (other is null)
+                return false;
+            return Kind == other.Kind && Mode == other.Mode && Template == other.Template;
+        }
+
+        public override bool Equals(object obj) => Equals(obj as ActorTargetRef);
+
+        public override int GetHashCode() => HashCode.Combine(Kind, Mode, Template);
     }
 }

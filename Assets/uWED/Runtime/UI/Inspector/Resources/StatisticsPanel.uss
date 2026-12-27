@@ -8,6 +8,12 @@
     margin-left: 3px;
 }
 
+/* Script and map labels while no script is loaded and the map has no name yet. */
+.info-stat-entry--warn {
+    color: rgb(255, 170, 60);
+    -unity-font-style: bold;
+}
+
 /* Applied to the first label of the right-aligned x/y/status cluster only -
    overrides margin-left to eat the row's remaining space, pushing that
    label and everything after it flush to the right edge. */

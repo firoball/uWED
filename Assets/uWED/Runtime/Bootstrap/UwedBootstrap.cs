@@ -78,6 +78,7 @@ namespace uWED.Runtime.Bootstrap
             ManipulatorBinder manipulatorBinder = new ManipulatorBinder(m_manipulatorUxml, dialogContainer, settings);
             KeyBinder keyBinder = new KeyBinder(Root);
 
+            DocumentState.Instance.MapName = string.Empty;
             LoadPrefs();
             Root.Focus();
         }

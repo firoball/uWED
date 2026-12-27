@@ -37,6 +37,15 @@ namespace uWED.Runtime.UI.Binder
                 fileMenu.menu.AppendAction("Load", fileDialog.Load);
                 fileMenu.menu.AppendAction("Save", fileDialog.Save);
                 fileMenu.menu.AppendAction("Save as...", fileDialog.SaveAs);
+                if (ServiceLocator.TryGet<IFileMenuExtension>(out var extension) && extension.Entries.Count > 0)
+                {
+                    fileMenu.menu.AppendSeparator();
+                    foreach (var entry in extension.Entries)
+                    {
+                        var invoke = entry.Invoke;
+                        fileMenu.menu.AppendAction(entry.Label, _ => invoke());
+                    }
+                }
                 fileMenu.menu.AppendSeparator();
                 fileMenu.menu.AppendAction("Exit", (x) => onEditorClose());
             }

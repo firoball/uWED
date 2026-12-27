@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.UIElements;
+using uWED.Runtime.Platform;
 
 namespace uWED.Runtime.UI.Inspector
 {
@@ -19,6 +20,7 @@ namespace uWED.Runtime.UI.Inspector
         [SerializeField]
         private StyleSheet m_styleSheet;
 
+        readonly Label _script, _map;
         readonly Label _statObjects, _statVertices, _statSegments, _statRegions, _statWays;
         readonly Label _x, _y, _status;
 
@@ -26,6 +28,15 @@ namespace uWED.Runtime.UI.Inspector
         {
             LoadStyleSheet();
             AddToClassList("statistics-panel");
+
+            _script = AddStatEntry();
+            _map = AddStatEntry();
+            RegisterCallback<AttachToPanelEvent>(_ =>
+            {
+                DocumentState.Instance.Changed += RefreshDocument;
+                RefreshDocument();
+            });
+            RegisterCallback<DetachFromPanelEvent>(_ => DocumentState.Instance.Changed -= RefreshDocument);
 
             _statObjects = AddStatEntry();
             _statVertices = AddStatEntry();
@@ -48,6 +59,18 @@ namespace uWED.Runtime.UI.Inspector
             entry.AddToClassList("info-stat-entry");
             Add(entry);
             return entry;
+        }
+
+        // Shows the loaded script and map; both are highlighted for a new map without a script.
+        void RefreshDocument()
+        {
+            var document = DocumentState.Instance;
+            _script.text = document.ScriptName.Length > 0 ? $"script: {document.ScriptName}" : "script: -";
+            _map.text = document.MapName.Length > 0 ? $"map: {document.MapName}" : "map: (new)";
+
+            bool highlight = document.IsUnnamedWithoutScript;
+            _script.EnableInClassList("info-stat-entry--warn", highlight);
+            _map.EnableInClassList("info-stat-entry--warn", highlight);
         }
 
         public void SetStats(InfoPanelStats stats)

@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEditor;
 using UnityEngine.UIElements;
 using uWED.Runtime.Formats.Wmp;
@@ -22,6 +23,8 @@ namespace uWED.Editor.Platform
             string file = EditorUtility.OpenFilePanel("Load Acknex3 map", s_directory, "wmp");
             //Debug.Log(file);
             EditorEventBus.Instance.LoadMap.Raise(new MapWmpLoader(), file);
+            if (!string.IsNullOrWhiteSpace(file))
+                DocumentState.Instance.MapName = Path.GetFileName(file);
         }
 
         public void Save(DropdownMenuAction item)
@@ -38,6 +41,8 @@ namespace uWED.Editor.Platform
             s_currentFile = file;
             //Debug.Log(file);
             SaveInternal();
+            if (!string.IsNullOrWhiteSpace(file))
+                DocumentState.Instance.MapName = Path.GetFileName(file);
         }
 
         private void SaveInternal()

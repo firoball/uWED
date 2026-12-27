@@ -186,6 +186,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 return BuildGrid(info);
             if (typeof(TemplateAsset).IsAssignableFrom(type))
                 return BuildReference(info);
+            if (type == typeof(ActorTargetRef))
+                return BuildTarget(info);
             return null;
         }
 
@@ -332,6 +334,24 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                     TextureReferenceDetailView.ShowInSlot(card, value as TextureTemplate);
             });
             return BuildLabeledRow(LabelOf(info), (VisualElement)field);
+        }
+
+        /// <summary>Target row: an ActorTargetField, which replaces the whole Target on each change.</summary>
+        VisualElement BuildTarget(PropertyInfo info)
+        {
+            var field = new ActorTargetField();
+            field.ValueChanged += value =>
+            {
+                if (m_refreshing || m_session == null || !m_session.IsEditing)
+                    return;
+
+                m_session.NotifyEditing();
+                info.SetValue(m_session.Current, value);
+                m_session.NotifyEdited();
+            };
+
+            m_refreshers.Add(() => field.SetValue((ActorTargetRef)info.GetValue(m_session.Current)));
+            return BuildLabeledRow(LabelOf(info), field);
         }
 
         VisualElement BuildToggle(PropertyInfo info)

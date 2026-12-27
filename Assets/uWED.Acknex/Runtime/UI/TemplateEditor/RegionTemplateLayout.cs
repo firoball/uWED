@@ -39,6 +39,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 "Save", "Save_all", "Sticky", "Base",
             }, columns: 3, clearAllButton: true,
                 note: "WDL aliases: Floor_lifted = Floor_ascend, Ceil_lifted = Ceil_descend, Lifted = Floor_ascend + Ceil_ascend."),
+            SkillTemplateLayout.Group,
             new TemplatePropertyGroup("Actions", new[] { "If_enter", "If_leave", "If_dive", "If_arise", "Each_cycle", "Each_tick" }),
         };
     }

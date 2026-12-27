@@ -204,6 +204,7 @@ namespace uWED.Acknex.Editor.AssetInspector
         /// are not reloaded for its own notification.</summary>
         void MarkDirty(TemplateAsset asset)
         {
+            asset.IsGenerated = false;
             EditorUtility.SetDirty(asset);
             Notify(asset);
         }
