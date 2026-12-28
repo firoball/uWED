@@ -13,3 +13,6 @@
 [submodule "Assets/ext/MenuButton"]
 	path = Assets/ext/MenuButton
 	url = git@github.com:firoball/MenuButton.git
+[submodule "Assets/ext/BmArrayLoader"]
+	path = Assets/ext/BmArrayLoader
+	url = git@github.com:firoball/BmArrayLoader.git
