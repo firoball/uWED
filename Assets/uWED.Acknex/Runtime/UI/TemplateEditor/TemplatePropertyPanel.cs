@@ -5,6 +5,7 @@ using System.Reflection;
 using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Templates;
+using PaletteRange = uWED.Acknex.Runtime.Model.Assets.PaletteRange;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Textures;
@@ -182,6 +183,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (type == typeof(int)) return BuildNumberRow(info, isInteger: true);
             if (type == typeof(string)) return BuildTextRow(info);
             if (type.IsEnum) return BuildRow(info, new EnumField((Enum)Activator.CreateInstance(type)));
+            if (type == typeof(List<PaletteRange>))
+                return BuildRanges(info);
             if (typeof(IList).IsAssignableFrom(type) && info.GetCustomAttribute<TemplateGridAttribute>() != null)
                 return BuildGrid(info);
             if (typeof(TemplateAsset).IsAssignableFrom(type))
@@ -297,6 +300,14 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_grids.Add(grid);
             m_refreshers.Add(grid.Rebuild);
             return grid;
+        }
+
+        /// <summary>Palette range list: a PaletteRangeField.</summary>
+        VisualElement BuildRanges(PropertyInfo info)
+        {
+            var field = new PaletteRangeField(info, LabelOf(info), () => m_session, () => m_refreshing);
+            m_refreshers.Add(field.Rebuild);
+            return field;
         }
 
         /// <summary>Reference row: a TemplateReferenceField over the registry of the property's Template type.</summary>
@@ -420,13 +431,15 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             return BuildLabeledRow(LabelOf(info), stepper);
         }
 
-        /// <summary>Text row: input is run through NameSanitizer on every change.</summary>
+        /// <summary>Text row: input is run through NameSanitizer on every change, except for a property marked
+        /// with TemplateFileAttribute, which keeps the text as typed.</summary>
         VisualElement BuildTextRow(PropertyInfo info)
         {
+            bool isFile = info.GetCustomAttribute<TemplateFileAttribute>() != null;
             var field = new TextField();
             field.RegisterValueChangedCallback(evt =>
             {
-                string sanitized = NameSanitizer.Sanitize(evt.newValue);
+                string sanitized = isFile ? evt.newValue : NameSanitizer.Sanitize(evt.newValue);
                 if (sanitized != evt.newValue)
                     field.SetValueWithoutNotify(sanitized);
 

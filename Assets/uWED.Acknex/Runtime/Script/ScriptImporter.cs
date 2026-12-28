@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using uWED.Acknex.Runtime.Model;
 using uWED.Acknex.Runtime.Model.Templates;
@@ -52,6 +53,9 @@ namespace uWED.Acknex.Runtime.Script
         /// <summary>Number of distinct problems reported as warnings (properties not imported, unusable values).</summary>
         public int WarningCount { get; internal set; }
 
+        /// <summary>Durations of the import phases: create, fill, and storage and events at the end.</summary>
+        public string Timing { get; internal set; } = "";
+
         public ScriptTypeSummary Get(string type)
         {
             foreach (var t in Types)
@@ -92,8 +96,8 @@ namespace uWED.Acknex.Runtime.Script
 
     /// <summary>
     /// Turns the items of a parsed script into Templates in the registries. Nothing is ever deleted.
-    /// All Templates are created first and filled afterwards, so references between them resolve in any
-    /// order. Registries not available are skipped with a warning.
+    /// All Templates and assets are created first and filled afterwards, so references between them
+    /// resolve in any order. Registries not available are skipped with a warning.
     /// </summary>
     public sealed class ScriptImporter
     {
@@ -105,6 +109,7 @@ namespace uWED.Acknex.Runtime.Script
         readonly TemplateRegistry<ThingTemplate> m_things;
         readonly TemplateRegistry<ActorTemplate> m_actors;
         readonly TemplateRegistry<WayTemplate> m_ways;
+        readonly AcknexAssetRegistries m_assets;
         readonly IMapUsageProvider m_usage;
 
         /// <summary>Creates an importer for the given registries (each may be null) and, optionally, the
@@ -116,6 +121,7 @@ namespace uWED.Acknex.Runtime.Script
             TemplateRegistry<ThingTemplate> things,
             TemplateRegistry<ActorTemplate> actors,
             TemplateRegistry<WayTemplate> ways,
+            AcknexAssetRegistries assets,
             IMapUsageProvider usage)
         {
             m_textures = textures;
@@ -124,6 +130,7 @@ namespace uWED.Acknex.Runtime.Script
             m_things = things;
             m_actors = actors;
             m_ways = ways;
+            m_assets = assets;
             m_usage = usage;
         }
 
@@ -136,7 +143,15 @@ namespace uWED.Acknex.Runtime.Script
                 + CountExisting(data, ScriptData.TypeRegion, m_regions)
                 + CountExisting(data, ScriptData.TypeThing, m_things)
                 + CountExisting(data, ScriptData.TypeActor, m_actors)
-                + CountExisting(data, ScriptData.TypeWay, m_ways);
+                + CountExisting(data, ScriptData.TypeWay, m_ways)
+                + CountExisting(data, ScriptData.TypeBmap, m_assets?.Bmaps)
+                + CountExisting(data, ScriptData.TypeOvly, m_assets?.Ovlys)
+                + CountExisting(data, ScriptData.TypeFont, m_assets?.Fonts)
+                + CountExisting(data, ScriptData.TypeFlic, m_assets?.Flics)
+                + CountExisting(data, ScriptData.TypeModel, m_assets?.Models)
+                + CountExisting(data, ScriptData.TypeSound, m_assets?.Sounds)
+                + CountExisting(data, ScriptData.TypeMusic, m_assets?.Musics)
+                + CountExisting(data, ScriptData.TypePalette, m_assets?.Palettes);
         }
 
         static int CountExisting<T>(ScriptData data, string type, TemplateRegistry<T> registry) where T : TemplateAsset
@@ -163,13 +178,29 @@ namespace uWED.Acknex.Runtime.Script
                 FindTexture = name => Find(m_textures, name),
                 FindRegion = name => Find(m_regions, name),
                 FindThing = name => Find(m_things, name),
+                FindBmap = name => Find(m_assets?.Bmaps, name),
+                FindFlic = name => Find(m_assets?.Flics, name),
+                FindModel = name => Find(m_assets?.Models, name),
+                FindSound = name => Find(m_assets?.Sounds, name),
+                FindFont = name => Find(m_assets?.Fonts, name),
                 ResolveTarget = new ActorTargetResolver(m_ways, m_actors, m_things, m_walls).Resolve,
             };
 
             var pending = new List<Action>();
+            var watch = Stopwatch.StartNew();
+            long createMs = 0;
+            long fillMs = 0;
             BeginBatch();
             try
             {
+                Prepare(data, ScriptData.TypeBmap, m_assets?.Bmaps, AcknexAssetPropertyMaps.Bmap, mode, context, summary, log, pending);
+                Prepare(data, ScriptData.TypeOvly, m_assets?.Ovlys, AcknexAssetPropertyMaps.Ovly, mode, context, summary, log, pending);
+                Prepare(data, ScriptData.TypeFont, m_assets?.Fonts, AcknexAssetPropertyMaps.Font, mode, context, summary, log, pending);
+                Prepare(data, ScriptData.TypeFlic, m_assets?.Flics, AcknexAssetPropertyMaps.Flic, mode, context, summary, log, pending);
+                Prepare(data, ScriptData.TypeModel, m_assets?.Models, AcknexAssetPropertyMaps.Model, mode, context, summary, log, pending);
+                Prepare(data, ScriptData.TypeSound, m_assets?.Sounds, AcknexAssetPropertyMaps.Sound, mode, context, summary, log, pending);
+                Prepare(data, ScriptData.TypeMusic, m_assets?.Musics, AcknexAssetPropertyMaps.Music, mode, context, summary, log, pending);
+                Prepare(data, ScriptData.TypePalette, m_assets?.Palettes, AcknexAssetPropertyMaps.Palette, mode, context, summary, log, pending);
                 Prepare(data, ScriptData.TypeTexture, m_textures, AcknexPropertyMaps.Texture, mode, context, summary, log, pending);
                 Prepare(data, ScriptData.TypeWall, m_walls, AcknexPropertyMaps.Wall, mode, context, summary, log, pending);
                 Prepare(data, ScriptData.TypeRegion, m_regions, AcknexPropertyMaps.Region, mode, context, summary, log, pending);
@@ -177,32 +208,48 @@ namespace uWED.Acknex.Runtime.Script
                 Prepare(data, ScriptData.TypeActor, m_actors, AcknexPropertyMaps.Actor, mode, context, summary, log, pending);
                 Prepare(data, ScriptData.TypeWay, m_ways, AcknexPropertyMaps.Way, mode, context, summary, log, pending);
 
+                createMs = watch.ElapsedMilliseconds;
+
                 foreach (var action in pending)
                     action();
+                fillMs = watch.ElapsedMilliseconds - createMs;
             }
             finally
             {
                 EndBatch();
             }
+            long endMs = watch.ElapsedMilliseconds - createMs - fillMs;
+            long storageMs = (m_textures?.LastBatchMilliseconds ?? 0) + (m_assets?.Bmaps.LastBatchMilliseconds ?? 0);
+            summary.Timing = $"{data.TotalCount()} items: create {createMs} ms, fill {fillMs} ms, "
+                + $"unity import and save {storageMs} ms, events {Math.Max(0, endMs - storageMs)} ms";
 
             summary.WarningCount = issues.DistinctCount;
             issues.Flush(log);
 
-            ReportAssetTypes(data, log);
             CollectInUse(data, summary, log);
             return summary;
         }
 
         void BeginBatch()
         {
-            if (m_textures != null) m_textures.BeginBatch();
-            else if (m_walls != null) m_walls.BeginBatch();
+            m_textures?.BeginBatch();
+            m_walls?.BeginBatch();
+            m_regions?.BeginBatch();
+            m_things?.BeginBatch();
+            m_actors?.BeginBatch();
+            m_ways?.BeginBatch();
+            m_assets?.BeginBatch();
         }
 
         void EndBatch()
         {
-            if (m_textures != null) m_textures.EndBatch();
-            else if (m_walls != null) m_walls.EndBatch();
+            m_textures?.EndBatch();
+            m_walls?.EndBatch();
+            m_regions?.EndBatch();
+            m_things?.EndBatch();
+            m_actors?.EndBatch();
+            m_ways?.EndBatch();
+            m_assets?.EndBatch();
         }
 
         static T Find<T>(TemplateRegistry<T> registry, string name) where T : TemplateAsset
@@ -246,7 +293,7 @@ namespace uWED.Acknex.Runtime.Script
                 {
                     if (registry.IsNameTaken(name))
                     {
-                        log.Warning($"{type} '{itemName}': the name is used by a Template of another type; skipped.");
+                        log.Warning($"{type} '{itemName}': the name is already used by another type; skipped.");
                         counts.Skipped++;
                         continue;
                     }
@@ -277,18 +324,6 @@ namespace uWED.Acknex.Runtime.Script
                     target.IsGenerated = false;
                     registry.MarkDirty(target);
                 });
-            }
-        }
-
-        // The asset types have no Template registries yet; say so once per type instead of per item.
-        static void ReportAssetTypes(ScriptData data, ScriptLog log)
-        {
-            string[] assetTypes = { "Bmap", "Ovly", "Font", "Flic", "Model", "Sound", "Music", "Palette" };
-            foreach (var type in assetTypes)
-            {
-                int count = data.Count(type);
-                if (count > 0)
-                    log.Warning($"{count} {type} asset(s) in the script are kept in the script data but not imported (no registry for this type yet).");
             }
         }
 

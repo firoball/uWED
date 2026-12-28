@@ -4,9 +4,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
     /// <summary>
     /// Which TextureTemplate properties are shown, and how they are grouped. Shared by every host of the
-    /// Template fields (Template window, Inspector). Asset references (Bmaps, Flic, Model, Font, Sound)
-    /// are shown as disabled placeholders until the asset manager exists. Title is left as a
-    /// placeholder too: the text fields sanitize their input into identifiers. Scycle is not shown:
+    /// Template fields (Template window, Inspector). Title is left as a
+    /// placeholder: the text fields sanitize their input into identifiers. Scycle is not shown:
     /// Scycles carries the per-cycle values. The Flags and Geometry notes cover the properties known only
     /// as WDL keywords.
     /// </summary>
@@ -17,8 +16,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         {
             new TemplatePropertyGroup("Animation", new[]
             {
-                "Sides", "Cycles", "Frame", "Random", "Bmaps", "Delay", "Mirror", "Offset_x", "Offset_y",
-            }, placeholders: new[] { "Flic", "Model" },
+                "Sides", "Cycles", "Frame", "Random", "Bmaps", "Flic", "Model", "Delay", "Mirror", "Offset_x", "Offset_y",
+            },
                 note: "The image comes from the Bmaps, a Flic or a Model; which one is used when several are set is not documented. "
                     + "Bmaps and the offsets have one entry per cycle (row) and side (column), Mirror one per side, Delay one per cycle.",
                 labels: new Dictionary<string, string>
@@ -31,12 +30,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 }, showPreview: true),
             new TemplatePropertyGroup("Geometry", new[]
             {
-                "Scale_x", "Scale_y", "Pos_x", "Pos_y", "Far_dist", "Far_color", "Map_color", "Attach",
-            }, placeholders: new[] { "Font", "Title" },
+                "Scale_x", "Scale_y", "Pos_x", "Pos_y", "Far_dist", "Far_color", "Map_color", "Attach", "Font",
+            }, placeholders: new[] { "Title" },
                 note: "Far_dist, Far_color and Map_color are keywords of the WDL texture block; their meaning is not documented."),
             new TemplatePropertyGroup("Light", new[] { "Ambient", "Albedo", "Radiance" }),
-            new TemplatePropertyGroup("Sound", new[] { "Svol", "Sdist", "Svdist", "Scycles" },
-                placeholders: new[] { "Sound" },
+            new TemplatePropertyGroup("Sound", new[] { "Sound", "Svol", "Sdist", "Svdist", "Scycles" },
                 labels: new Dictionary<string, string> { ["Scycles"] = "Scycles (Cycles)" }),
             new TemplatePropertyGroup("Flags", new[]
             {

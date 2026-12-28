@@ -75,7 +75,11 @@ namespace uWED.Acknex.Runtime.UI.Inspector
 
         void Forward<T>(TemplateRegistry<T> registry) where T : TemplateAsset
         {
-            registry.TemplateChanged += _ => TexturesChanged?.Invoke();
+            registry.TemplateChanged += _ =>
+            {
+                if (!registry.IsFlushing)
+                    TexturesChanged?.Invoke();
+            };
             registry.ListChanged += () => TexturesChanged?.Invoke();
         }
 

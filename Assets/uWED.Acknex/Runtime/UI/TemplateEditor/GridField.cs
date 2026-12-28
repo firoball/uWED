@@ -10,12 +10,13 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
     /// <summary>
     /// Editor of a list property laid out as a grid (see TemplateGridAttribute): one cell per entry, rows
     /// and columns taken from two int properties of the Template. float entries get a number field, bool
-    /// entries a toggle; any other entry type (an asset reference) is shown as a disabled text. Reads and
-    /// writes the session's Current Template.
+    /// entries a toggle, Template reference entries a reference picker; any other entry type is shown as a
+    /// disabled text. Reads and writes the session's Current Template.
     /// </summary>
     internal class GridField : VisualElement
     {
         const float CellWidth = 52f;
+        const float ReferenceCellWidth = 150f;
         const string EmptyCell = "–";
 
         readonly PropertyInfo m_property;
@@ -59,7 +60,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
             for (int row = 0; row < m_rows; row++)
             {
-                var rowElement = new VisualElement { style = { flexDirection = FlexDirection.Row } };
+                var rowElement = new VisualElement { style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap } };
                 for (int column = 0; column < m_columns; column++)
                     rowElement.Add(BuildCell(list, itemType, row * m_columns + column));
                 m_cells.Add(rowElement);
@@ -81,6 +82,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         VisualElement BuildCell(IList list, Type itemType, int index)
         {
             VisualElement cell;
+            float width = CellWidth;
             if (index >= list.Count)
             {
                 cell = BuildDisabledCell(null);
@@ -99,12 +101,20 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 toggle.RegisterValueChangedCallback(evt => Write(index, evt.newValue));
                 cell = toggle;
             }
+            else if (typeof(TemplateAsset).IsAssignableFrom(itemType))
+            {
+                var field = (ITemplateReferenceField)Activator.CreateInstance(typeof(TemplateReferenceField<>).MakeGenericType(itemType));
+                field.SetValue(list[index] as TemplateAsset);
+                field.ValueChanged += value => Write(index, value);
+                cell = (VisualElement)field;
+                width = ReferenceCellWidth;
+            }
             else
             {
                 cell = BuildDisabledCell(list[index]);
             }
 
-            cell.style.width = CellWidth;
+            cell.style.width = width;
             cell.style.marginRight = 2;
             return cell;
         }

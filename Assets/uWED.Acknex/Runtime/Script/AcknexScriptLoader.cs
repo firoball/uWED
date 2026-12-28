@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using WDL2CS;
 
@@ -8,11 +9,15 @@ namespace uWED.Acknex.Runtime.Script
     /// <summary>Outcome of AcknexScriptLoader.Load.</summary>
     public sealed class ScriptLoadResult
     {
-        public ScriptLoadResult(ScriptData data, ScriptLog log)
+        public ScriptLoadResult(ScriptData data, ScriptLog log, long parseMilliseconds = 0)
         {
             Data = data;
             Log = log;
+            ParseMilliseconds = parseMilliseconds;
         }
+
+        /// <summary>Duration of the parse in milliseconds.</summary>
+        public long ParseMilliseconds { get; }
 
         /// <summary>The parsed script, null if parsing failed.</summary>
         public ScriptData Data { get; }
@@ -43,6 +48,8 @@ namespace uWED.Acknex.Runtime.Script
             ScriptData data = null;
             TextWriter previousOut = Console.Out;
             var capture = new ConsoleCapture(log);
+            var watch = Stopwatch.StartNew();
+            long parseMs = 0;
             try
             {
                 Console.SetOut(capture);
@@ -52,6 +59,7 @@ namespace uWED.Acknex.Runtime.Script
                 var parser = new WDLParser { Transformers = new List<Transformer> { transformer } };
                 int result = parser.Parse(path);
                 capture.Flush();
+                parseMs = watch.ElapsedMilliseconds;
 
                 if (result != 0)
                     log.Error($"'{Path.GetFileName(path)}' could not be parsed.");
@@ -69,8 +77,9 @@ namespace uWED.Acknex.Runtime.Script
                 ParserState.Reset();
             }
 
+            log.EchoCollectedInfo();
             log.EchoInfo = true;
-            return new ScriptLoadResult(data, log);
+            return new ScriptLoadResult(data, log, parseMs);
         }
     }
 }

@@ -24,6 +24,7 @@ namespace uWED.Acknex.Editor.Platform
 
         readonly string m_templatesRoot;
         readonly HashSet<string> m_knownFolders = new();
+        readonly HashSet<string> m_createdPaths = new();
         int m_batchDepth;
 
         /// <summary>Storage rooted at templatesRoot (defaults to DefaultTemplatesRoot).</summary>
@@ -35,10 +36,16 @@ namespace uWED.Acknex.Editor.Platform
         /// <summary>Starts deferring SaveAssets (this call and every Create/Rename/Clone until the matching
         /// EndBatch save once, together, instead of once each) and suppresses AssetDatabase's automatic
         /// import/refresh between operations. Nesting-safe.</summary>
+        public long LastBatchMilliseconds { get; private set; }
+
         public void BeginBatch()
         {
             if (m_batchDepth++ == 0)
+            {
+                m_knownFolders.Clear();
+                m_createdPaths.Clear();
                 AssetDatabase.StartAssetEditing();
+            }
         }
 
         /// <summary>Ends a batch started by BeginBatch, resuming normal import/refresh and flushing the
@@ -47,12 +54,17 @@ namespace uWED.Acknex.Editor.Platform
         {
             if (--m_batchDepth == 0)
             {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
                 AssetDatabase.StopAssetEditing();
                 AssetDatabase.SaveAssets();
+                LastBatchMilliseconds = watch.ElapsedMilliseconds;
+                m_knownFolders.Clear();
+                m_createdPaths.Clear();
             }
         }
 
-        /// <summary>Creates a new T asset named name in its type's subfolder under templatesRoot.</summary>
+        /// <summary>Creates a new T asset named name in its type's subfolder under templatesRoot. The file is
+        /// named after name unless that path is taken, in which case Unity picks a unique one.</summary>
         public T Create<T>(string name) where T : TemplateAsset
         {
             var asset = ScriptableObject.CreateInstance<T>();
@@ -61,8 +73,12 @@ namespace uWED.Acknex.Editor.Platform
             string folder = FolderFor<T>();
             EnsureFolder(folder);
 
-            string path = AssetDatabase.GenerateUniqueAssetPath($"{folder}/{name}.asset");
+            string path = $"{folder}/{name}.asset";
+            if (m_createdPaths.Contains(path) || System.IO.File.Exists(path))
+                path = AssetDatabase.GenerateUniqueAssetPath(path);
             AssetDatabase.CreateAsset(asset, path);
+            if (m_batchDepth > 0)
+                m_createdPaths.Add(path);
             SaveAssetsUnlessBatching();
             return asset;
         }
@@ -74,7 +90,8 @@ namespace uWED.Acknex.Editor.Platform
             if (!AssetDatabase.IsValidFolder(folder))
                 return new List<T>();
 
-            var guids = AssetDatabase.FindAssets($"t:{typeof(T).Name}", new[] { folder });
+            // Filtering by the type's name would be ambiguous for names shared with Unity types (Model, Font).
+            var guids = AssetDatabase.FindAssets("t:ScriptableObject", new[] { folder });
             var result = new List<T>(guids.Length);
             foreach (var guid in guids)
             {
@@ -139,32 +156,26 @@ namespace uWED.Acknex.Editor.Platform
         /// <summary>The subfolder T's assets live in, under templatesRoot.</summary>
         string FolderFor<T>() => $"{m_templatesRoot}/{typeof(T).Name}";
 
-        /// <summary>AssetDatabase has no recursive "mkdir -p" - builds the path one folder at a time,
-        /// tracking created folders in m_knownFolders rather than trusting AssetDatabase.IsValidFolder
-        /// alone. During a batch (see BeginBatch), AssetDatabase.StartAssetEditing defers the import that
-        /// would normally make a just-created folder visible again, so IsValidFolder still says "no" for a
-        /// folder this same batch already created - relying on it alone meant every subsequent Create for
-        /// that type called CreateFolder again, and Unity's own collision-avoidance produced "Templates 1",
-        /// "Templates 2", ... instead of reusing the one already made.</summary>
+        /// <summary>AssetDatabase has no recursive "mkdir -p" - builds the path one folder at a time. While a
+        /// batch is in progress (see BeginBatch) the import that makes a just-created folder visible is
+        /// deferred, so AssetDatabase.IsValidFolder still says "no" for it; the folders created by the
+        /// batch are therefore remembered in m_knownFolders. Outside a batch the AssetDatabase is asked
+        /// every time, so folders removed in the meantime are created again.</summary>
         void EnsureFolder(string folder)
         {
-            if (m_knownFolders.Contains(folder))
+            bool batching = m_batchDepth > 0;
+            if (batching && m_knownFolders.Contains(folder))
                 return;
-
-            if (AssetDatabase.IsValidFolder(folder))
-            {
-                m_knownFolders.Add(folder);
-                return;
-            }
 
             string[] parts = folder.Split('/');
             string current = parts[0]; // "Assets"
             for (int i = 1; i < parts.Length; i++)
             {
                 string next = $"{current}/{parts[i]}";
-                if (!m_knownFolders.Contains(next) && !AssetDatabase.IsValidFolder(next))
+                if (!(batching && m_knownFolders.Contains(next)) && !AssetDatabase.IsValidFolder(next))
                     AssetDatabase.CreateFolder(current, parts[i]);
-                m_knownFolders.Add(next);
+                if (batching)
+                    m_knownFolders.Add(next);
                 current = next;
             }
         }

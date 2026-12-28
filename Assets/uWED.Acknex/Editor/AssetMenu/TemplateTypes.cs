@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using uWED.Acknex.Runtime.Model.Assets;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Platform;
+using AssetFont = uWED.Acknex.Runtime.Model.Assets.Font;
+using AssetModel = uWED.Acknex.Runtime.Model.Assets.Model;
 
 namespace uWED.Acknex.Editor.AssetMenu
 {
@@ -31,7 +34,7 @@ namespace uWED.Acknex.Editor.AssetMenu
         TemplateAsset Copy(TemplateAsset source);
     }
 
-    /// <summary>The Template types that have a registry, with their handlers.</summary>
+    /// <summary>The Template and asset types that have a registry, with their handlers.</summary>
     internal static class TemplateTypes
     {
         static readonly ITemplateTypeHandler[] s_all =
@@ -42,6 +45,14 @@ namespace uWED.Acknex.Editor.AssetMenu
             new TemplateTypeHandler<ActorTemplate>(),
             new TemplateTypeHandler<WayTemplate>(),
             new TemplateTypeHandler<TextureTemplate>(),
+            new TemplateTypeHandler<Bmap>(),
+            new TemplateTypeHandler<Ovly>(),
+            new TemplateTypeHandler<AssetFont>(),
+            new TemplateTypeHandler<Flic>(),
+            new TemplateTypeHandler<AssetModel>(),
+            new TemplateTypeHandler<Sound>(),
+            new TemplateTypeHandler<Music>(),
+            new TemplateTypeHandler<Palette>(),
         };
 
         /// <summary>Every handler.</summary>

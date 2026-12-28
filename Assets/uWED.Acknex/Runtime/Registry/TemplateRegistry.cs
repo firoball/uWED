@@ -31,6 +31,10 @@ namespace uWED.Acknex.Runtime.Registry
         /// <summary>Every registered T, keyed by Name.</summary>
         public IReadOnlyDictionary<string, T> ByName => m_byName;
 
+        int m_batchDepth;
+        bool m_listChangedPending;
+        readonly HashSet<T> m_pendingChanged = new HashSet<T>();
+
         /// <summary>Live, mutable view of every registered T - the same list instance across calls.</summary>
         public IList<T> Choices => m_choices;
 
@@ -86,16 +90,72 @@ namespace uWED.Acknex.Runtime.Registry
         }
 
         /// <summary>Raises TemplateChanged for template without saving it.</summary>
-        public void NotifyChanged(T template) => TemplateChanged?.Invoke(template);
+        public void NotifyChanged(T template)
+        {
+            if (m_batchDepth > 0)
+                m_pendingChanged.Add(template);
+            else
+                TemplateChanged?.Invoke(template);
+        }
 
         void ITemplateRegistry.NotifyChanged(TemplateAsset template) => NotifyChanged((T)template);
 
-        /// <summary>Starts a batch on the underlying storage if it supports IBatchableAssetStorage
-        /// (e.g. many Create calls in a row - see TemplateResolver.ResolveAll), otherwise a no-op.</summary>
-        public void BeginBatch() => (m_storage as IBatchableAssetStorage)?.BeginBatch();
+        /// <summary>Milliseconds the storage spent flushing the last batch, 0 if it does not report this.</summary>
+        public long LastBatchMilliseconds => (m_storage as IBatchableAssetStorage)?.LastBatchMilliseconds ?? 0;
 
-        /// <summary>Ends a batch started by BeginBatch - see there.</summary>
-        public void EndBatch() => (m_storage as IBatchableAssetStorage)?.EndBatch();
+        /// <summary>True while the events held back by a batch are being raised.</summary>
+        public bool IsFlushing { get; private set; }
+
+        /// <summary>Starts a batch (e.g. many Create calls in a row - see TemplateResolver.ResolveAll): the
+        /// underlying storage defers its saves if it supports IBatchableAssetStorage, and ListChanged and
+        /// TemplateChanged are held back until the outermost EndBatch. Nesting-safe.</summary>
+        public void BeginBatch()
+        {
+            m_batchDepth++;
+            (m_storage as IBatchableAssetStorage)?.BeginBatch();
+        }
+
+        /// <summary>Ends a batch started by BeginBatch. At the outermost end ListChanged is raised once
+        /// if the list changed, then TemplateChanged once for every Template changed during the batch.</summary>
+        public void EndBatch()
+        {
+            (m_storage as IBatchableAssetStorage)?.EndBatch();
+            if (m_batchDepth > 0 && --m_batchDepth == 0)
+                FlushEvents();
+        }
+
+        void RaiseListChanged()
+        {
+            if (m_batchDepth > 0)
+                m_listChangedPending = true;
+            else
+                ListChanged?.Invoke();
+        }
+
+        void FlushEvents()
+        {
+            IsFlushing = true;
+            try
+            {
+                if (m_listChangedPending)
+                {
+                    m_listChangedPending = false;
+                    ListChanged?.Invoke();
+                }
+
+                var changed = new List<T>(m_pendingChanged);
+                m_pendingChanged.Clear();
+                foreach (var template in changed)
+                {
+                    if (template != null)
+                        TemplateChanged?.Invoke(template);
+                }
+            }
+            finally
+            {
+                IsFlushing = false;
+            }
+        }
 
         /// <summary>
         /// Creates and registers a brand-new blank T under name (sanitized into a legal WDL identifier
@@ -117,7 +177,7 @@ namespace uWED.Acknex.Runtime.Registry
             }
 
             var template = Register(m_storage.Create<T>(sanitized));
-            ListChanged?.Invoke();
+            RaiseListChanged();
             return template;
         }
 
@@ -139,7 +199,7 @@ namespace uWED.Acknex.Runtime.Registry
             m_choices.Remove(template);
 
             m_storage.Delete(template);
-            ListChanged?.Invoke();
+            RaiseListChanged();
         }
 
         /// <summary>Re-reads every T from storage, rebuilding both views from scratch and raising
@@ -161,7 +221,7 @@ namespace uWED.Acknex.Runtime.Registry
                 Register(template);
             }
 
-            ListChanged?.Invoke();
+            RaiseListChanged();
         }
 
         /// <summary>Gets the Name template is registered under, or false if it is not registered. This can
@@ -211,7 +271,7 @@ namespace uWED.Acknex.Runtime.Registry
 
             m_storage.Rename(template, NameSanitizer.Sanitize(newName));
             Register(template);
-            ListChanged?.Invoke();
+            RaiseListChanged();
         }
 
         /// <summary>
@@ -230,7 +290,7 @@ namespace uWED.Acknex.Runtime.Registry
             clone.Name = sanitized;
 
             Register(clone);
-            ListChanged?.Invoke();
+            RaiseListChanged();
             return clone;
         }
 

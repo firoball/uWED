@@ -41,6 +41,20 @@ namespace uWED.Acknex.Runtime.Script
         /// <summary>False keeps info messages out of the Unity log (they are still collected).</summary>
         public bool EchoInfo { get; set; } = true;
 
+        /// <summary>Writes the info messages collected so far to the Unity log as one entry, for use while
+        /// EchoInfo is false. Does nothing if there are none.</summary>
+        public void EchoCollectedInfo()
+        {
+            var text = new System.Text.StringBuilder();
+            foreach (var message in m_messages)
+            {
+                if (message.Level == ScriptMessageLevel.Info)
+                    text.Append("\n  ").Append(message.Text);
+            }
+            if (text.Length > 0)
+                Debug.Log($"{m_prefix}: parser info{text}");
+        }
+
         public int WarningCount { get; private set; }
         public int ErrorCount { get; private set; }
 

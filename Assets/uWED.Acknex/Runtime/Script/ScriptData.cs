@@ -19,6 +19,14 @@ namespace uWED.Acknex.Runtime.Script
         public const string TypeThing = "Thing";
         public const string TypeActor = "Actor";
         public const string TypeWay = "Way";
+        public const string TypeBmap = "Bmap";
+        public const string TypeOvly = "Ovly";
+        public const string TypeFont = "Font";
+        public const string TypeFlic = "Flic";
+        public const string TypeModel = "Model";
+        public const string TypeSound = "Sound";
+        public const string TypeMusic = "Music";
+        public const string TypePalette = "Palette";
 
         static readonly Dictionary<string, List<List<string>>> s_emptyItem = new Dictionary<string, List<List<string>>>();
         static readonly Dictionary<string, Dictionary<string, List<List<string>>>> s_emptyType = new Dictionary<string, Dictionary<string, List<List<string>>>>();

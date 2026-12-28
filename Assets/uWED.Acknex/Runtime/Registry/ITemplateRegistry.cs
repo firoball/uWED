@@ -18,6 +18,12 @@ namespace uWED.Acknex.Runtime.Registry
         /// <summary>Re-reads every Template of the type from storage and raises ListChanged.</summary>
         void Reload();
 
+        /// <summary>Starts a batch: storage saves and change events are deferred until the outermost EndBatch.</summary>
+        void BeginBatch();
+
+        /// <summary>Ends a batch started by BeginBatch.</summary>
+        void EndBatch();
+
         /// <summary>Reports that template's values changed, without saving it. For a host that persists the
         /// asset by its own means.</summary>
         void NotifyChanged(TemplateAsset template);

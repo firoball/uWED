@@ -21,6 +21,8 @@ namespace uWED.Acknex.Editor.Bootstrap
     [InitializeOnLoad]
     public static class AcknexEditorBootstrap
     {
+        const string AssetsRoot = "Assets/Map/Assets";
+
         static AcknexTemplateSynchronizer s_synchronizer;
         static readonly AcknexScriptSession s_scriptSession = new AcknexScriptSession();
 
@@ -69,6 +71,8 @@ namespace uWED.Acknex.Editor.Bootstrap
                     existingWayTemplates.Reload();
                 if (ServiceLocator.TryGet<TemplateRegistry<TextureTemplate>>(out var existingTextureTemplates))
                     existingTextureTemplates.Reload();
+                if (ServiceLocator.TryGet<AcknexAssetRegistries>(out var existingAssets))
+                    existingAssets.Reload();
                 return;
             }
 
@@ -112,6 +116,17 @@ namespace uWED.Acknex.Editor.Bootstrap
             ServiceLocator.Register<TemplateRegistry<TextureTemplate>>(textureTemplates);
             ServiceLocator.Register<TemplateResolver<TextureTemplate>>(textureResolver);
 
+            var assets = new AcknexAssetRegistries(new EditorAssetStorageService(AssetsRoot));
+            ServiceLocator.Register(assets);
+            ServiceLocator.Register(assets.Bmaps);
+            ServiceLocator.Register(assets.Ovlys);
+            ServiceLocator.Register(assets.Fonts);
+            ServiceLocator.Register(assets.Flics);
+            ServiceLocator.Register(assets.Models);
+            ServiceLocator.Register(assets.Sounds);
+            ServiceLocator.Register(assets.Musics);
+            ServiceLocator.Register(assets.Palettes);
+
             ServiceLocator.Register<ITextureInfoProvider>(new AcknexTextureInfoProvider(
                 wallTemplates, wallResolver, regionTemplates, regionResolver, thingTemplates, thingResolver,
                 actorTemplates, actorResolver, textureTemplates));
@@ -124,7 +139,7 @@ namespace uWED.Acknex.Editor.Bootstrap
             ServiceLocator.Register<IManipulatorTypeProvider>(new AcknexManipulatorTypeProvider());
             ServiceLocator.Register<ITemplateWindowProvider>(new AcknexTemplateWindowProvider(
                 wallTemplates, wallResolver, regionTemplates, regionResolver, thingTemplates, thingResolver,
-                actorTemplates, actorResolver, wayTemplates, wayResolver, textureTemplates, textureResolver));
+                actorTemplates, actorResolver, wayTemplates, wayResolver, textureTemplates, textureResolver, assets));
         }
     }
 }

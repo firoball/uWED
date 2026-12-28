@@ -178,6 +178,52 @@ namespace uWED.Acknex.Runtime.Script
                 });
         }
 
+        /// <summary>A list of references to other Templates by name, filled by position into the Template's
+        /// existing list. The value null clears an entry.</summary>
+        public void RefList<TRef>(string name, Func<T, List<TRef>> list, Func<ImportContext, Func<string, TRef>> finder)
+            where TRef : TemplateAsset
+        {
+            Custom(name,
+                (t, sets, c) =>
+                {
+                    var values = ImportContext.LastValues(sets);
+                    var target = list(t);
+                    var lookup = finder(c);
+                    for (int i = 0; i < values.Count; i++)
+                    {
+                        if (i >= target.Count)
+                        {
+                            c.Warn(name, "has more values than the Template has entries; extra values ignored");
+                            break;
+                        }
+                        if (string.Equals(values[i], "null", StringComparison.OrdinalIgnoreCase))
+                        {
+                            target[i] = null;
+                            continue;
+                        }
+                        TRef found = lookup?.Invoke(values[i]);
+                        if (found == null)
+                            c.Warn(name, $"refers to unknown {typeof(TRef).Name} '{values[i]}'; entry left empty");
+                        else
+                            target[i] = found;
+                    }
+                },
+                t =>
+                {
+                    var values = new List<string>();
+                    foreach (var item in list(t))
+                        values.Add(item != null ? item.Name : "null");
+                    return new List<List<string>> { values };
+                },
+                (dst, src) =>
+                {
+                    var d = list(dst);
+                    var s = list(src);
+                    d.Clear();
+                    d.AddRange(s);
+                });
+        }
+
         /// <summary>A list of on/off values (any non-zero number is on).</summary>
         public void BoolList(string name, Func<T, List<bool>> list)
         {

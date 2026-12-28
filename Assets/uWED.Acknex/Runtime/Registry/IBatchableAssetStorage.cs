@@ -18,5 +18,8 @@ namespace uWED.Acknex.Runtime.Registry
 
         /// <summary>Ends a batch started by BeginBatch, flushing whatever was deferred.</summary>
         void EndBatch();
+
+        /// <summary>Milliseconds the last outermost EndBatch spent flushing deferred work.</summary>
+        long LastBatchMilliseconds { get; }
     }
 }

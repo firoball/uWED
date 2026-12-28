@@ -52,7 +52,8 @@ namespace uWED.Acknex.Runtime.Script
             Current = data;
             DocumentState.Instance.ScriptName = data.Name;
 
-            result.Log.Info($"imported '{data.Name}' ({mode}): " + summary.ToText().Replace("\n", "; "));
+            result.Log.Info($"imported '{data.Name}' ({mode}): " + summary.ToText().Replace("\n", "; ")
+                + $"; time: parse {result.ParseMilliseconds} ms, {summary.Timing}");
             ui.ShowResult(data.Name, summary);
         }
 
@@ -64,8 +65,9 @@ namespace uWED.Acknex.Runtime.Script
             ServiceLocator.TryGet<TemplateRegistry<ThingTemplate>>(out var things);
             ServiceLocator.TryGet<TemplateRegistry<ActorTemplate>>(out var actors);
             ServiceLocator.TryGet<TemplateRegistry<WayTemplate>>(out var ways);
+            ServiceLocator.TryGet<AcknexAssetRegistries>(out var assets);
             ServiceLocator.TryGet<IMapUsageProvider>(out var usage);
-            return new ScriptImporter(textures, walls, regions, things, actors, ways, usage);
+            return new ScriptImporter(textures, walls, regions, things, actors, ways, assets, usage);
         }
     }
 }

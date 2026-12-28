@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using uWED.Acknex.Runtime.Model.Assets;
 using uWED.Acknex.Runtime.Model.Templates;
+using AssetFont = uWED.Acknex.Runtime.Model.Assets.Font;
+using AssetModel = uWED.Acknex.Runtime.Model.Assets.Model;
 
 namespace uWED.Acknex.Runtime.Script
 {
@@ -63,6 +66,11 @@ namespace uWED.Acknex.Runtime.Script
         public Func<string, TextureTemplate> FindTexture { get; set; }
         public Func<string, RegionTemplate> FindRegion { get; set; }
         public Func<string, ThingTemplate> FindThing { get; set; }
+        public Func<string, Bmap> FindBmap { get; set; }
+        public Func<string, Flic> FindFlic { get; set; }
+        public Func<string, AssetModel> FindModel { get; set; }
+        public Func<string, Sound> FindSound { get; set; }
+        public Func<string, AssetFont> FindFont { get; set; }
         public TargetResolve ResolveTarget { get; set; }
 
         /// <summary>Script type (Wall, Region, ...) of the item being filled.</summary>

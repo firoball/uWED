@@ -6,8 +6,8 @@ namespace uWED.Acknex.Runtime.Script
 {
     /// <summary>
     /// The WDL property tables of every importable Template type. Script properties that have no
-    /// entry here (skills, asset references without registry, engine-only properties) are reported
-    /// by the importer as not imported.
+    /// entry here (engine-only properties) are reported by the importer as not imported. The tables of
+    /// the asset types are in AcknexAssetPropertyMaps.
     /// </summary>
     static class AcknexPropertyMaps
     {
@@ -245,6 +245,12 @@ namespace uWED.Acknex.Runtime.Script
             m.Int("Cycles", t => t.Cycles, (t, v) => t.Cycles = v);
             m.Int("Frame", t => t.Frame, (t, v) => t.Frame = v);
             m.Text("Title", t => t.Title, (t, v) => t.Title = v);
+
+            m.RefList("Bmaps", t => t.Bmaps, c => c.FindBmap);
+            m.Ref("Flic", t => t.Flic, (t, v) => t.Flic = v, c => c.FindFlic);
+            m.Ref("Model", t => t.Model, (t, v) => t.Model = v, c => c.FindModel);
+            m.Ref("Sound", t => t.Sound, (t, v) => t.Sound = v, c => c.FindSound);
+            m.Ref("Font", t => t.Font, (t, v) => t.Font = v, c => c.FindFont);
 
             m.FloatList("Delay", t => t.Delay);
             m.BoolList("Mirror", t => t.Mirror);
