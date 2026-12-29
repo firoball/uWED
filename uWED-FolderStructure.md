@@ -81,25 +81,39 @@ Same `Editor/`/`Runtime/` split as top-level uWED, with its own asmdefs — stil
 
 ```
 uWED.Acknex/
+├── Docs/
 ├── Editor/
+│   ├── AssetInspector/
+│   ├── AssetMenu/
 │   ├── Bootstrap/
 │   └── Platform/
 └── Runtime/
+    ├── Bitmaps/
     ├── Model/
     │   ├── Assets/
-    │   ├── Instances/
     │   └── Templates/
-    └── Registry/
+    ├── Registry/
+    ├── Script/
+    └── UI/
+        ├── Inspector/
+        ├── Manipulator/
+        └── TemplateEditor/
 ```
 
-- **`Runtime/Model/Assets/`** — classic asset file formats (bitmaps, sounds, fonts, palettes, ...).
-- **`Runtime/Model/Templates/`** — the Wall/Thing/Actor/Region property templates (shared "type" definitions).
-- **`Runtime/Model/Instances/`** — per-map-object instance data that references a template (e.g. a texture instance).
-- **`Runtime/Registry/`** — lookup/storage abstraction for templates and assets.
+- **`Runtime/Model/Assets/`** — classic asset types (Bmap, Ovly, Font, Flic, Model, Sound, Music, Palette).
+- **`Runtime/Model/Templates/`** — the Texture/Wall/Thing/Actor/Region/Skill property templates (shared "type" definitions).
+- **`Runtime/Registry/`** — template and asset registries, storage interfaces, name/target resolvers.
+- **`Runtime/Script/`** — WDL script import (loader, importer, property maps, import session and messages).
+- **`Runtime/Bitmaps/`** — bitmap sheets, cutouts, texture frames, side sources and the animation clock.
+- **`Runtime/UI/TemplateEditor/`** — template property panel, grid/reference/bitmap/palette fields, template window.
+- **`Runtime/UI/Manipulator/`** — Acknex manipulators and providers, template tabs, list rows.
+- **`Runtime/UI/Inspector/`** — Acknex name, color and texture-info providers for the info panel.
+- **`Editor/AssetInspector/`, `Editor/AssetMenu/`** — asset inspectors and menu entries.
 - **`Editor/Platform/`** — the Editor-backed asset storage implementation.
 - **`Editor/Bootstrap/`** — Acknex-specific editor wiring.
+- **`Docs/`** — [developer documentation](Assets/uWED.Acknex/Docs/README.md).
 
-Not built yet, but expected to follow the pattern above once needed: `AcknexMapObject`/`AcknexRegion`/`AcknexWay` subclasses, the WDL format (on top of WMP), and Acknex-specific Manipulator subclasses.
+Not built yet: `AcknexMapObject`/`AcknexRegion`/`AcknexWay` subclasses and the WDL map format (on top of WMP).
 
 ---
 
