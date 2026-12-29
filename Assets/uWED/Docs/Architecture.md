@@ -3,6 +3,14 @@
 uWED is a 2D map editor built from UI Toolkit elements. It runs inside a Unity `EditorWindow` today and is
 structured to run standalone later. Everything format-specific (Acknex, Doom, ...) plugs in from outside.
 
+![uWED overview: hosts, ServiceLocator, core, event bus and engine extensions](images/overview.svg)
+
+The diagram shows the four parties and how they meet: a **host** (Unity Editor or standalone) registers the
+required platform services; the **core** looks services up through the `ServiceLocator` and talks internally
+over the `EditorEventBus`; an **engine extension** registers optional providers, derives from the core
+Manipulators and listens to bus events. The core never references an extension, and an extension never
+references a host.
+
 ## Layers
 
 ```
