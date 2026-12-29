@@ -53,9 +53,12 @@ Full tree with current TODOs: [`uWED-FolderStructure.md`](uWED-FolderStructure.m
 ## Where things stand
 
 - Domain model, `EditorEventBus`, and the Manipulator window base are done.
-- `VertexManipulator` is finished. `SegmentManipulator` works for what's confirmed so far — a second name/texture slot has UI but isn't wired up yet.
-- Still in progress: Region/Way/Object manipulators, the 3D mode, and moving the remaining `EditorPrefs` calls behind `Platform/` interfaces.
-- The reusable `ComboBoxField` control is a separate piece under `ext/GenericComboBoxField/`. WDL/Acknex support is underway in `uWED.Acknex/` but the format loader and Acknex-specific manipulators aren't built yet.
+- `VertexManipulator` is finished. `SegmentManipulator` works for what's confirmed so far.
+- uWED.Acknex: WDL script import, asset and template registries, the Template window (Texture, Wall, Thing, Actor, Region, Skill, assets and palettes), bitmap/texture previews with animation and multiple sides, and Acknex manipulators using the template tabs.
+- Still in progress: the 3D mode, the WDL map format, and moving the remaining `EditorPrefs` calls behind `Platform/` interfaces.
+- The reusable `ComboBoxField` control is a separate piece under `ext/GenericComboBoxField/`.
+
+Details: [`PROGRESS.md`](PROGRESS.md), developer docs in [`Assets/uWED/Docs`](Assets/uWED/Docs/README.md) (core, extension points) and [`Assets/uWED.Acknex/Docs`](Assets/uWED.Acknex/Docs/README.md).
 
 ## Contributing
 

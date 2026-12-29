@@ -81,30 +81,44 @@ Same `Editor/`/`Runtime/` split as top-level uWED, with its own asmdefs — stil
 
 ```
 uWED.Acknex/
+├── Docs/
 ├── Editor/
+│   ├── AssetInspector/
+│   ├── AssetMenu/
 │   ├── Bootstrap/
 │   └── Platform/
 └── Runtime/
+    ├── Bitmaps/
     ├── Model/
     │   ├── Assets/
-    │   ├── Instances/
     │   └── Templates/
-    └── Registry/
+    ├── Registry/
+    ├── Script/
+    └── UI/
+        ├── Inspector/
+        ├── Manipulator/
+        └── TemplateEditor/
 ```
 
-- **`Runtime/Model/Assets/`** — classic asset file formats (bitmaps, sounds, fonts, palettes, ...).
-- **`Runtime/Model/Templates/`** — the Wall/Thing/Actor/Region property templates (shared "type" definitions).
-- **`Runtime/Model/Instances/`** — per-map-object instance data that references a template (e.g. a texture instance).
-- **`Runtime/Registry/`** — lookup/storage abstraction for templates and assets.
+- **`Runtime/Model/Assets/`** — classic asset types (Bmap, Ovly, Font, Flic, Model, Sound, Music, Palette).
+- **`Runtime/Model/Templates/`** — the Texture/Wall/Thing/Actor/Region/Skill property templates (shared "type" definitions).
+- **`Runtime/Registry/`** — template and asset registries, storage interfaces, name/target resolvers.
+- **`Runtime/Script/`** — WDL script import (loader, importer, property maps, import session and messages).
+- **`Runtime/Bitmaps/`** — bitmap sheets, cutouts, texture frames, side sources and the animation clock.
+- **`Runtime/UI/TemplateEditor/`** — template property panel, grid/reference/bitmap/palette fields, template window.
+- **`Runtime/UI/Manipulator/`** — Acknex manipulators and providers, template tabs, list rows.
+- **`Runtime/UI/Inspector/`** — Acknex name, color and texture-info providers for the info panel.
+- **`Editor/AssetInspector/`, `Editor/AssetMenu/`** — asset inspectors and menu entries.
 - **`Editor/Platform/`** — the Editor-backed asset storage implementation.
 - **`Editor/Bootstrap/`** — Acknex-specific editor wiring.
+- **`Docs/`** — [developer documentation](Assets/uWED.Acknex/Docs/README.md).
 
-Not built yet, but expected to follow the pattern above once needed: `AcknexMapObject`/`AcknexRegion`/`AcknexWay` subclasses, the WDL format (on top of WMP), and Acknex-specific Manipulator subclasses.
+Not built yet: `AcknexMapObject`/`AcknexRegion`/`AcknexWay` subclasses and the WDL map format (on top of WMP).
 
 ---
 
 ## Open items / future extension architecture
 
-- **Engine extensions (Doom, Acknex, ...):** the interim step is an in-repo folder (`uWED.Acknex/`) inside the uWED project, not an immediate separate repo. Only once an engine is actually split out does it become its own UPM package with an `.asmdef` that references `uWED` as a dependency. Each one gets its own `Model/` (subclasses of `MapObject`/`Region`/`Vertex` etc.), `Formats/` (implementing `IMapLoader`/`IMapWriter`, possibly building on another as WDL does on WMP), and `Manipulator/` (subclasses of `ManipulatorWindowBase`). `Formats/Wmp` stays in uWED for now since it's the Acknex base/default format and most of the code currently still lives there.
+- **Engine extensions (Acknex, others later):** the interim step is an in-repo folder (`uWED.Acknex/`) inside the uWED project, not an immediate separate repo. Only once an engine is actually split out does it become its own UPM package with an `.asmdef` that references `uWED` as a dependency. Each one gets its own `Model/` (subclasses of `MapObject`/`Region`/`Vertex` etc.), `Formats/` (implementing `IMapLoader`/`IMapWriter`, possibly building on another as WDL does on WMP), and `Manipulator/` (subclasses of `ManipulatorWindowBase`). `Formats/Wmp` stays in uWED for now since it's the Acknex base/default format and most of the code currently still lives there.
 - **`Binder` naming:** renaming to `Coordinator`/`Wiring` was discussed but not finally decided — currently still called `Binder`.
 - All extension points (`MapObject`, `ManipulatorWindowBase`, `IMapLoader`, ...) must be `public`/`virtual`/`abstract` so external packages can cleanly inherit/implement them.
