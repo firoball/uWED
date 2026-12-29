@@ -58,7 +58,7 @@ Full tree with current TODOs: [`uWED-FolderStructure.md`](uWED-FolderStructure.m
 - Still in progress: the 3D mode, the WDL map format, and moving the remaining `EditorPrefs` calls behind `Platform/` interfaces.
 - The reusable `ComboBoxField` control is a separate piece under `ext/GenericComboBoxField/`.
 
-Details: [`PROGRESS.md`](PROGRESS.md), developer docs in [`Assets/uWED.Acknex/Docs`](Assets/uWED.Acknex/Docs/README.md) and [`Assets/uWED/Docs`](Assets/uWED/Docs/Manipulators.md).
+Details: [`PROGRESS.md`](PROGRESS.md), developer docs in [`Assets/uWED/Docs`](Assets/uWED/Docs/README.md) (core, extension points) and [`Assets/uWED.Acknex/Docs`](Assets/uWED.Acknex/Docs/README.md).
 
 ## Contributing
 

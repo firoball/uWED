@@ -1,5 +1,8 @@
 # uWED.Acknex architecture
 
+The editor core (event bus, modes, drawers, service locator, providers) is described in the
+[uWED architecture](../../uWED/Docs/Architecture.md). This page covers what the Acknex extension adds.
+
 ## Layers
 
 ```
@@ -57,4 +60,4 @@ and templates inside a registry batch and writes a result log with timings. Prop
   per `TemplatePropertyGroup`.
 - `TemplatePropertyPanel` builds one field per named property by reflection over the template type.
   `GridField` edits list properties as a grid; `TemplateReferenceField<T>` picks an asset or template.
-- Manipulators (wall, region, map object, way) reuse the same tabs through `TemplateTabSet`.
+- Manipulators (wall, region, map object, way) reuse the same tabs through `TemplateTabSet`; see [Acknex services](AcknexServices.md).
