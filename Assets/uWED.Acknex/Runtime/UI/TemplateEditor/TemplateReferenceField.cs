@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UI.Controls;
 using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Templates;
+using BitmapAsset = uWED.Acknex.Runtime.Model.Assets.Bitmap;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.Platform;
@@ -134,6 +135,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         {
             if (template is TextureTemplate texture)
                 return TextureReferenceDetailView.BuildDetailRow(texture);
+            if (template is BitmapAsset bitmap)
+                return BitmapThumbnail.BuildDetailRow(bitmap);
 
             return new Label(template != null ? template.Name : "-");
         }

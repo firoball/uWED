@@ -16,17 +16,16 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         {
             new TemplatePropertyGroup("Animation", new[]
             {
-                "Sides", "Cycles", "Frame", "Random", "Bmaps", "Flic", "Model", "Delay", "Mirror", "Offset_x", "Offset_y",
+                "Sides", "Cycles", "Frame", "Random", "Bmaps", "Flic", "Model", "Delay", "Offset_x", "Offset_y",
             },
                 note: "The image comes from the Bmaps, a Flic or a Model; which one is used when several are set is not documented. "
-                    + "Bmaps and the offsets have one entry per cycle (row) and side (column), Mirror one per side, Delay one per cycle.",
+                    + "Bmaps and the offsets have one entry per side (row) and cycle (column), Mirror is set per side in the Bmaps list, Delay one per cycle (columns).",
                 labels: new Dictionary<string, string>
                 {
-                    ["Bmaps"] = "Bmaps (Cycles x Sides)",
-                    ["Offset_x"] = "Offset_x (Cycles x Sides)",
-                    ["Offset_y"] = "Offset_y (Cycles x Sides)",
-                    ["Mirror"] = "Mirror (Sides)",
-                    ["Delay"] = "Delay (Cycles)",
+                    ["Bmaps"] = "Bmaps (rows: Sides, columns: Cycles)",
+                    ["Offset_x"] = "Offset_x (rows: Sides, columns: Cycles)",
+                    ["Offset_y"] = "Offset_y (rows: Sides, columns: Cycles)",
+                    ["Delay"] = "Delay (columns: Cycles)",
                 }, showPreview: true),
             new TemplatePropertyGroup("Geometry", new[]
             {
@@ -35,7 +34,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 note: "Far_dist, Far_color and Map_color are keywords of the WDL texture block; their meaning is not documented."),
             new TemplatePropertyGroup("Light", new[] { "Ambient", "Albedo", "Radiance" }),
             new TemplatePropertyGroup("Sound", new[] { "Sound", "Svol", "Sdist", "Svdist", "Scycles" },
-                labels: new Dictionary<string, string> { ["Scycles"] = "Scycles (Cycles)" }),
+                labels: new Dictionary<string, string> { ["Scycles"] = "Scycles (columns: Cycles)" }),
             new TemplatePropertyGroup("Flags", new[]
             {
                 "Ghost", "Diaphanous", "Behind", "Shadow", "Lightmap", "Sky", "Wire", "Cluster",

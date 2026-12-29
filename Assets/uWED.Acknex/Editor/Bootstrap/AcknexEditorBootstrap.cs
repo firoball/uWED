@@ -5,6 +5,7 @@ using uWED.Runtime.Core.Drawers;
 using uWED.Runtime.Platform;
 using uWED.Runtime.UI.Inspector;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Acknex.Runtime.Bitmaps;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Acknex.Runtime.UI.Inspector;
@@ -126,6 +127,7 @@ namespace uWED.Acknex.Editor.Bootstrap
             ServiceLocator.Register(assets.Sounds);
             ServiceLocator.Register(assets.Musics);
             ServiceLocator.Register(assets.Palettes);
+            ServiceLocator.Register(new TextureFrameService(textureTemplates, assets));
 
             ServiceLocator.Register<ITextureInfoProvider>(new AcknexTextureInfoProvider(
                 wallTemplates, wallResolver, regionTemplates, regionResolver, thingTemplates, thingResolver,

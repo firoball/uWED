@@ -7,25 +7,31 @@ namespace uWED.Acknex.Runtime.Model.Assets
     /// <summary>
     /// Palette asset - AcknexCSApi models this as its own hierarchy (A3Object), not an Asset/Bitmap
     /// subtype, so it derives from TemplateAsset directly rather than ClassicAsset (no File field).
-    /// Anicolor is not modeled - its original shape is unresolved in the source data (see
-    /// classic-assets.md's Palette table).
     /// </summary>
     public class Palette : TemplateAsset
     {
         [SerializeField] string m_palfile;
         [SerializeField] string m_anifile;
-        [SerializeField] float m_cycle;
+        [SerializeField] int m_cycle;
+        [SerializeField] List<PaletteAnimation> m_anicolor = new List<PaletteAnimation>();
         [SerializeField] List<PaletteRange> m_range = new List<PaletteRange>();
         [SerializeField] uint m_flags;
+        [SerializeField] bool m_active;
+
+        /// <summary>True for the palette bitmaps use by default. Only one Palette is active at a time.</summary>
+        public bool Active { get => m_active; set => m_active = value; }
 
         /// <summary>Palette source file.</summary>
         [TemplateFile]
         public string Palfile { get => m_palfile; set => m_palfile = value; }
-        /// <summary>Animation source file for palette color-cycling.</summary>
+        /// <summary>Graphics file whose colors the animation takes.</summary>
         [TemplateFile]
         public string Anifile { get => m_anifile; set => m_anifile = value; }
-        /// <summary>Color-cycling speed.</summary>
-        public float Cycle { get => m_cycle; set => m_cycle = value; }
+        /// <summary>Position of the palette in the palette animation; 0 leaves it out.</summary>
+        public int Cycle { get => m_cycle; set => m_cycle = value; }
+
+        /// <summary>Animated colors, at most PaletteAnimation.MaxCount.</summary>
+        public List<PaletteAnimation> Anicolor { get => m_anicolor; set => m_anicolor = value ?? new List<PaletteAnimation>(); }
 
         /// <summary>Color ranges of the palette, each given by its first color index and its color count.</summary>
         public List<PaletteRange> Range { get => m_range; set => m_range = value ?? new List<PaletteRange>(); }

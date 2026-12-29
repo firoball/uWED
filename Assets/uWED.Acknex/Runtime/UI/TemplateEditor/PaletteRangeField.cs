@@ -19,6 +19,13 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly Func<TemplateEditSession> m_session;
         readonly Func<bool> m_isRefreshing;
         readonly VisualElement m_rows = new();
+        int m_selected = -1;
+
+        /// <summary>Raised when a different range row becomes the selected one (-1 for none).</summary>
+        public event Action<int> SelectionChanged;
+
+        /// <summary>Index of the selected range, -1 for none. A row is selected by focusing one of its fields.</summary>
+        public int Selected => m_selected;
 
         /// <summary>Creates the editor of property, captioned caption. session gives the session to edit
         /// (null while unbound) and isRefreshing tells whether the host is currently loading its fields.</summary>
@@ -49,6 +56,23 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
             for (int i = 0; i < list.Count; i++)
                 m_rows.Add(BuildRow(list[i], i));
+
+            if (m_selected >= list.Count)
+                Select(-1);
+        }
+
+        /// <summary>Deselects the selected range, if any.</summary>
+        public void ClearSelection() => Select(-1);
+
+        void Select(int index)
+        {
+            if (index == m_selected)
+                return;
+
+            m_selected = index;
+            for (int i = 0; i < m_rows.childCount; i++)
+                m_rows[i].style.backgroundColor = i == index ? new StyleColor(new UnityEngine.Color(1f, 0.9f, 0.2f, 0.18f)) : new StyleColor(StyleKeyword.Null);
+            SelectionChanged?.Invoke(index);
         }
 
         VisualElement BuildRow(PaletteRange range, int index)
@@ -69,8 +93,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             {
                 element.style.width = CellWidth;
                 element.style.marginRight = 2;
+                element.RegisterCallback<FocusInEvent>(_ => Select(index));
                 row.Add(element);
             }
+            if (index == m_selected)
+                row.style.backgroundColor = new StyleColor(new UnityEngine.Color(1f, 0.9f, 0.2f, 0.18f));
             row.Add(remove);
             return row;
         }

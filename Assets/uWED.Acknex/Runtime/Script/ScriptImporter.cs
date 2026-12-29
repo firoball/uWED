@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Text;
 using uWED.Acknex.Runtime.Model;
 using uWED.Acknex.Runtime.Model.Templates;
+using PaletteAsset = uWED.Acknex.Runtime.Model.Assets.Palette;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.UI.Manipulator;
@@ -200,7 +201,8 @@ namespace uWED.Acknex.Runtime.Script
                 Prepare(data, ScriptData.TypeModel, m_assets?.Models, AcknexAssetPropertyMaps.Model, mode, context, summary, log, pending);
                 Prepare(data, ScriptData.TypeSound, m_assets?.Sounds, AcknexAssetPropertyMaps.Sound, mode, context, summary, log, pending);
                 Prepare(data, ScriptData.TypeMusic, m_assets?.Musics, AcknexAssetPropertyMaps.Music, mode, context, summary, log, pending);
-                Prepare(data, ScriptData.TypePalette, m_assets?.Palettes, AcknexAssetPropertyMaps.Palette, mode, context, summary, log, pending);
+                var palettes = new List<PaletteAsset>();
+                Prepare(data, ScriptData.TypePalette, m_assets?.Palettes, AcknexAssetPropertyMaps.Palette, mode, context, summary, log, pending, palettes);
                 Prepare(data, ScriptData.TypeTexture, m_textures, AcknexPropertyMaps.Texture, mode, context, summary, log, pending);
                 Prepare(data, ScriptData.TypeWall, m_walls, AcknexPropertyMaps.Wall, mode, context, summary, log, pending);
                 Prepare(data, ScriptData.TypeRegion, m_regions, AcknexPropertyMaps.Region, mode, context, summary, log, pending);
@@ -212,6 +214,13 @@ namespace uWED.Acknex.Runtime.Script
 
                 foreach (var action in pending)
                     action();
+
+                // The palette imported last becomes the active one.
+                if (palettes.Count > 0)
+                {
+                    palettes[palettes.Count - 1].Active = true;
+                    m_assets.Palettes.MarkDirty(palettes[palettes.Count - 1]);
+                }
                 fillMs = watch.ElapsedMilliseconds - createMs;
             }
             finally
@@ -262,7 +271,8 @@ namespace uWED.Acknex.Runtime.Script
 
         // Creates the Templates of one type and queues the work of filling them.
         static void Prepare<T>(ScriptData data, string type, TemplateRegistry<T> registry, PropertyMap<T> map,
-            ScriptImportMode mode, ImportContext context, ScriptImportSummary summary, ScriptLog log, List<Action> pending)
+            ScriptImportMode mode, ImportContext context, ScriptImportSummary summary, ScriptLog log, List<Action> pending,
+            List<T> imported = null)
             where T : TemplateAsset
         {
             var items = data.Items(type);
@@ -316,6 +326,7 @@ namespace uWED.Acknex.Runtime.Script
                 }
 
                 T target = template;
+                imported?.Add(target);
                 var properties = kv.Value;
                 pending.Add(() =>
                 {

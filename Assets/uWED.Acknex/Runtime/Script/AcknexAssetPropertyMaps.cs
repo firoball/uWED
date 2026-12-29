@@ -86,12 +86,59 @@ namespace uWED.Acknex.Runtime.Script
             var m = new PropertyMap<Palette>();
             m.Text("Palfile", t => t.Palfile, (t, v) => t.Palfile = v);
             m.Text("Anifile", t => t.Anifile, (t, v) => t.Anifile = v);
-            m.Float("Cycle", t => t.Cycle, (t, v) => t.Cycle = v);
+            m.Int("Cycle", t => t.Cycle, (t, v) => t.Cycle = v);
+            m.Custom("Anicolor", ApplyAnicolor, ReadAnicolor, (dst, src) => dst.Anicolor = new List<PaletteAnimation>(src.Anicolor));
             m.Custom("Range", ApplyRanges, ReadRanges, (dst, src) => dst.Range = new List<PaletteRange>(src.Range));
             m.Flag("Hard", t => t.Hard, (t, v) => t.Hard = v);
             m.Flag("Autorange", t => t.Autorange, (t, v) => t.Autorange = v);
             m.Flag("Blur", t => t.Blur, (t, v) => t.Blur = v);
             return m;
+        }
+
+        // Each animated color is four values: color, start, length and delay. Replaces the existing entries.
+        static void ApplyAnicolor(Palette palette, List<List<string>> sets, ImportContext c)
+        {
+            var numbers = new List<int>();
+            foreach (var set in sets)
+            {
+                foreach (var value in set)
+                {
+                    if (ImportContext.TryParseFloat(value, out float number))
+                    {
+                        numbers.Add((int)Math.Round(number));
+                    }
+                    else
+                    {
+                        c.Warn("Anicolor", $"expected a number, got '{value}'; value ignored");
+                        numbers.Add(0);
+                    }
+                }
+            }
+
+            palette.Anicolor.Clear();
+            for (int i = 0; i + 3 < numbers.Count; i += 4)
+            {
+                if (palette.Anicolor.Count >= PaletteAnimation.MaxCount)
+                {
+                    c.Warn("Anicolor", $"has more than {PaletteAnimation.MaxCount} colors; extra colors ignored");
+                    break;
+                }
+                palette.Anicolor.Add(new PaletteAnimation(numbers[i], numbers[i + 1], numbers[i + 2], numbers[i + 3]));
+            }
+
+            if (numbers.Count % 4 != 0)
+                c.Warn("Anicolor", "does not consist of groups of four values; the remaining values are ignored");
+        }
+
+        static List<List<string>> ReadAnicolor(Palette palette)
+        {
+            if (palette.Anicolor.Count == 0)
+                return null;
+
+            var sets = new List<List<string>>();
+            foreach (var entry in palette.Anicolor)
+                sets.AddRange(Numbers(entry.Color, entry.Start, entry.Length, entry.Delay));
+            return sets;
         }
 
         // Each range is a pair of values: first color index and color count. Replaces the existing ranges.

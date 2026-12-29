@@ -1,3 +1,4 @@
+using uWED.Acknex.Runtime.Bitmaps;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Platform;
@@ -36,6 +37,7 @@ namespace uWED.Acknex.Runtime.Script
             }
 
             var data = result.Data;
+            AssetFileResolver.ScriptFolder = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path));
             var importer = CreateImporter();
 
             int existing = importer.CountExisting(data);

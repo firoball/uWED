@@ -6,6 +6,9 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Templates;
 using PaletteRange = uWED.Acknex.Runtime.Model.Assets.PaletteRange;
+using PaletteAnimation = uWED.Acknex.Runtime.Model.Assets.PaletteAnimation;
+using BitmapAsset = uWED.Acknex.Runtime.Model.Assets.Bitmap;
+using PaletteAsset = uWED.Acknex.Runtime.Model.Assets.Palette;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Textures;
@@ -32,11 +35,16 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly List<NumberStepperField> m_floatSteppers = new();
         readonly List<NumberStepperField> m_integerSteppers = new();
         readonly IReadOnlyDictionary<string, string> m_labels;
+        readonly bool m_plainIntegers;
+        PaletteRangeField m_rangeField;
+        PaletteAnimationField m_animationField;
         readonly List<GridField> m_grids = new();
         readonly List<ITemplateReferenceField> m_references = new();
         readonly List<(string Name, string Caption, NameTextureSlot Card)> m_referencePreviews = new();
         readonly IReadOnlyList<IReadOnlyList<string>> m_previewRows;
         TemplateTextureView m_preview;
+        BitmapRegionField m_bitmapField;
+        PaletteStrip m_paletteStrip;
         TemplateEditSession m_session;
         bool m_refreshing;
 
@@ -48,9 +56,10 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// replaces the caption of the properties it names, which is otherwise the property name.</summary>
         public TemplatePropertyPanel(Type templateType, IReadOnlyList<string> propertyNames, int columns = 1, bool clearAllButton = false,
             IReadOnlyList<string> placeholders = null, string note = null, IReadOnlyDictionary<string, string> labels = null,
-            IReadOnlyList<IReadOnlyList<string>> previewRows = null)
+            IReadOnlyList<IReadOnlyList<string>> previewRows = null, bool plainIntegers = false)
         {
             m_labels = labels;
+            m_plainIntegers = plainIntegers;
             m_previewRows = previewRows;
             if (columns > 1)
             {
@@ -107,13 +116,91 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// <summary>Builds the panel of group for templateType (see the full constructor), plus the preview
         /// image above the fields if the group asks for it and the Template has one.</summary>
         public TemplatePropertyPanel(Type templateType, TemplatePropertyGroup group)
-            : this(templateType, group.Properties, group.Columns, group.ClearAllButton, group.Placeholders, group.Note, group.Labels, group.PreviewRows)
+            : this(templateType, group.Properties, group.Columns, group.ClearAllButton, group.Placeholders, group.Note, group.Labels, group.PreviewRows, group.PlainIntegers)
         {
-            if (!group.ShowPreview || !typeof(ITextureSource).IsAssignableFrom(templateType))
-                return;
+            if (group.ShowPreview && typeof(ITextureSource).IsAssignableFrom(templateType))
+            {
+                m_preview = new TemplateTextureView(PreviewSize) { style = { marginBottom = 6, alignSelf = Align.FlexStart } };
+                Insert(0, m_preview);
+            }
 
-            m_preview = new TemplateTextureView(PreviewSize) { style = { marginBottom = 6, alignSelf = Align.FlexStart } };
-            Insert(0, m_preview);
+            if (group.ShowBitmap && typeof(BitmapAsset).IsAssignableFrom(templateType))
+            {
+                m_bitmapField = new BitmapRegionField(() => m_session, Refresh);
+                PlaceBitmapField();
+            }
+
+            if (group.ShowPalette && typeof(PaletteAsset).IsAssignableFrom(templateType))
+            {
+                m_paletteStrip = new PaletteStrip(() => m_session, Refresh);
+                Add(m_paletteStrip);
+                if (m_rangeField != null)
+                {
+                    m_rangeField.SelectionChanged += index =>
+                    {
+                        m_paletteStrip.SetSelectedRange(index);
+                        if (index >= 0)
+                            m_animationField?.ClearSelection();
+                    };
+                }
+                if (m_animationField != null)
+                {
+                    m_animationField.SelectionChanged += index =>
+                    {
+                        m_paletteStrip.SetSelectedColor(index);
+                        if (index >= 0)
+                            m_rangeField?.ClearSelection();
+                    };
+                }
+            }
+        }
+
+        // The cutout preview sits beside the region fields (X, Y, Dx, Dy) of a bitmap, the view below all fields.
+        void PlaceBitmapField()
+        {
+            if (HasRegionFields())
+            {
+                var fields = new VisualElement();
+                fields.style.flexGrow = 1;
+                for (int i = childCount - 1; i >= 0; i--)
+                {
+                    if (!IsRegionField(i))
+                        continue;
+
+                    var row = this[i];
+                    row.RemoveFromHierarchy();
+                    fields.Insert(0, row);
+                }
+
+                var top = new VisualElement();
+                top.style.flexDirection = FlexDirection.Row;
+                top.style.width = Length.Percent(100);
+                top.style.marginTop = 4;
+                m_bitmapField.Preview.style.marginRight = 8;
+                top.Add(m_bitmapField.Preview);
+                top.Add(fields);
+                Add(top);
+            }
+
+            Add(m_bitmapField);
+        }
+
+        static readonly string[] RegionFields = { "X", "Y", "Dx", "Dy" };
+
+        bool HasRegionFields()
+        {
+            foreach (var property in m_properties)
+            {
+                if (Array.IndexOf(RegionFields, property.Name) >= 0)
+                    return true;
+            }
+            return false;
+        }
+
+        // Children of the panel correspond one to one, in order, to m_properties.
+        bool IsRegionField(int childIndex)
+        {
+            return childIndex < m_properties.Count && Array.IndexOf(RegionFields, m_properties[childIndex].Name) >= 0;
         }
 
         /// <summary>Shows and edits session's Template (null unbinds). Registers this panel's properties with
@@ -164,6 +251,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_refreshing = false;
 
             m_preview?.Show(m_session.Original as ITextureSource);
+            m_bitmapField?.Refresh();
+            m_paletteStrip?.Refresh();
         }
 
         // A change of one field can change the shape of a grid (e.g. Sides, Cycles), also in another panel.
@@ -171,6 +260,9 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         {
             foreach (var grid in m_grids)
                 grid.RebuildIfShapeChanged();
+
+            m_bitmapField?.Refresh();
+            m_paletteStrip?.Refresh();
         }
 
         string LabelOf(PropertyInfo info) => m_labels != null && m_labels.TryGetValue(info.Name, out var label) ? label : info.Name;
@@ -181,10 +273,14 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (type == typeof(bool)) return BuildToggle(info);
             if (type == typeof(float)) return BuildNumberRow(info, isInteger: false);
             if (type == typeof(int)) return BuildNumberRow(info, isInteger: true);
+            if (type == typeof(string) && info.GetCustomAttribute<TemplatePaletteSourceAttribute>() != null)
+                return BuildPaletteSource(info);
             if (type == typeof(string)) return BuildTextRow(info);
             if (type.IsEnum) return BuildRow(info, new EnumField((Enum)Activator.CreateInstance(type)));
             if (type == typeof(List<PaletteRange>))
                 return BuildRanges(info);
+            if (type == typeof(List<PaletteAnimation>))
+                return BuildAnimations(info);
             if (typeof(IList).IsAssignableFrom(type) && info.GetCustomAttribute<TemplateGridAttribute>() != null)
                 return BuildGrid(info);
             if (typeof(TemplateAsset).IsAssignableFrom(type))
@@ -302,10 +398,38 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             return grid;
         }
 
+        /// <summary>Palette source row: a PaletteSourceField.</summary>
+        VisualElement BuildPaletteSource(PropertyInfo info)
+        {
+            var field = new PaletteSourceField();
+            field.ValueChanged += value =>
+            {
+                if (m_refreshing || m_session == null || !m_session.IsEditing)
+                    return;
+
+                m_session.NotifyEditing();
+                info.SetValue(m_session.Current, value);
+                m_session.NotifyEdited();
+            };
+
+            m_refreshers.Add(() => field.SetValue(ReadValue<string>(info)));
+            return BuildLabeledRow(LabelOf(info), field);
+        }
+
         /// <summary>Palette range list: a PaletteRangeField.</summary>
         VisualElement BuildRanges(PropertyInfo info)
         {
             var field = new PaletteRangeField(info, LabelOf(info), () => m_session, () => m_refreshing);
+            m_rangeField = field;
+            m_refreshers.Add(field.Rebuild);
+            return field;
+        }
+
+        /// <summary>Palette animation list: a PaletteAnimationField.</summary>
+        VisualElement BuildAnimations(PropertyInfo info)
+        {
+            var field = new PaletteAnimationField(info, LabelOf(info), () => m_session, () => m_refreshing);
+            m_animationField = field;
             m_refreshers.Add(field.Rebuild);
             return field;
         }
@@ -397,6 +521,9 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// int property always steps by 1 (see IntegerSteppers).</summary>
         VisualElement BuildNumberRow(PropertyInfo info, bool isInteger)
         {
+            if (isInteger && m_plainIntegers)
+                return BuildRow(info, new IntegerField());
+
             var stepper = new NumberStepperField();
             if (isInteger)
             {

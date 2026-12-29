@@ -9,9 +9,9 @@ namespace uWED.Acknex.Runtime.Model.Templates
     /// <summary>
     /// Acknex Texture properties, following the reverse-engineered WDL property reference (the TEXTURE
     /// block keywords). The per-frame properties are lists whose lengths follow Sides (S) and Cycles (C):
-    /// Bmaps and Offset_x/Offset_y hold C x S entries (one per Bmap), Mirror holds S, Delay and Scycles
-    /// hold C. The list layout (entry index = cycle * Sides + side) is a modelling choice, not taken from
-    /// the reference. Setting Sides or Cycles reshapes the lists (see SetShape). Far_dist, Far_color and Map_color are keywords of the block whose
+    /// Bmaps and Offset_x/Offset_y hold S x C entries (one per Bmap), Mirror holds S, Delay and Scycles
+    /// hold C. The list layout (entry index = side * Cycles + cycle) is the order in which a script lists
+    /// them. Setting Sides or Cycles reshapes the lists (see SetShape). Far_dist, Far_color and Map_color are keywords of the block whose
     /// type and meaning are undocumented; they are held as plain integers. The image comes from Bmaps,
     /// Flic or Model, which the reference lists as alternatives; which one wins when several are set is
     /// not documented. Texture is edited in the
@@ -76,6 +76,11 @@ namespace uWED.Acknex.Runtime.Model.Templates
         [NonSerialized] int m_frameIndex;
         [NonSerialized] double m_nextFrameTime;
         [NonSerialized] Action m_displayTextureChanged;
+        [NonSerialized] bool m_framesValid;
+
+        /// <summary>Creates the frames of a Texture on demand, in playback order; null for none. The builder
+        /// owns the images and replaces them each time it is called for the same Texture.</summary>
+        public static Func<TextureTemplate, IList<Texture2D>> FrameBuilder;
 
         /// <summary>Number of sides (views) per cycle, at least 1. Setting it reshapes the lists (see SetShape).</summary>
         public int Sides { get => m_sides; set => SetShape(value, m_cycles); }
@@ -83,8 +88,8 @@ namespace uWED.Acknex.Runtime.Model.Templates
         public int Cycles { get => m_cycles; set => SetShape(m_sides, value); }
         /// <summary>Current/starting frame index.</summary>
         public int Frame { get => m_frame; set => m_frame = value; }
-        /// <summary>One Bmap per cycle and side, Cycles x Sides entries.</summary>
-        [TemplateGrid(nameof(Cycles), nameof(Sides))]
+        /// <summary>One Bmap per side and cycle, Sides x Cycles entries.</summary>
+        [TemplateGrid(nameof(Sides), nameof(Cycles))]
         public List<Bmap> Bmaps { get => m_bmaps; set => m_bmaps = value; }
         /// <summary>Flic animation this Texture plays, if any.</summary>
         public Flic Flic { get => m_flic; set => m_flic = value; }
@@ -93,16 +98,16 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// <summary>3D model this Texture represents, if any.</summary>
         public Assets.Model Model { get => m_model; set => m_model = value; }
         /// <summary>Delay per cycle, Cycles entries.</summary>
-        [TemplateGrid(nameof(Cycles), null)]
+        [TemplateGrid(null, nameof(Cycles))]
         public List<float> Delay { get => m_delay; set => m_delay = value; }
         /// <summary>Horizontal-mirror flag per side, Sides entries.</summary>
-        [TemplateGrid(null, nameof(Sides))]
+        [TemplateGrid(nameof(Sides), null)]
         public List<bool> Mirror { get => m_mirror; set => m_mirror = value; }
-        /// <summary>Horizontal offset per Bmap, Cycles x Sides entries.</summary>
-        [TemplateGrid(nameof(Cycles), nameof(Sides))]
+        /// <summary>Horizontal offset per Bmap, Sides x Cycles entries.</summary>
+        [TemplateGrid(nameof(Sides), nameof(Cycles))]
         public List<float> Offset_x { get => m_offsetX; set => m_offsetX = value; }
-        /// <summary>Vertical offset per Bmap, Cycles x Sides entries.</summary>
-        [TemplateGrid(nameof(Cycles), nameof(Sides))]
+        /// <summary>Vertical offset per Bmap, Sides x Cycles entries.</summary>
+        [TemplateGrid(nameof(Sides), nameof(Cycles))]
         public List<float> Offset_y { get => m_offsetY; set => m_offsetY = value; }
         /// <summary>Random animation-timing variance.</summary>
         public float Random { get => m_random; set => m_random = value; }
@@ -125,7 +130,7 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// <summary>Sound variable/randomized distance.</summary>
         public float Svdist { get => m_svdist; set => m_svdist = value; }
         /// <summary>Sound-cycle timing per cycle, Cycles entries.</summary>
-        [TemplateGrid(nameof(Cycles), null)]
+        [TemplateGrid(null, nameof(Cycles))]
         public List<float> Scycles { get => m_scycles; set => m_scycles = value; }
         /// <summary>Single sound-cycle timing value. Assumed to be Scycles[0]; not documented. Not shown in the editor.</summary>
         public float Scycle { get => m_scycle; set => m_scycle = value; }
@@ -152,11 +157,45 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// <summary>WDL function/label name invoked on klick.</summary>
         public string If_klick { get => m_ifKlick; set => m_ifKlick = value; }
 
-        // TODO: re-check frame selection (Frame, Sides, Cycles), the Delay unit and per-cycle Delay once the
-        // frames are created from real bitmap assets.
+        // TODO: re-check frame selection (Frame, Sides, Cycles), the Delay unit and per-cycle Delay against
+        // the engine.
 
         /// <inheritdoc/>
-        public Texture2D DisplayTexture => m_frameIndex >= 0 && m_frameIndex < m_frames.Count ? m_frames[m_frameIndex] : null;
+        public Texture2D DisplayTexture
+        {
+            get
+            {
+                EnsureFrames();
+                return m_frameIndex >= 0 && m_frameIndex < m_frames.Count ? m_frames[m_frameIndex] : null;
+            }
+        }
+
+        /// <summary>Discards the frames so that FrameBuilder creates them again when next needed. Subscribers
+        /// of DisplayTextureChanged are told right away.</summary>
+        public void InvalidateFrames()
+        {
+            m_framesValid = false;
+            if (m_displayTextureChanged == null)
+                return;
+
+            EnsureFrames();
+            m_displayTextureChanged.Invoke();
+        }
+
+        void EnsureFrames()
+        {
+            if (m_framesValid)
+                return;
+
+            m_framesValid = true;
+            m_frames.Clear();
+            var frames = FrameBuilder?.Invoke(this);
+            if (frames != null)
+                m_frames.AddRange(frames);
+
+            m_frameIndex = m_frames.Count == 0 ? -1 : Mathf.Clamp(m_frame - 1, 0, m_frames.Count - 1);
+            m_nextFrameTime = 0d;
+        }
 
         /// <inheritdoc/>
         public event Action DisplayTextureChanged
@@ -182,6 +221,7 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// copied by cloning or by an edit session's working copy.</summary>
         public void SetFrames(IEnumerable<Texture2D> frames)
         {
+            m_framesValid = true;
             m_frames.Clear();
             if (frames != null)
                 m_frames.AddRange(frames);
@@ -194,6 +234,7 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// <summary>Moves to the next frame if its time has come. Called by TextureAnimationClock.</summary>
         internal void Advance(double now)
         {
+            EnsureFrames();
             if (m_frames.Count < 2)
                 return;
 
@@ -214,15 +255,15 @@ namespace uWED.Acknex.Runtime.Model.Templates
         void OnEnable() => EnsureShape();
 
         /// <summary>Sets Sides and Cycles (each at least 1) and reshapes the lists to match, keeping every
-        /// entry at its (cycle, side) position and filling new entries with defaults.</summary>
+        /// entry at its (side, cycle) position and filling new entries with defaults.</summary>
         public void SetShape(int sides, int cycles)
         {
             sides = Mathf.Max(1, sides);
             cycles = Mathf.Max(1, cycles);
 
-            m_bmaps = Reshape(m_bmaps, m_cycles, m_sides, cycles, sides);
-            m_offsetX = Reshape(m_offsetX, m_cycles, m_sides, cycles, sides);
-            m_offsetY = Reshape(m_offsetY, m_cycles, m_sides, cycles, sides);
+            m_bmaps = Reshape(m_bmaps, m_sides, m_cycles, sides, cycles);
+            m_offsetX = Reshape(m_offsetX, m_sides, m_cycles, sides, cycles);
+            m_offsetY = Reshape(m_offsetY, m_sides, m_cycles, sides, cycles);
             m_mirror = Resize(m_mirror, sides);
             m_delay = Resize(m_delay, cycles);
             m_scycles = Resize(m_scycles, cycles);
@@ -234,15 +275,15 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// an asset saved with other lengths.</summary>
         public void EnsureShape() => SetShape(m_sides, m_cycles);
 
-        static List<TItem> Reshape<TItem>(List<TItem> source, int oldCycles, int oldSides, int cycles, int sides)
+        static List<TItem> Reshape<TItem>(List<TItem> source, int oldSides, int oldCycles, int sides, int cycles)
         {
-            var result = new List<TItem>(cycles * sides);
-            for (int cycle = 0; cycle < cycles; cycle++)
+            var result = new List<TItem>(sides * cycles);
+            for (int side = 0; side < sides; side++)
             {
-                for (int side = 0; side < sides; side++)
+                for (int cycle = 0; cycle < cycles; cycle++)
                 {
-                    int oldIndex = cycle * oldSides + side;
-                    bool existed = source != null && cycle < oldCycles && side < oldSides && oldIndex < source.Count;
+                    int oldIndex = side * oldCycles + cycle;
+                    bool existed = source != null && side < oldSides && cycle < oldCycles && oldIndex < source.Count;
                     result.Add(existed ? source[oldIndex] : default);
                 }
             }

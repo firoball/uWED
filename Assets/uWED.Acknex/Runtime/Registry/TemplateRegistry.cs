@@ -103,6 +103,9 @@ namespace uWED.Acknex.Runtime.Registry
         /// <summary>Milliseconds the storage spent flushing the last batch, 0 if it does not report this.</summary>
         public long LastBatchMilliseconds => (m_storage as IBatchableAssetStorage)?.LastBatchMilliseconds ?? 0;
 
+        /// <summary>Raised after the events held back by a batch have been raised.</summary>
+        public event Action BatchFlushed;
+
         /// <summary>True while the events held back by a batch are being raised.</summary>
         public bool IsFlushing { get; private set; }
 
@@ -155,6 +158,8 @@ namespace uWED.Acknex.Runtime.Registry
             {
                 IsFlushing = false;
             }
+
+            BatchFlushed?.Invoke();
         }
 
         /// <summary>

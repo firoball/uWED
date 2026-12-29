@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Model.Assets;
 using AssetFont = uWED.Acknex.Runtime.Model.Assets.Font;
 using AssetModel = uWED.Acknex.Runtime.Model.Assets.Model;
@@ -48,6 +50,24 @@ namespace uWED.Acknex.Runtime.Registry
             Sounds.NameReserved = name => UsedByOther(5, name);
             Musics.NameReserved = name => UsedByOther(6, name);
             Palettes.NameReserved = name => UsedByOther(7, name);
+
+            Palettes.TemplateChanged += OnPaletteChanged;
+        }
+
+        // Only one Palette is active: activating one deactivates the others.
+        void OnPaletteChanged(TemplateAsset changed)
+        {
+            if (!(changed is Palette active) || !active.Active)
+                return;
+
+            foreach (var other in new List<Palette>(Palettes.Choices))
+            {
+                if (other == null || other == active || !other.Active)
+                    continue;
+
+                other.Active = false;
+                Palettes.MarkDirty(other);
+            }
         }
 
         /// <summary>Bitmap images.</summary>

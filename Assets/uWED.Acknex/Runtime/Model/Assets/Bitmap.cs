@@ -1,4 +1,5 @@
 using UnityEngine;
+using uWED.Acknex.Runtime.Model.Templates;
 
 namespace uWED.Acknex.Runtime.Model.Assets
 {
@@ -12,6 +13,12 @@ namespace uWED.Acknex.Runtime.Model.Assets
         [SerializeField] int m_y;
         [SerializeField] int m_dx;
         [SerializeField] int m_dy;
+        [SerializeField] string m_palette = string.Empty;
+
+        /// <summary>Where the colors come from: empty for the active Palette asset, BitmapPaletteSource.Own
+        /// for the palette stored in the source file, otherwise the name of a Palette asset.</summary>
+        [TemplatePaletteSource]
+        public string Palette { get => m_palette; set => m_palette = value ?? string.Empty; }
 
         /// <summary>Sub-region X offset within the source file.</summary>
         public int X { get => m_x; set => m_x = value; }

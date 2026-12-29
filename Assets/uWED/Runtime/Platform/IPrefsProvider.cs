@@ -19,6 +19,9 @@ namespace uWED.Runtime.Platform
 
         bool GetBool(string key, bool defaultValue = false);
         void SetBool(string key, bool value);
+
+        string GetString(string key, string defaultValue = "");
+        void SetString(string key, string value);
      
         public string GetDefaultMapName();
         public IMapWriter GetMapWriter();
