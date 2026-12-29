@@ -31,8 +31,12 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly Dictionary<int, bool> m_open = new();
         readonly Dictionary<int, BitmapThumbnail> m_summaries = new();
         readonly Dictionary<int, BitmapThumbnail> m_thumbnails = new();
+        readonly Dictionary<int, Action<object>> m_setters = new();
+        readonly Dictionary<int, Action<bool>> m_mirrorSetters = new();
         int m_rows = -1;
         int m_columns = -1;
+        int m_builtCount = -1;
+        bool m_hasCells;
 
         /// <summary>Creates the editor of property, captioned caption. session gives the session to edit
         /// (null while unbound) and isRefreshing tells whether the host is currently loading its fields.</summary>
@@ -51,11 +55,47 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             Add(m_cells);
         }
 
+        /// <summary>Loads the current values into the existing cells; builds the cells again if the shape
+        /// or the number of entries changed or there are no cells yet.</summary>
+        public void Refresh()
+        {
+            var session = m_session();
+            if (session == null || !m_hasCells)
+            {
+                Rebuild();
+                return;
+            }
+
+            var list = (IList)m_property.GetValue(session.Current);
+            int rows = ReadDimension(session, m_grid.Rows);
+            int columns = ReadDimension(session, m_grid.Columns);
+            if (list.Count != m_builtCount || rows != m_rows || columns != m_columns)
+            {
+                Rebuild();
+                return;
+            }
+
+            foreach (var setter in m_setters)
+                setter.Value(list[setter.Key]);
+
+            foreach (var summary in m_summaries)
+                summary.Value.SetBitmap(summary.Key < list.Count ? list[summary.Key] as BitmapAsset : null);
+
+            if (m_mirrorSetters.Count > 0 && session.Current is TextureTemplate texture)
+            {
+                foreach (var setter in m_mirrorSetters)
+                    setter.Value(setter.Key < texture.Mirror.Count && texture.Mirror[setter.Key]);
+            }
+        }
+
         /// <summary>Rebuilds every cell from the current values.</summary>
         public void Rebuild()
         {
             var session = m_session();
             m_cells.Clear();
+            m_setters.Clear();
+            m_mirrorSetters.Clear();
+            m_hasCells = false;
             if (session == null)
                 return;
 
@@ -63,6 +103,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_columns = ReadDimension(session, m_grid.Columns);
 
             var list = (IList)m_property.GetValue(session.Current);
+            m_builtCount = list.Count;
+            m_hasCells = true;
             Type itemType = list.GetType().IsGenericType ? list.GetType().GetGenericArguments()[0] : typeof(object);
 
             m_summaries.Clear();
@@ -84,7 +126,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         }
 
         // One row of bitmaps as a foldable section: folded it shows a strip of small images, unfolded the
-        // cells with large images. The first row starts open.
+        // cells with large images.
         VisualElement BuildSide(IList list, Type itemType, int row)
         {
             var section = new VisualElement { style = { marginBottom = 2 } };
@@ -105,26 +147,43 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                     small.SetBitmap(list[index] as BitmapAsset);
                 m_summaries[index] = small;
                 summary.Add(small);
-                content.Add(BuildCell(list, itemType, index));
             }
             header.Add(summary);
+
+            // The cells of a side are built when it is first unfolded; all sides start folded.
+            bool mirrored = false;
+            bool built = false;
+
+            void ApplyMirror(bool mirror)
+            {
+                mirrored = mirror;
+                for (int column = 0; column < m_columns; column++)
+                {
+                    int index = row * m_columns + column;
+                    if (m_summaries.TryGetValue(index, out var small))
+                        small.SetMirror(mirror);
+                    if (m_thumbnails.TryGetValue(index, out var large))
+                        large.SetMirror(mirror);
+                }
+            }
+
+            void BuildContent()
+            {
+                if (built)
+                    return;
+
+                built = true;
+                var current = (IList)m_property.GetValue(m_session().Current);
+                for (int column = 0; column < m_columns; column++)
+                    content.Add(BuildCell(current, itemType, row * m_columns + column));
+
+                ApplyMirror(mirrored);
+            }
 
             var texture = m_session()?.Current as TextureTemplate;
             if (texture != null)
             {
-                void ApplyMirror(bool mirror)
-                {
-                    for (int column = 0; column < m_columns; column++)
-                    {
-                        int index = row * m_columns + column;
-                        if (m_summaries.TryGetValue(index, out var small))
-                            small.SetMirror(mirror);
-                        if (m_thumbnails.TryGetValue(index, out var large))
-                            large.SetMirror(mirror);
-                    }
-                }
-
-                var mirrorToggle = new Toggle("Mirror") { style = { marginLeft = 8, marginRight = 4 } };
+                var mirrorToggle = new Toggle { text = "Mirror", style = { marginLeft = 8, marginRight = 4 } };
                 mirrorToggle.style.flexShrink = 0;
                 mirrorToggle.SetValueWithoutNotify(row < texture.Mirror.Count && texture.Mirror[row]);
                 mirrorToggle.RegisterCallback<ClickEvent>(evt => evt.StopPropagation());
@@ -135,11 +194,22 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 });
                 header.Insert(2, mirrorToggle);
                 ApplyMirror(mirrorToggle.value);
+                m_mirrorSetters[row] = mirror =>
+                {
+                    mirrorToggle.SetValueWithoutNotify(mirror);
+                    ApplyMirror(mirror);
+                };
             }
 
-            bool open = m_open.TryGetValue(row, out var stored) ? stored : row == 0;
+            bool open = m_open.TryGetValue(row, out var stored) && stored;
+            if (open)
+                BuildContent();
+
             void Apply()
             {
+                if (open)
+                    BuildContent();
+
                 arrow.text = open ? "\u25BC" : "\u25B6";
                 content.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
                 summary.style.display = open ? DisplayStyle.None : DisplayStyle.Flex;
@@ -183,6 +253,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 var field = new FloatField();
                 field.SetValueWithoutNotify((float)list[index]);
                 field.RegisterValueChangedCallback(evt => Write(index, evt.newValue));
+                m_setters[index] = value => field.SetValueWithoutNotify((float)value);
                 cell = field;
             }
             else if (itemType == typeof(bool))
@@ -190,6 +261,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 var toggle = new Toggle();
                 toggle.SetValueWithoutNotify((bool)list[index]);
                 toggle.RegisterValueChangedCallback(evt => Write(index, evt.newValue));
+                m_setters[index] = value => toggle.SetValueWithoutNotify((bool)value);
                 cell = toggle;
             }
             else if (typeof(TemplateAsset).IsAssignableFrom(itemType))
@@ -197,12 +269,21 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 var field = (ITemplateReferenceField)Activator.CreateInstance(typeof(TemplateReferenceField<>).MakeGenericType(itemType));
                 field.SetValue(list[index] as TemplateAsset);
                 field.ValueChanged += value => Write(index, value);
+                m_setters[index] = value => field.SetValue(value as TemplateAsset);
                 cell = (VisualElement)field;
                 if (typeof(BitmapAsset).IsAssignableFrom(itemType))
                 {
                     var thumbnail = new BitmapThumbnail(ThumbnailSize) { style = { marginBottom = 2 } };
                     m_thumbnails[index] = thumbnail;
                     thumbnail.SetBitmap(list[index] as BitmapAsset);
+                    var setReference = m_setters[index];
+                    m_setters[index] = value =>
+                    {
+                        setReference(value);
+                        thumbnail.SetBitmap(value as BitmapAsset);
+                        if (m_summaries.TryGetValue(index, out var small))
+                            small.SetBitmap(value as BitmapAsset);
+                    };
                     field.ValueChanged += value =>
                     {
                         thumbnail.SetBitmap(value as BitmapAsset);

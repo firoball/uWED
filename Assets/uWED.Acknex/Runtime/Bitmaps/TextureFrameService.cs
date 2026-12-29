@@ -6,8 +6,8 @@ using uWED.Acknex.Runtime.Registry;
 namespace uWED.Acknex.Runtime.Bitmaps
 {
     /// <summary>
-    /// Supplies the frames of Textures: the image of each cycle's first side, taken from the Bmaps the
-    /// Texture lists and flipped if that side is mirrored. Frames are rebuilt when the Texture, a Bmap or a
+    /// Supplies the frames of Textures: the image of each cycle's first side (all sides side by side for
+    /// a Sky Texture), taken from the Bmaps the Texture lists. Frames are rebuilt when the Texture, a Bmap or a
     /// Palette changes.
     /// </summary>
     public sealed class TextureFrameService
@@ -21,7 +21,11 @@ namespace uWED.Acknex.Runtime.Bitmaps
             m_textures = textures;
             TextureTemplate.FrameBuilder = Build;
 
-            Watch(textures, texture => texture.InvalidateFrames());
+            Watch(textures, texture =>
+            {
+                texture.InvalidateFrames();
+                TextureFrames.RaiseInvalidated();
+            });
             Watch(assets.Bmaps, null);
             Watch(assets.Palettes, null);
         }
@@ -60,6 +64,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
         void InvalidateAll()
         {
             BitmapCutouts.Invalidate();
+            TextureFrames.RaiseInvalidated();
             foreach (var texture in new List<TextureTemplate>(m_textures.Choices))
                 texture?.InvalidateFrames();
         }
@@ -73,18 +78,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
                 previous.Clear();
             }
 
-            var frames = new List<Texture2D>();
-            bool mirror = texture.Mirror != null && texture.Mirror.Count > 0 && texture.Mirror[0];
-            for (int cycle = 0; cycle < texture.Cycles; cycle++)
-            {
-                if (texture.Bmaps == null || cycle >= texture.Bmaps.Count)
-                    break;
-
-                var image = BitmapCutouts.Create(texture.Bmaps[cycle], mirror);
-                if (image != null)
-                    frames.Add(image);
-            }
-
+            var frames = TextureFrames.Create(texture, 0);
             m_owned[texture] = frames;
             return frames;
         }

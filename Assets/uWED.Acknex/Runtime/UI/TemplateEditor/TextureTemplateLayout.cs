@@ -16,7 +16,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         {
             new TemplatePropertyGroup("Animation", new[]
             {
-                "Sides", "Cycles", "Frame", "Random", "Bmaps", "Flic", "Model", "Delay", "Offset_x", "Offset_y",
+                "Sides", "Cycles", "Frame", "Random", "Scale_x", "Scale_y", "Bmaps", "Flic", "Model", "Delay", "Offset_x", "Offset_y",
             },
                 note: "The image comes from the Bmaps, a Flic or a Model; which one is used when several are set is not documented. "
                     + "Bmaps and the offsets have one entry per side (row) and cycle (column), Mirror is set per side in the Bmaps list, Delay one per cycle (columns).",
@@ -29,7 +29,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 }, showPreview: true),
             new TemplatePropertyGroup("Geometry", new[]
             {
-                "Scale_x", "Scale_y", "Pos_x", "Pos_y", "Far_dist", "Far_color", "Map_color", "Attach", "Font",
+                "Pos_x", "Pos_y", "Far_dist", "Far_color", "Map_color", "Attach", "Font",
             }, placeholders: new[] { "Title" },
                 note: "Far_dist, Far_color and Map_color are keywords of the WDL texture block; their meaning is not documented."),
             new TemplatePropertyGroup("Light", new[] { "Ambient", "Albedo", "Radiance" }),

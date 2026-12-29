@@ -140,7 +140,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
             return Build(16, 16, pixels);
         }
 
-        static Texture2D Build(int width, int height, Color32[] pixels)
+        internal static Texture2D Build(int width, int height, Color32[] pixels)
         {
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {

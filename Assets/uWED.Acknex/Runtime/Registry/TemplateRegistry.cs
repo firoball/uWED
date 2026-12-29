@@ -127,8 +127,13 @@ namespace uWED.Acknex.Runtime.Registry
                 FlushEvents();
         }
 
+        /// <summary>Incremented whenever the list of Templates changed, so a holder of a copy of Choices can
+        /// tell whether the copy is stale.</summary>
+        public int ListVersion { get; private set; }
+
         void RaiseListChanged()
         {
+            ListVersion++;
             if (m_batchDepth > 0)
                 m_listChangedPending = true;
             else

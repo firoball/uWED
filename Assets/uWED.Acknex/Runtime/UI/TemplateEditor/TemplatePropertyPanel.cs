@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.UIElements;
+using uWED.Acknex.Runtime.Bitmaps;
 using uWED.Acknex.Runtime.Model.Templates;
 using PaletteRange = uWED.Acknex.Runtime.Model.Assets.PaletteRange;
 using PaletteAnimation = uWED.Acknex.Runtime.Model.Assets.PaletteAnimation;
@@ -42,7 +43,12 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly List<ITemplateReferenceField> m_references = new();
         readonly List<(string Name, string Caption, NameTextureSlot Card)> m_referencePreviews = new();
         readonly IReadOnlyList<IReadOnlyList<string>> m_previewRows;
+        const float ColumnMinWidth = 260f;
+
         TemplateTextureView m_preview;
+        SliderInt m_sideSelector;
+        TextureSideSource m_sideSource;
+        TextureTemplate m_sideTexture;
         BitmapRegionField m_bitmapField;
         PaletteStrip m_paletteStrip;
         TemplateEditSession m_session;
@@ -84,7 +90,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 }
 
                 if (columns > 1)
+                {
                     element.style.width = Length.Percent(100f / columns);
+                    if (info.PropertyType != typeof(bool))
+                        element.style.minWidth = ColumnMinWidth;
+                }
 
                 Add(element);
                 m_properties.Add(info);
@@ -121,7 +131,28 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (group.ShowPreview && typeof(ITextureSource).IsAssignableFrom(templateType))
             {
                 m_preview = new TemplateTextureView(PreviewSize) { style = { marginBottom = 6, alignSelf = Align.FlexStart } };
-                Insert(0, m_preview);
+                if (templateType == typeof(TextureTemplate))
+                {
+                    m_sideSource = new TextureSideSource();
+                    m_sideSelector = new SliderInt("Side", 1, 2) { showInputField = true, tooltip = "Side shown by the preview (display only)" };
+                    m_sideSelector.style.width = 200;
+                    m_sideSelector.labelElement.style.minWidth = 0;
+                    m_sideSelector.labelElement.style.width = 36;
+                    m_sideSelector.style.marginLeft = 8;
+                    m_sideSelector.style.alignSelf = Align.FlexStart;
+                    m_sideSelector.style.display = DisplayStyle.None;
+                    m_sideSelector.RegisterValueChangedCallback(_ => ShowPreview());
+                    RegisterCallback<DetachFromPanelEvent>(_ => m_sideSource.Unbind());
+
+                    var previewRow = new VisualElement { style = { flexDirection = FlexDirection.Row } };
+                    previewRow.Add(m_preview);
+                    previewRow.Add(m_sideSelector);
+                    Insert(0, previewRow);
+                }
+                else
+                {
+                    Insert(0, m_preview);
+                }
             }
 
             if (group.ShowBitmap && typeof(BitmapAsset).IsAssignableFrom(templateType))
@@ -250,9 +281,46 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 refresh();
             m_refreshing = false;
 
-            m_preview?.Show(m_session.Original as ITextureSource);
+            ShowPreview();
             m_bitmapField?.Refresh();
             m_paletteStrip?.Refresh();
+        }
+
+        // Side 1 is the Texture's own animation; another side is shown by the panel's side source. A Sky
+        // Texture shows all sides at once, so it has no selector.
+        void ShowPreview()
+        {
+            if (m_preview == null)
+                return;
+
+            ITextureSource source = m_session.Original as ITextureSource;
+            var texture = source as TextureTemplate;
+            if (m_sideSelector != null)
+            {
+                bool selectable = texture != null && texture.Sides > 1 && !texture.Sky;
+                m_sideSelector.style.display = selectable ? DisplayStyle.Flex : DisplayStyle.None;
+                int side = 0;
+                if (selectable)
+                {
+                    int current = texture == m_sideTexture ? m_sideSelector.value : 1;
+                    m_sideSelector.highValue = texture.Sides;
+                    m_sideSelector.SetValueWithoutNotify(Mathf.Clamp(current, 1, texture.Sides));
+                    side = m_sideSelector.value - 1;
+                }
+
+                m_sideTexture = texture;
+                if (side > 0)
+                {
+                    m_sideSource.Bind(texture, side);
+                    source = m_sideSource;
+                }
+                else
+                {
+                    m_sideSource.Unbind();
+                }
+            }
+
+            m_preview.Show(source);
         }
 
         // A change of one field can change the shape of a grid (e.g. Sides, Cycles), also in another panel.
@@ -394,7 +462,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         {
             var grid = new GridField(info, info.GetCustomAttribute<TemplateGridAttribute>(), LabelOf(info), () => m_session, () => m_refreshing);
             m_grids.Add(grid);
-            m_refreshers.Add(grid.Rebuild);
+            m_refreshers.Add(grid.Refresh);
             return grid;
         }
 
@@ -443,7 +511,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             {
                 card = new NameTextureSlot();
                 card.SetOffsetSectionVisible(false);
-                card.SetCaption(info.Name == "Texture" ? string.Empty : LabelOf(info));
+                card.SetCaption(LabelOf(info));
                 TextureReferenceDetailView.ShowInSlot(card, null);
                 m_referencePreviews.Add((info.Name, LabelOf(info), card));
             }

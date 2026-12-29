@@ -213,7 +213,7 @@ namespace uWED.Acknex.Runtime.Model.Templates
             }
         }
 
-        float FrameSeconds
+        internal float FrameSeconds
             => m_delay != null && m_delay.Count > 0 && m_delay[0] > 0f ? m_delay[0] / TicksPerSecond : DefaultPreviewFrameSeconds;
 
         /// <summary>Replaces the frames of the image, in playback order, and starts at the frame selected by

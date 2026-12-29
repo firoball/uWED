@@ -43,6 +43,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly GenericComboBoxField<T> m_combo;
         readonly Button m_clearButton;
         T m_excluded;
+        int m_builtVersion = -1;
 
         /// <inheritdoc/>
         public TemplateAsset Value => m_combo.value;
@@ -88,7 +89,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             {
                 m_registry.ListChanged += OnRegistryChanged;
                 m_registry.TemplateChanged += OnTemplateChanged;
-                OnRegistryChanged();
+                if (m_registry.ListVersion != m_builtVersion)
+                    OnRegistryChanged();
             });
             RegisterCallback<DetachFromPanelEvent>(_ =>
             {
@@ -106,7 +108,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// <inheritdoc/>
         public void SetExcluded(TemplateAsset template)
         {
-            m_excluded = template as T;
+            var excluded = template as T;
+            if (excluded == m_excluded)
+                return;
+
+            m_excluded = excluded;
             OnRegistryChanged();
         }
 
@@ -124,6 +130,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (m_registry == null)
                 return;
 
+            m_builtVersion = m_registry.ListVersion;
             foreach (var template in m_registry.Choices)
             {
                 if (template != null && template != m_excluded)

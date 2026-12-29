@@ -5,7 +5,7 @@ using BitmapAsset = uWED.Acknex.Runtime.Model.Assets.Bitmap;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
-    /// <summary>Square box showing the image of a Bitmap asset, enlarged in whole steps where it fits. It
+    /// <summary>Square box showing the image of a Bitmap asset, scaled to fill the box. It
     /// follows changes of the bitmaps and palettes while it is shown.</summary>
     internal sealed class BitmapThumbnail : VisualElement
     {
@@ -59,7 +59,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             }
 
             int longest = Mathf.Max(texture.width, texture.height);
-            float scale = longest <= m_size ? Mathf.Floor(m_size / longest) : m_size / longest;
+            float scale = m_size / longest;
             m_image.image = texture;
             m_image.style.width = texture.width * scale;
             m_image.style.height = texture.height * scale;
