@@ -106,11 +106,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (!string.IsNullOrEmpty(note))
                 Add(BuildNote(note));
 
-            if (m_referencePreviews.Count > 0)
-                Add(BuildReferencePreviews());
-
             if (clearAllButton)
                 Insert(0, BuildClearAllButton());
+
+            if (m_referencePreviews.Count > 0)
+                Insert(0, BuildReferencePreviews());
         }
 
         /// <summary>Builds the panel of group for templateType (see the full constructor), plus the preview
@@ -133,7 +133,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (group.ShowPalette && typeof(PaletteAsset).IsAssignableFrom(templateType))
             {
                 m_paletteStrip = new PaletteStrip(() => m_session, Refresh);
-                Add(m_paletteStrip);
+                Insert(0, m_paletteStrip);
                 if (m_rangeField != null)
                 {
                     m_rangeField.SelectionChanged += index =>
@@ -443,7 +443,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             {
                 card = new NameTextureSlot();
                 card.SetOffsetSectionVisible(false);
-                card.TextureHintValue.text = LabelOf(info);
+                card.SetCaption(info.Name == "Texture" ? string.Empty : LabelOf(info));
                 TextureReferenceDetailView.ShowInSlot(card, null);
                 m_referencePreviews.Add((info.Name, LabelOf(info), card));
             }

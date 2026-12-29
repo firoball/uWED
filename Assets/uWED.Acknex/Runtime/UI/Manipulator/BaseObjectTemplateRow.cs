@@ -10,6 +10,24 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
     /// </summary>
     public static class BaseObjectTemplateRow
     {
+        /// <summary>Builds the plain list row for template: the Name and the action indicator icon.</summary>
+        public static VisualElement BuildCompact(BaseObjectTemplate template)
+        {
+            var row = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, height = TemplateIndicatorIcons.ListRowHeight } };
+            var nameLabel = new Label(template.Name) { style = { flexGrow = 1, unityTextAlign = UnityEngine.TextAnchor.MiddleLeft } };
+            nameLabel.AddToClassList(AcknexManipulatorStyles.PickerTemplateName);
+            row.Add(nameLabel);
+
+            if (template.HasActionProperties)
+            {
+                var icon = TemplateIndicatorIcons.BuildActionIcon(template);
+                TemplateIndicatorIcons.FitToListRow(icon);
+                row.Add(icon);
+            }
+
+            return row;
+        }
+
         /// <summary>Builds the row for template.</summary>
         public static VisualElement Build(BaseObjectTemplate template)
         {

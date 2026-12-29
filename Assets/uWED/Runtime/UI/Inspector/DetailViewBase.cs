@@ -35,7 +35,11 @@ namespace uWED.Runtime.UI.Inspector
             _slot.tooltip = texture.Details ?? string.Empty;
         }
 
-        public void SetBadge(string text) => _badge.text = text;
+        public void SetBadge(string text)
+        {
+            _badge.text = text;
+            _badge.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex;
+        }
 
         public void SetVisible(bool visible) =>
             _slot.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
@@ -153,6 +157,7 @@ namespace uWED.Runtime.UI.Inspector
 
             var badge = new Label(slotLabel);
             badge.AddToClassList("info-texture-badge");
+            badge.style.display = string.IsNullOrEmpty(slotLabel) ? DisplayStyle.None : DisplayStyle.Flex;
             swatch.Add(badge);
 
             slot.Add(swatch);

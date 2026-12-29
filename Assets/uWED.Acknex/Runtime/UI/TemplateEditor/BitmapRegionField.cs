@@ -4,6 +4,7 @@ using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Bitmaps;
 using uWED.Runtime.Platform;
 using AssetFont = uWED.Acknex.Runtime.Model.Assets.Font;
+using AssetOvly = uWED.Acknex.Runtime.Model.Assets.Ovly;
 using BitmapAsset = uWED.Acknex.Runtime.Model.Assets.Bitmap;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
@@ -22,6 +23,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         static readonly (int Columns, int Rows)[] FontLayouts = { (32, 4), (11, 1) };
         const string GridKey = "uWED.Acknex.BitmapGrid";
         const string GridSizeKey = "uWED.Acknex.BitmapGridSize";
+        const string ResolutionKey = "uWED.Acknex.OvlyResolution";
+
+        // Screen resolutions an Ovly was made for; the preview is stretched to the aspect they imply.
+        static readonly (int Width, int Height)[] OvlyResolutions = { (320, 200), (320, 240), (320, 400), (640, 480), (800, 600) };
+        const float StandardAspect = 0.75f;
         const string Pow2Key = "uWED.Acknex.BitmapPow2";
 
         readonly Func<TemplateEditSession> m_session;
@@ -29,7 +35,12 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly BitmapRegionView m_view = new BitmapRegionView();
         readonly Label m_status = new Label();
         readonly Label m_zoom = new Label();
+        readonly VisualElement m_previewHost = new VisualElement();
         readonly VisualElement m_previewBox = new VisualElement();
+        readonly DropdownField m_resolution;
+        readonly VisualElement m_fontRow = new VisualElement();
+        RectInt m_lastRegion;
+        bool m_isOvly;
         readonly Image m_previewImage = new Image();
         readonly Button m_regionButton;
         readonly Toggle m_pow2;
@@ -59,6 +70,23 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_previewImage.scaleMode = ScaleMode.StretchToFill;
             m_previewBox.Add(m_previewImage);
 
+            var resolutionNames = new System.Collections.Generic.List<string>();
+            foreach (var resolution in OvlyResolutions)
+                resolutionNames.Add($"{resolution.Width} x {resolution.Height}");
+            int resolutionIndex = Mathf.Clamp((int)GetFloat(ResolutionKey, 1f), 0, OvlyResolutions.Length - 1);
+            m_resolution = new DropdownField(resolutionNames, resolutionIndex) { tooltip = "Screen resolution the Ovly was made for; stretches the preview to its aspect" };
+            m_resolution.style.width = PreviewBox;
+            m_resolution.style.marginLeft = 0;
+            m_resolution.style.marginTop = 2;
+            m_resolution.RegisterValueChangedCallback(_ =>
+            {
+                SetFloat(ResolutionKey, m_resolution.index);
+                UpdateCutout(m_lastRegion);
+            });
+            m_previewHost.style.flexShrink = 0;
+            m_previewHost.Add(m_previewBox);
+            m_previewHost.Add(m_resolution);
+
             m_status.style.whiteSpace = WhiteSpace.Normal;
             m_status.style.marginBottom = 2;
             Add(m_status);
@@ -68,13 +96,15 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             bar.style.flexWrap = Wrap.Wrap;
             bar.style.alignItems = Align.Center;
             bar.style.marginBottom = 2;
-            m_zoom.style.marginRight = 6;
+            m_zoom.style.marginRight = 12;
             bar.Add(m_zoom);
             bar.Add(new Button(() => m_view.Fit()) { text = "Fit" });
             m_regionButton = new Button(() => m_view.FitRegion()) { text = "Region" };
             bar.Add(m_regionButton);
             bar.Add(new Button(() => m_view.SetZoom(1f)) { text = "1:1" });
-            bar.Add(new Button(Reload) { text = "Reload" });
+            var reload = new Button(Reload) { text = "Reload" };
+            reload.style.marginRight = 12;
+            bar.Add(reload);
 
             var grid = new Toggle { text = "Grid", value = GetBool(GridKey, false) };
             var gridSize = new IntegerField { value = Mathf.Max(1, (int)GetFloat(GridSizeKey, 64f)), isDelayed = true };
@@ -88,6 +118,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 ApplyGrid(grid.value, size);
             });
             bar.Add(grid);
+            gridSize.style.marginRight = 12;
             bar.Add(gridSize);
 
             m_pow2 = new Toggle { text = "Pow2", value = GetBool(Pow2Key, false), tooltip = "Snap the size of the region to powers of two while dragging" };
@@ -98,16 +129,22 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             });
             bar.Add(m_pow2);
 
+            m_fontRow.style.flexDirection = FlexDirection.Row;
+            m_fontRow.style.flexShrink = 0;
+            m_fontRow.style.alignItems = Align.Center;
+            m_fontRow.Add(new Label("Auto size:") { style = { marginRight = 4, flexShrink = 0 } });
             for (int i = 0; i < FontLayouts.Length; i++)
             {
                 var layout = FontLayouts[i];
                 m_fromImage[i] = new Button(() => SetFontSizeFromImage(layout))
                 {
-                    text = $"Size from image ({layout.Columns} x {layout.Rows})",
+                    text = $"{layout.Columns}x{layout.Rows}",
                     tooltip = $"Set the cell size from the image size, for {layout.Columns} x {layout.Rows} cells",
                 };
-                bar.Add(m_fromImage[i]);
+                m_fromImage[i].style.flexShrink = 0;
+                m_fontRow.Add(m_fromImage[i]);
             }
+            bar.Add(m_fontRow);
             Add(bar);
 
             ApplyGrid(grid.value, gridSize.value);
@@ -122,7 +159,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         }
 
         /// <summary>The cutout preview, to be placed by the host.</summary>
-        public VisualElement Preview => m_previewBox;
+        public VisualElement Preview => m_previewHost;
 
         /// <summary>Updates the image, the palette, the region or font grid and whether it is editable from the session.</summary>
         public void Refresh()
@@ -143,11 +180,12 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             }
 
             bool isFont = asset is AssetFont;
-            m_previewBox.style.display = isFont ? DisplayStyle.None : DisplayStyle.Flex;
+            m_isOvly = asset is AssetOvly;
+            m_previewHost.style.display = isFont ? DisplayStyle.None : DisplayStyle.Flex;
+            m_resolution.style.display = m_isOvly ? DisplayStyle.Flex : DisplayStyle.None;
             m_regionButton.style.display = isFont ? DisplayStyle.None : DisplayStyle.Flex;
             m_pow2.style.display = isFont ? DisplayStyle.None : DisplayStyle.Flex;
-            foreach (var button in m_fromImage)
-                button.style.display = isFont ? DisplayStyle.Flex : DisplayStyle.None;
+            m_fontRow.style.display = isFont ? DisplayStyle.Flex : DisplayStyle.None;
 
             m_view.SetRegionVisible(!isFont);
             m_view.SetEditable(!isFont && session.IsEditing);
@@ -198,6 +236,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             {
                 var layout = FontLayouts[i];
                 bool divisible = Divisible(layout, width, height);
+                m_fromImage[i].SetEnabled(divisible && session.IsEditing);
                 if (divisible && fallback < 0)
                     fallback = i;
                 if (divisible && font.Width * layout.Columns == width && font.Height * layout.Rows == height)
@@ -205,8 +244,6 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                     chosen = i;
                     break;
                 }
-
-                m_fromImage[i].SetEnabled(divisible && session.IsEditing);
             }
 
             if (chosen >= 0)
@@ -214,8 +251,6 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 var layout = FontLayouts[chosen];
                 m_view.SetCellGrid(font.Width, font.Height, layout.Columns, layout.Rows, true);
                 m_cutout = $"{layout.Columns} x {layout.Rows} cells of {font.Width} x {font.Height}";
-                foreach (var button in m_fromImage)
-                    button.SetEnabled(false);
                 return;
             }
 
@@ -313,6 +348,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         // Shows region in the preview, enlarged in whole steps where it fits the preview box.
         void UpdateCutout(RectInt region)
         {
+            m_lastRegion = region;
             if (m_texture == null || region.width <= 0 || region.height <= 0)
             {
                 m_previewImage.style.display = DisplayStyle.None;
@@ -325,10 +361,19 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             float height = m_texture.height;
             m_previewImage.uv = new Rect(region.x / width, 1f - (region.y + region.height) / height, region.width / width, region.height / height);
 
-            int longest = Mathf.Max(region.width, region.height);
+            // An Ovly is drawn at screen resolution, so its height is stretched to the aspect of that resolution.
+            float stretch = 1f;
+            if (m_isOvly)
+            {
+                var resolution = OvlyResolutions[Mathf.Clamp(m_resolution.index, 0, OvlyResolutions.Length - 1)];
+                stretch = StandardAspect * resolution.Width / resolution.Height;
+            }
+
+            float shownHeight = region.height * stretch;
+            float longest = Mathf.Max(region.width, shownHeight);
             float scale = longest <= PreviewBox ? Mathf.Floor(PreviewBox / longest) : PreviewBox / longest;
             m_previewImage.style.width = region.width * scale;
-            m_previewImage.style.height = region.height * scale;
+            m_previewImage.style.height = shownHeight * scale;
             m_previewImage.style.display = DisplayStyle.Flex;
 
             m_cutout = $"{region.width} x {region.height} at {region.x}, {region.y}";

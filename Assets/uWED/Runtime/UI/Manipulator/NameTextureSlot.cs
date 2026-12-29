@@ -4,16 +4,16 @@ using UnityEngine.UIElements;
 namespace uWED.Runtime.UI.Manipulator
 {
     /// <summary>
-    /// Texture-display slot: an Offset stepper, then a Texture card (square
-    /// preview with a Hint label overlaid top-left, read-only Name label
-    /// below, Scale X/Y below that). Purely display-only - Name/variant
+    /// Texture-display slot: an Offset stepper, then a Texture card (optional
+    /// caption above a square preview, read-only Name label below, Scale X/Y
+    /// below that). Purely display-only - Name/variant
     /// selection lives in its own field elsewhere (GenericComboBoxField),
     /// not in this slot.
     ///
     /// A container hosts one or more side by side ("manip-slots-row" +
     /// "manip-slot"); a single visible slot fills the row via flex-grow.
     ///
-    /// Hint is a free-standing Label (no backing property) for telling
+    /// The caption is a free-standing Label (no backing property) for telling
     /// multiple visible textures apart - not user-editable.
     ///
     /// Holds no texture data of its own. The caller (e.g. a uWED.Acknex
@@ -27,7 +27,7 @@ namespace uWED.Runtime.UI.Manipulator
 
         /// <summary>Square preview image area - background image is set via SetTexture().</summary>
         public VisualElement TexturePreview { get; }
-        /// <summary>Overlay label distinguishing this slot among several visible ones.</summary>
+        /// <summary>Caption above the preview, naming the slot. Hidden while empty; set it with SetCaption.</summary>
         public Label TextureHintValue { get; }
         /// <summary>Read-only label showing the texture's Name.</summary>
         public Label TextureNameValue { get; }
@@ -50,9 +50,10 @@ namespace uWED.Runtime.UI.Manipulator
             Add(OffsetStepper);
 
             // --- Texture ---
-            var textureTitle = new Label("Texture");
-            textureTitle.AddToClassList("manip-section-title");
-            Add(textureTitle);
+            TextureHintValue = new Label();
+            TextureHintValue.AddToClassList("manip-section-title");
+            TextureHintValue.style.display = DisplayStyle.None;
+            Add(TextureHintValue);
 
             var textureCard = new VisualElement();
             textureCard.AddToClassList("manip-texture-card");
@@ -63,10 +64,6 @@ namespace uWED.Runtime.UI.Manipulator
             m_previewPlaceholderLabel = new Label("No preview");
             m_previewPlaceholderLabel.AddToClassList("manip-texture-preview-label");
             TexturePreview.Add(m_previewPlaceholderLabel);
-
-            TextureHintValue = new Label("Hint");
-            TextureHintValue.AddToClassList("manip-texture-hint-overlay");
-            TexturePreview.Add(TextureHintValue); // overlaid via USS position:absolute, top-left
 
             textureCard.Add(TexturePreview);
 
@@ -85,6 +82,13 @@ namespace uWED.Runtime.UI.Manipulator
             textureCard.Add(scaleLabel);
 
             Add(textureCard);
+        }
+
+        /// <summary>Sets the caption above the preview; an empty text hides it.</summary>
+        public void SetCaption(string text)
+        {
+            TextureHintValue.text = text ?? string.Empty;
+            TextureHintValue.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
         /// <summary>Hides the Texture Offset title/stepper, for object types

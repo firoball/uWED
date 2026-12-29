@@ -11,6 +11,32 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
     /// </summary>
     public static class RegionTemplateRow
     {
+        /// <summary>Builds the plain list row for template: the Name and the indicator icons.</summary>
+        public static VisualElement BuildCompact(RegionTemplate template)
+        {
+            var row = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, height = TemplateIndicatorIcons.ListRowHeight } };
+            var nameLabel = new Label(template.Name) { style = { flexGrow = 1, unityTextAlign = UnityEngine.TextAnchor.MiddleLeft } };
+            nameLabel.AddToClassList(AcknexManipulatorStyles.PickerTemplateName);
+            row.Add(nameLabel);
+
+            var icons = BuildIndicatorIcons(template);
+            if (icons != null)
+            {
+                foreach (var child in icons.Children())
+                {
+                    if (!(child is Label icon))
+                        continue;
+
+                    TemplateIndicatorIcons.FitToListRow(icon);
+                    if (icon.ClassListContains(AcknexManipulatorStyles.PickerStackedIcon))
+                        icon.style.fontSize = 22;
+                }
+                row.Add(icons);
+            }
+
+            return row;
+        }
+
         /// <summary>Builds the row for template. The heights shown are the Template's own defaults, not the
         /// values of any individual Region.</summary>
         public static VisualElement Build(RegionTemplate template)

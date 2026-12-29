@@ -351,7 +351,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         /// per slot - isFloor is the base class's own way of telling the two calls apart.</summary>
         protected override void LoadTextureInfo(NameTextureSlot slot, Region copy, bool isFloor)
         {
-            slot.TextureHintValue.text = isFloor ? "Floor" : "Ceiling";
+            slot.SetCaption(isFloor ? "Floor" : "Ceiling");
 
             if (isFloor)
                 m_floorTextureSlot = slot;

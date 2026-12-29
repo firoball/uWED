@@ -70,19 +70,19 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             var panes = new List<ITemplateTypePane>
             {
                 new TemplateTypePane<WallTemplate>(s_templateTypes[0], typeof(Segment), m_wallRegistry, m_wallResolver,
-                    WallTemplateLayout.Groups, "segment", template => BaseObjectTemplateRow.Build(template)),
+                    WallTemplateLayout.Groups, "segment", BaseObjectTemplateRow.BuildCompact),
                 new TemplateTypePane<RegionTemplate>(s_templateTypes[1], typeof(Region), m_regionRegistry, m_regionResolver,
-                    RegionTemplateLayout.Groups, "region", RegionTemplateRow.Build),
+                    RegionTemplateLayout.Groups, "region", RegionTemplateRow.BuildCompact),
                 new TemplateTypePane<ThingTemplate>(s_templateTypes[2], typeof(MapObject), m_thingRegistry, m_thingResolver,
-                    ThingTemplateLayout.Groups, ObjectNoun, template => BaseObjectTemplateRow.Build(template), null,
+                    ThingTemplateLayout.Groups, ObjectNoun, BaseObjectTemplateRow.BuildCompact, null,
                     typeId => typeId != (int)AcknexObjectType.Actor && typeId != (int)AcknexObjectType.Player),
                 new TemplateTypePane<ActorTemplate>(s_templateTypes[3], typeof(MapObject), m_actorRegistry, m_actorResolver,
-                    ActorTemplateLayout.Groups, ObjectNoun, template => BaseObjectTemplateRow.Build(template), null,
+                    ActorTemplateLayout.Groups, ObjectNoun, BaseObjectTemplateRow.BuildCompact, null,
                     typeId => typeId == (int)AcknexObjectType.Actor),
                 new TemplateTypePane<WayTemplate>(s_templateTypes[4], typeof(Way), m_wayRegistry, m_wayResolver,
                     Array.Empty<TemplatePropertyGroup>(), "way", BuildWayRow),
                 new TemplateTypePane<TextureTemplate>(s_templateTypes[5], null, m_textureRegistry, m_textureResolver,
-                    TextureTemplateLayout.Groups, "map item", BuildNameRow, usageTracked: false),
+                    TextureTemplateLayout.Groups, "map item", TextureTemplateRow.BuildCompact, usageTracked: false),
             };
 
             if (m_assets != null)

@@ -73,7 +73,7 @@ namespace uWED.Acknex.Editor.AssetInspector
             if (HighlightedDataType != null)
                 root.Add(BuildHighlightRow());
             root.Add(BuildNameRow());
-            if (Groups.Count > 0)
+            if (Groups.Count > 0 && ShowsStepField)
                 root.Add(BuildStepRow());
             root.Add(BuildSeparator());
 
@@ -110,6 +110,9 @@ namespace uWED.Acknex.Editor.AssetInspector
             row.Add(m_nameLabel);
             return row;
         }
+
+        // Assets have no float properties, so the step of float fields is only offered for Templates.
+        bool ShowsStepField => !(target is uWED.Acknex.Runtime.Model.Assets.ClassicAsset || target is uWED.Acknex.Runtime.Model.Assets.Palette);
 
         VisualElement BuildStepRow()
         {

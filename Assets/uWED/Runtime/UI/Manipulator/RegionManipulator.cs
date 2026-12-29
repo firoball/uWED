@@ -189,7 +189,7 @@ namespace uWED.Runtime.UI.Manipulator
         /// <summary>Texture Name/Scale for a slot (placeholder). Override once real texture data exists.</summary>
         protected virtual void LoadTextureInfo(NameTextureSlot slot, Region copy, bool isFloor)
         {
-            slot.TextureHintValue.text = isFloor ? "Floor" : "Ceiling";
+            slot.SetCaption(isFloor ? "Floor" : "Ceiling");
             slot.TextureNameValue.text = "-";
             slot.ScaleValue.text = "Scale X/Y: -";
         }

@@ -69,7 +69,7 @@ namespace uWED.Runtime.UI.Inspector
             _right = AddTextureSlot(textureRow, "right");
         }
 
-        /// <summary>The textures aren't on Segment - pass them in. A single texture is shown as "texture" in
+        /// <summary>The textures aren't on Segment - pass them in. A single texture is shown without a badge in
         /// the first slot, two as "left" and "right".</summary>
         public void Bind(Segment s, SegmentTextures textures)
         {
@@ -82,7 +82,7 @@ namespace uWED.Runtime.UI.Inspector
             SetVertexSubBlock(_v1, s.Vertex1);
             SetVertexSubBlock(_v2, s.Vertex2);
             bool single = textures.Count == 1;
-            _left.SetBadge(single ? "texture" : "left");
+            _left.SetBadge(single ? string.Empty : "left");
             _left.Set(textures.First);
             _right.SetVisible(!single);
             _right.Set(textures.Second);
@@ -130,7 +130,7 @@ namespace uWED.Runtime.UI.Inspector
             _angle = AddParamRow("angle");
             _position = AddVertexSubBlock("position");
             var textureRow = AddTextureRow();
-            _texture = AddTextureSlot(textureRow, "texture");
+            _texture = AddTextureSlot(textureRow, string.Empty);
         }
 
         /// <summary>
