@@ -1,7 +1,7 @@
 # uWED architecture
 
 uWED is a 2D map editor built from UI Toolkit elements. It runs inside a Unity `EditorWindow` today and is
-structured to run standalone later. Everything format-specific (Acknex, Doom, ...) plugs in from outside.
+structured to run standalone later. Everything format-specific (Acknex, other engines later) plugs in from outside.
 
 ![uWED overview: hosts, ServiceLocator, core, event bus and engine extensions](images/overview.svg)
 
