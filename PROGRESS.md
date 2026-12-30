@@ -12,10 +12,16 @@
 - Generic controls moved into uWED: bitmap decoding and region editing, texture display and animation, edit sessions and tabs, named assets and asset window, property panel and grid
 - Texture preview shows unsaved edits
 - Controls reference in the developer docs
+- Developer docs for uWED and uWED.Acknex: concepts, diagrams, navigation
+- Tutorial with sprite sample, including a custom Inspector
 
 ## In progress / open
 
 - 3D editing mode
+- Consistent class naming in uWED.Acknex (templates versus assets)
+- Detailed uWED.Acknex controls documentation
+- Less boilerplate for Manipulators and Inspectors; shared Inspector code in uWED
+- Generic templates in uWED; flexible map item types
 - WDL map format on top of WMP
 - Remaining `EditorPrefs` calls behind `Platform/` interfaces
 - Grouped-by-file Bmap/Ovly list and per-sheet region overview

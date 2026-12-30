@@ -30,20 +30,20 @@ Inside `Runtime/`:
 - `Core/` — the domain model (`Vertex`, `Segment`, `Region`, `MapObject`, `Way`, all off `IndexedData`), editor modes/drawers, map I/O interfaces, geometry helpers
 - `UI/` — the editor UI itself: the 2D view, the inspector, the Manipulator popups, the event bus, and the "Binder" classes that wire everything together, plus reusable editing and texture controls
 - `Registry/`, `Editing/`, `Bitmaps/` — named assets, edit sessions and image decoding, shared by format extensions
-- `Platform/` — interfaces like `IFileDialogService`, `IMapPersistence`, `IUndoService`, `IPrefsProvider`, plus `Standalone/` implementations with no UnityEditor dependency
+- `Platform/` — interfaces like `IFileDialog`, `IPrefsProvider`, `IDefaultsProvider`, plus the `ServiceLocator`
 - `Formats/` — map format loaders/writers (WMP for now). Was originally meant to be top-level, moved in here to get rid of an asmdef circular dependency
-- `Bootstrap/` — the standalone entry point
+- `Bootstrap/` — builds and wires the UI, shared by the Editor and a later standalone build
 
-`Editor/` has the UnityEditor-backed side of those `Platform/` interfaces (`EditorPrefsProvider`, `EditorFileDialogService`, ...), the asset inspector stuff, and `EditorEntryPoint`, which is the actual `EditorWindow` that ties it all together.
+`Editor/` has the UnityEditor-backed side of those `Platform/` interfaces (`EditorPrefsProvider`, `EditorFileDialog`, asset storage, ...), the asset inspector stuff, and `EditorEntryPoint`, which is the actual `EditorWindow` that ties it all together.
 
-There's also a `uWED.Acknex/` folder living in-repo for now (own asmdefs already, not split into a separate package yet) — Acknex asset/template model, asset storage, and eventually the Acknex-specific manipulators and WDL format on top of WMP.
+There's also a `uWED.Acknex/` folder living in-repo for now (own asmdefs already, not split into a separate package yet) — Acknex asset/template model, Manipulators, Inspectors and WDL script import, and later the WDL map format on top of WMP.
 
 Full tree with current TODOs: [`uWED-FolderStructure.md`](uWED-FolderStructure.md).
 
 ## A few rules the codebase follows
 
 - Anything touching `UnityEditor` lives under `Editor/`, full stop — no matter how editor-y something in `Runtime/` feels. Where that's not true yet, it's marked `TODO(platform-abstraction)`, not worked around.
-- Only `EditorEntryPoint` is allowed to construct the UnityEditor-backed implementations and wire them up.
+- Only the bootstrap classes construct the UnityEditor-backed implementations and register them.
 - New interfaces/events should look like the ones already there (`IPrefsProvider`, `BusEvent<T>`) rather than inventing a new shape.
 - No half-way folder structures — an explicit TODO beats a "temporary" compromise that sticks around.
 - UI Toolkit event phase matters: bubble-phase handlers on children can eat events before a parent-level handler sees them, so system-level input goes on the capture phase.
@@ -56,12 +56,12 @@ Full tree with current TODOs: [`uWED-FolderStructure.md`](uWED-FolderStructure.m
 
 - Domain model, `EditorEventBus`, and the Manipulator window base are done.
 - `VertexManipulator` is finished. `SegmentManipulator` works for what's confirmed so far.
-- uWED.Acknex: WDL script import, asset and template registries, the Template window (Texture, Wall, Thing, Actor, Region, Skill, assets and palettes), bitmap/texture previews with animation and multiple sides, and Acknex manipulators using the template tabs.
+- uWED.Acknex: WDL script import, asset and template registries, the Template window (Texture, Wall, Thing, Actor, Region, Way, assets and palettes), bitmap/texture previews with animation and multiple sides, and Acknex manipulators using the template tabs.
 - Still in progress: the 3D mode, the WDL map format, and moving the remaining `EditorPrefs` calls behind `Platform/` interfaces.
 - Reusable controls (value fields, texture and bitmap views, property panel, asset window) are documented in the [controls reference](Assets/uWED/Docs/Controls.md).
 - The reusable `ComboBoxField` control is a separate piece under `ext/GenericComboBoxField/`.
 
-Details: [`PROGRESS.md`](PROGRESS.md), developer docs in [`Assets/uWED/Docs`](Assets/uWED/Docs/README.md) (core, extension points) and [`Assets/uWED.Acknex/Docs`](Assets/uWED.Acknex/Docs/README.md).
+Details: [`PROGRESS.md`](PROGRESS.md), developer docs in [`Assets/uWED/Docs`](Assets/uWED/Docs/README.md) (concepts, architecture, tutorial, controls) and [`Assets/uWED.Acknex/Docs`](Assets/uWED.Acknex/Docs/README.md) (templates, assets, extending).
 
 ## Contributing
 

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 190" width="820" height="190" font-family="Arial, Helvetica, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c97a00"/></marker></defs>
+<rect x="0" y="0" width="820" height="190" rx="8" fill="#ffffff" stroke="#d0d0d0" stroke-width="1"/>
+<text x="20" y="28" font-size="16" fill="#222" text-anchor="start" font-weight="bold">AngleDial - a direction, set by clicking or dragging</text>
+<rect x="20" y="45" width="360" height="125" rx="6" fill="#2d2d2d" stroke="#1a1a1a" stroke-width="1"/>
+<text x="35" y="105" font-size="12" fill="#ccc" text-anchor="start">Angle</text>
+<rect x="100" y="90" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="111.0" y="105" font-size="12" fill="#eee" text-anchor="middle">-</text>
+<rect x="125" y="90" width="60" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="131" y="105" font-size="12" fill="#ddd" text-anchor="start">90</text>
+<rect x="188" y="90" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="199.0" y="105" font-size="12" fill="#eee" text-anchor="middle">+</text>
+<circle cx="300" cy="102" r="28" fill="#262626" stroke="#6e6e6e"/>
+<line x1="328" y1="102" x2="320" y2="102" stroke="#ddd" stroke-width="2"/>
+<line x1="272" y1="102" x2="280" y2="102" stroke="#ddd" stroke-width="2"/>
+<line x1="300" y1="74" x2="300" y2="82" stroke="#ddd" stroke-width="2"/>
+<line x1="300" y1="130" x2="300" y2="122" stroke="#ddd" stroke-width="2"/>
+<line x1="300" y1="102" x2="300" y2="84" stroke="#ffcc1a" stroke-width="2"/>
+<circle cx="300" cy="84" r="3.5" fill="#ffcc1a"/>
+<line x1="412" y1="76" x2="332" y2="98" stroke="#c97a00" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="420" y="80" font-size="12" fill="#222" text-anchor="start" font-weight="bold">Facing of an object or surface</text>
+<text x="420" y="96" font-size="12" fill="#555" text-anchor="start">0 = right, 90 = up. Snaps to Step.</text>
+<text x="420" y="112" font-size="12" fill="#555" text-anchor="start">Pair it with a stepper for exact input.</text>
+</svg>

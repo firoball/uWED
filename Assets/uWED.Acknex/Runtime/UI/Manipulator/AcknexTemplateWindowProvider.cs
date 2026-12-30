@@ -11,10 +11,10 @@ using uWED.Runtime.UI.Manipulator;
 
 namespace uWED.Acknex.Runtime.UI.Manipulator
 {
-    /// <summary>uWED.Acknex's ITemplateWindowProvider: creates the Template window covering the Segment,
+    /// <summary>uWED.Acknex's IAssetWindowProvider: creates the Template window covering the Segment,
     /// Region, Thing, Actor, Way and Texture Templates and, when their registries are given, the classic
     /// assets.</summary>
-    public class AcknexTemplateWindowProvider : ITemplateWindowProvider
+    public class AcknexTemplateWindowProvider : IAssetWindowProvider
     {
         const string ObjectNoun = "object";
         static readonly string[] s_templateTypes = { "Segment", "Region", "Thing", "Actor", "Way", "Texture" };
@@ -62,10 +62,13 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         }
 
         /// <inheritdoc/>
-        public IReadOnlyList<string> TemplateTypes => m_types;
+        public string MenuTitle => "Templates";
 
         /// <inheritdoc/>
-        public ITemplateWindow Create(VisualTreeAsset uxml, IManipulatorSettings settings)
+        public IReadOnlyList<string> AssetTypes => m_types;
+
+        /// <inheritdoc/>
+        public IAssetWindow Create(VisualTreeAsset uxml, IManipulatorSettings settings)
         {
             // Same order as s_templateTypes.
             var panes = new List<IAssetPane>

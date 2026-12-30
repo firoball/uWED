@@ -1,3 +1,7 @@
+[Home](README.md) · [Concepts](Concepts.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Inspectors](Inspectors.md) · [Controls](Controls.md)
+
+---
+
 # uWED architecture
 
 uWED is a 2D map editor built from UI Toolkit elements. It runs inside a Unity `EditorWindow` today and is
@@ -24,6 +28,8 @@ Runtime/Editing/           edit sessions and property attributes
 Runtime/Bitmaps/           8-bit image decoding, file lookup, cutout cache
 Runtime/Formats/           map file formats (WMP)
 ```
+
+Namespaces follow the folders below `Assets/uWED`: `Runtime/UI/Manipulator` is `uWED.Runtime.UI.Manipulator`.
 
 Dependencies point one way: `Editor` → `Runtime/Bootstrap` → `UI` → `Core` → `Platform`. `Runtime/` never
 references `UnityEditor`.
@@ -58,7 +64,7 @@ core class for a derived one. There are three kinds, all registered with `Servic
 - **Factories** (`ISegmentManipulatorProvider` and siblings) — return the Manipulator subclass to open.
 - **Queries** (`ITextureInfoProvider`, `IDefaultNameProvider`, `IItemColorProvider`,
   `IManipulatorTypeProvider`) — answer a question about an item; may be called very often and must be cheap.
-- **Contributions** (`IFileMenuExtension`, `ITemplateWindowProvider`) — add UI entries.
+- **Contributions** (`IFileMenuExtension`, `IAssetWindowProvider`) — add UI entries.
 
 The core registers none of them, and each has a fallback; the exact behavior is in
 [Extension points](ExtensionPoints.md).
@@ -104,6 +110,8 @@ editor update through the UI scheduler, so removing a vertex with its segments p
 `MapChangedArgs` carries the flags, the `IMapUsageProvider` and a `ScopeId`.
 
 ## Map data
+
+How map items relate to assets: [Concepts](Concepts.md).
 
 - Model: `Vertex`, `Segment`, `Region`, `MapObject`, `Way`, all deriving from `IndexedData`
   (`Index`, `TypeId`). `TypeId` is opaque to the core; a format layer gives it meaning.
@@ -180,6 +188,8 @@ The Manipulator windows are described in [Manipulators](Manipulators.md). The in
 `InfoPanelViews`, `DetailViewBase`) shows the hovered or selected item; textures, default names and colors
 come from `ITextureInfoProvider`, `IDefaultNameProvider` and `IItemColorProvider`.
 
+Unity Inspectors for assets are described in [Custom Inspectors](Inspectors.md).
+
 ## Named assets and editing
 
 Format extensions share these parts, described in the [controls reference](Controls.md):
@@ -207,3 +217,7 @@ same interfaces and calls `UwedBootstrap`; it needs no other change to the core.
 - UI Toolkit event phase: system-level input goes on the capture/trickle-down phase.
 - Domain reload destroys `PreviewRenderUtility` and code-created materials; hook `AssemblyReloadEvents`.
 - Layout in USS, not hard-coded pixels.
+
+---
+
+[Home](README.md) · [Concepts](Concepts.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Inspectors](Inspectors.md) · [Controls](Controls.md)

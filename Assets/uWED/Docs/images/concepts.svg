@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 586" width="820" height="586" font-family="Arial, Helvetica, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c97a00"/></marker></defs>
+<rect x="0" y="0" width="820" height="586" rx="8" fill="#ffffff" stroke="#d0d0d0" stroke-width="1"/>
+<text x="20" y="28" font-size="16" fill="#222" text-anchor="start" font-weight="bold">Map items and assets - who refers to whom</text>
+<text x="20" y="58" font-size="13" fill="#222" text-anchor="start" font-weight="bold">uWED: map items refer to assets by name</text>
+<text x="24" y="78" font-size="12" fill="#3b6fd4" text-anchor="start" font-weight="bold">Map items: many, in the map</text>
+<text x="300" y="78" font-size="12" fill="#2e8b3a" text-anchor="start" font-weight="bold">Assets: one per name</text>
+<text x="590" y="78" font-size="12" fill="#2e8b3a" text-anchor="start" font-weight="bold">Nested assets (optional)</text>
+<rect x="24" y="88" width="200" height="50" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="34" y="108" font-size="13" fill="#222" text-anchor="start" font-weight="bold">Object &quot;torch&quot;</text>
+<text x="34" y="126" font-size="12" fill="#444" text-anchor="start">own: position, angle</text>
+<rect x="24" y="146" width="200" height="50" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="34" y="166" font-size="13" fill="#222" text-anchor="start" font-weight="bold">Object &quot;torch&quot;</text>
+<text x="34" y="184" font-size="12" fill="#444" text-anchor="start">own: another position</text>
+<rect x="24" y="224" width="200" height="50" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="34" y="244" font-size="13" fill="#222" text-anchor="start" font-weight="bold">Object &quot;guard&quot;</text>
+<text x="34" y="262" font-size="12" fill="#444" text-anchor="start">own: position, angle</text>
+<rect x="300" y="116" width="200" height="50" rx="6" fill="#eaf6ea" stroke="#2e8b3a" stroke-width="1.5"/>
+<text x="310" y="136" font-size="13" fill="#222" text-anchor="start" font-weight="bold">SpriteType torch</text>
+<text x="310" y="154" font-size="12" fill="#444" text-anchor="start">image region, frames</text>
+<rect x="300" y="224" width="200" height="50" rx="6" fill="#eaf6ea" stroke="#2e8b3a" stroke-width="1.5"/>
+<text x="310" y="244" font-size="13" fill="#222" text-anchor="start" font-weight="bold">EnemyType guard</text>
+<text x="310" y="262" font-size="12" fill="#444" text-anchor="start">speed</text>
+<rect x="590" y="190" width="206" height="50" rx="6" fill="#eaf6ea" stroke="#2e8b3a" stroke-width="1.5"/>
+<text x="600" y="210" font-size="13" fill="#222" text-anchor="start" font-weight="bold">SpriteType guard</text>
+<text x="600" y="228" font-size="12" fill="#444" text-anchor="start">image region, frames</text>
+<rect x="590" y="256" width="206" height="50" rx="6" fill="#eaf6ea" stroke="#2e8b3a" stroke-width="1.5"/>
+<text x="600" y="276" font-size="13" fill="#222" text-anchor="start" font-weight="bold">AlertSound horn</text>
+<text x="600" y="294" font-size="12" fill="#444" text-anchor="start">sound file, volume</text>
+<line x1="226" y1="113" x2="298" y2="134" stroke="#555" stroke-width="1.5"/>
+<circle cx="298" cy="134" r="4" fill="#555"/>
+<line x1="226" y1="171" x2="298" y2="148" stroke="#555" stroke-width="1.5"/>
+<circle cx="298" cy="148" r="4" fill="#555"/>
+<line x1="226" y1="249" x2="298" y2="249" stroke="#555" stroke-width="1.5"/>
+<circle cx="298" cy="249" r="4" fill="#555"/>
+<line x1="502" y1="242" x2="588" y2="215" stroke="#555" stroke-width="1.5"/>
+<circle cx="588" cy="215" r="4" fill="#555"/>
+<line x1="502" y1="256" x2="588" y2="281" stroke="#555" stroke-width="1.5"/>
+<circle cx="588" cy="281" r="4" fill="#555"/>
+<text x="262" y="268" font-size="12" fill="#555" text-anchor="middle">Name</text>
+<rect x="12" y="318" width="796" height="256" rx="8" fill="none" stroke="#7a3fb5" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="24" y="342" font-size="13" fill="#7a3fb5" text-anchor="start" font-weight="bold">Excursion, uWED.Acknex only: templates sit in between</text>
+<text x="24" y="364" font-size="12" fill="#3b6fd4" text-anchor="start" font-weight="bold">Map items</text>
+<text x="300" y="364" font-size="12" fill="#7a3fb5" text-anchor="start" font-weight="bold">Templates: one per name</text>
+<text x="590" y="364" font-size="12" fill="#2e8b3a" text-anchor="start" font-weight="bold">Assets</text>
+<rect x="24" y="374" width="200" height="50" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="34" y="394" font-size="13" fill="#222" text-anchor="start" font-weight="bold">Segment &quot;brick&quot;</text>
+<text x="34" y="412" font-size="12" fill="#444" text-anchor="start">own: offset</text>
+<rect x="24" y="432" width="200" height="50" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="34" y="452" font-size="13" fill="#222" text-anchor="start" font-weight="bold">Segment &quot;brick&quot;</text>
+<text x="34" y="470" font-size="12" fill="#444" text-anchor="start">own: another offset</text>
+<rect x="300" y="394" width="200" height="50" rx="6" fill="#f3e8fb" stroke="#7a3fb5" stroke-width="1.5"/>
+<text x="310" y="414" font-size="13" fill="#222" text-anchor="start" font-weight="bold">WallTemplate brick</text>
+<text x="310" y="432" font-size="12" fill="#444" text-anchor="start">texture, flags</text>
+<rect x="300" y="496" width="200" height="50" rx="6" fill="#f3e8fb" stroke="#7a3fb5" stroke-width="1.5"/>
+<text x="310" y="516" font-size="13" fill="#222" text-anchor="start" font-weight="bold">TextureTemplate stone</text>
+<text x="310" y="534" font-size="12" fill="#444" text-anchor="start">sides, cycles, timing</text>
+<rect x="590" y="496" width="206" height="50" rx="6" fill="#eaf6ea" stroke="#2e8b3a" stroke-width="1.5"/>
+<text x="600" y="516" font-size="13" fill="#222" text-anchor="start" font-weight="bold">Bmap stone1</text>
+<text x="600" y="534" font-size="12" fill="#444" text-anchor="start">rectangle in a file</text>
+<line x1="226" y1="399" x2="298" y2="412" stroke="#555" stroke-width="1.5"/>
+<circle cx="298" cy="412" r="4" fill="#555"/>
+<line x1="226" y1="457" x2="298" y2="426" stroke="#555" stroke-width="1.5"/>
+<circle cx="298" cy="426" r="4" fill="#555"/>
+<line x1="400" y1="446" x2="400" y2="494" stroke="#555" stroke-width="1.5"/>
+<circle cx="400" cy="494" r="4" fill="#555"/>
+<line x1="502" y1="521" x2="588" y2="521" stroke="#555" stroke-width="1.5"/>
+<circle cx="588" cy="521" r="4" fill="#555"/>
+<text x="24" y="554" font-size="12" fill="#555" text-anchor="start">Lines mean &quot;refers to&quot;; the dot marks the target.</text>
+</svg>

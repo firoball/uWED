@@ -1,3 +1,7 @@
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · **Extension points** · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Inspectors](Inspectors.md) · [Controls](Controls.md)
+
+---
+
 # Extension points
 
 uWED core knows nothing about engine formats. Everything format-specific, and everything platform-specific,
@@ -43,7 +47,7 @@ base behavior.
 | `IMapObjectManipulatorProvider` | same | base `MapObjectManipulator` opens |
 | `IWayManipulatorProvider` | same | base `WayManipulator` opens |
 | `IManipulatorTypeProvider` | same | no Type dropdown in any Manipulator |
-| `ITemplateWindowProvider` | same | the Templates toolbar entry is hidden |
+| `IAssetWindowProvider` | same | the asset toolbar menu is hidden |
 | `ITextureInfoProvider` | `uWED.Runtime.UI.Textures` | info panel shows no textures |
 | `IDefaultNameProvider` | `uWED.Runtime.UI.Inspector` | unnamed items display "(default)" |
 | `IItemColorProvider` | `uWED.Runtime.Core.Drawers` | items are drawn in the default colors |
@@ -97,13 +101,13 @@ public class MyTypeProvider : IManipulatorTypeProvider
 The dropdown shows each option as `{Id} - {Label}`. Ids need not be contiguous. A Manipulator reacts to the
 selection by overriding `OnTypeChanged(int newTypeId)`.
 
-## `ITemplateWindowProvider`
+## `IAssetWindowProvider`
 
-Opens a modal window for the extension's reusable property sets. `TemplateTypes` lists the display names in
-menu order; `Create` builds an `ITemplateWindow` (an `Element` to add to the dialog container and
-`Open(IMapUsageProvider usage, int typeIndex)`). Requires `IMapUsageProvider`, which `UwedBootstrap`
-registers. The toolbar entry appears only if both services exist. For a window over named assets use
-`AssetWindow`, see [Controls: assets](ControlsAssets.md).
+Opens a modal window for the extension's assets. `MenuTitle` is the label of the toolbar menu, `AssetTypes`
+lists the display names in menu order, and `Create` builds an `IAssetWindow` (an `Element` to add to the
+dialog container and `Open(IMapUsageProvider usage, int typeIndex)`). Requires `IMapUsageProvider`, which
+`UwedBootstrap` registers. The toolbar menu appears only if both services exist. For a window over named
+assets use `AssetWindow`, see [Controls: assets](ControlsAssets.md).
 
 ## Info panel and drawing services
 
@@ -126,3 +130,7 @@ registers. The toolbar entry appears only if both services exist. For a window o
    across `ServiceLocator.Clear()`).
 3. Register only the optional services you need.
 4. For standalone, repeat step 2 from the standalone host without UnityEditor code.
+
+---
+
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · **Extension points** · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Inspectors](Inspectors.md) · [Controls](Controls.md)

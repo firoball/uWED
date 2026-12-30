@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 220" width="820" height="220" font-family="Arial, Helvetica, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c97a00"/></marker></defs>
+<rect x="0" y="0" width="820" height="220" rx="8" fill="#ffffff" stroke="#d0d0d0" stroke-width="1"/>
+<text x="20" y="28" font-size="16" fill="#222" text-anchor="start" font-weight="bold">ConfirmOverlay - ask before something is lost, without opening a window</text>
+<rect x="20" y="45" width="360" height="155" rx="6" fill="#2d2d2d" stroke="#1a1a1a" stroke-width="1"/>
+<rect x="40" y="62" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="51.0" y="77" font-size="12" fill="#eee" text-anchor="middle">-</text>
+<rect x="65" y="62" width="60" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="71" y="77" font-size="12" fill="#ddd" text-anchor="start">64</text>
+<rect x="128" y="62" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="139.0" y="77" font-size="12" fill="#eee" text-anchor="middle">+</text>
+<rect x="40" y="92" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="51.0" y="107" font-size="12" fill="#eee" text-anchor="middle">-</text>
+<rect x="65" y="92" width="60" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="71" y="107" font-size="12" fill="#ddd" text-anchor="start">8</text>
+<rect x="128" y="92" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="139.0" y="107" font-size="12" fill="#eee" text-anchor="middle">+</text>
+<rect x="21" y="46" width="358" height="153" rx="4" fill="#000000aa" stroke="none" stroke-width="1"/>
+<rect x="70" y="85" width="260" height="80" rx="6" fill="#3c3c3c" stroke="#777" stroke-width="1"/>
+<text x="200" y="112" font-size="13" fill="#eee" text-anchor="middle">Discard changes?</text>
+<rect x="105" y="128" width="90" height="22" rx="4" fill="#3a6ea5" stroke="#222" stroke-width="1"/>
+<text x="150.0" y="143" font-size="12" fill="#eee" text-anchor="middle">Discard</text>
+<rect x="205" y="128" width="90" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="250.0" y="143" font-size="12" fill="#eee" text-anchor="middle">Cancel</text>
+<line x1="412" y1="76" x2="380" y2="70" stroke="#c97a00" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="420" y="80" font-size="12" fill="#222" text-anchor="start" font-weight="bold">Covers its parent only</text>
+<text x="420" y="96" font-size="12" fill="#555" text-anchor="start">Fields behind it are disabled while it is open.</text>
+<line x1="412" y1="131" x2="300" y2="139" stroke="#c97a00" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="420" y="135" font-size="12" fill="#222" text-anchor="start" font-weight="bold">Your own button labels and actions</text>
+<text x="420" y="151" font-size="12" fill="#555" text-anchor="start">Escape closes it without choosing.</text>
+</svg>

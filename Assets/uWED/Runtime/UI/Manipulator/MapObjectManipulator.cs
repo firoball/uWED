@@ -19,9 +19,6 @@ namespace uWED.Runtime.UI.Manipulator
     /// same shape as Region/Way/Segment's Name fields. One NameTextureSlot for
     /// texture display only (Offset section hidden - no confirmed per-object
     /// offset property).
-    ///
-    /// See docs/MapObjectManipulator.md for the variant/template picker
-    /// extension pattern (not base-class behavior).
     /// </summary>
     public class MapObjectManipulator : ManipulatorWindowBase<MapObject>
     {
@@ -70,8 +67,7 @@ namespace uWED.Runtime.UI.Manipulator
         }
 
         /// <summary>Hides the Name title + combo box together - for a subclass
-        /// that replaces the plain rename field with a template picker (see
-        /// docs/MapObjectManipulator.md).</summary>
+        /// that replaces the plain rename field with a name picker.</summary>
         protected void SetNameFieldVisible(bool visible)
         {
             m_nameFieldContainer.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;

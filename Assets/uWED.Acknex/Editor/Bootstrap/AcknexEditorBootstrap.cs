@@ -134,7 +134,7 @@ namespace uWED.Acknex.Editor.Bootstrap
             ServiceLocator.Register<IFileMenuExtension>(new AcknexFileMenuExtension(s_scriptSession));
             ServiceLocator.Register<IMapObjectManipulatorProvider>(new AcknexMapObjectManipulatorProvider(thingTemplates, thingResolver, actorTemplates, actorResolver));
             ServiceLocator.Register<IManipulatorTypeProvider>(new AcknexManipulatorTypeProvider());
-            ServiceLocator.Register<ITemplateWindowProvider>(new AcknexTemplateWindowProvider(
+            ServiceLocator.Register<IAssetWindowProvider>(new AcknexTemplateWindowProvider(
                 wallTemplates, wallResolver, regionTemplates, regionResolver, thingTemplates, thingResolver,
                 actorTemplates, actorResolver, wayTemplates, wayResolver, textureTemplates, textureResolver, assets));
         }

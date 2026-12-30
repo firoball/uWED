@@ -25,7 +25,7 @@ namespace uWED.Runtime.UI.Manipulator
         public ManipulatorSettings()
         {
             EditorEventBus.Instance.LoadPrefs.Subscribe(OnLoadPrefs);
-            EditorEventBus.Instance.LoadPrefs.Subscribe(OnSavePrefs);
+            EditorEventBus.Instance.SavePrefs.Subscribe(OnSavePrefs);
         }
         
         public float LinearStep

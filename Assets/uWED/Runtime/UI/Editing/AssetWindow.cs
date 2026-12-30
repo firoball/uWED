@@ -11,7 +11,7 @@ namespace uWED.Runtime.UI.Editing
     /// The map can't change while the window is open. Edits are applied or discarded with the footer
     /// buttons; leaving an asset, creating one or closing the window with pending edits asks first.
     /// </summary>
-    public class AssetWindow : VisualElement, ITemplateWindow
+    public class AssetWindow : VisualElement, IAssetWindow
     {
         const string PanelClass = "manip-asset-window";
         const string SplitClass = "manip-asset-window-split";
