@@ -8,6 +8,7 @@ using uWED.Acknex.Runtime.Registry;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Acknex.Runtime.UI.TemplateEditor;
 using uWED.Editor.Bootstrap;
+using uWED.Runtime.UI.EventBus;
 using uWED.Runtime.UI.Manipulator;
 using uWED.Runtime.Registry;
 using uWED.Runtime.Editing;
@@ -42,6 +43,9 @@ namespace uWED.Acknex.Editor.AssetInspector
         NumberStepperField m_stepField;
         float m_step;
         Button m_highlightButton;
+        VisualElement m_mapSection;
+        Label m_usageLabel;
+        EditorEventBus m_eventBus;
         bool m_highlighting;
         bool m_notifying;
 
@@ -60,6 +64,10 @@ namespace uWED.Acknex.Editor.AssetInspector
         /// uses the inspected Template, or null if it can't be built.</summary>
         protected virtual Func<string, int, bool> CreateNameMatcher() => null;
 
+        /// <summary>Text on the use of the inspected Template in the open map, shown below the highlight
+        /// buttons. Null (the default) shows none.</summary>
+        protected virtual string UsageText => null;
+
         /// <summary>Builds one titled panel per group, bound to a direct session on the inspected Template.</summary>
         public override VisualElement CreateInspectorGUI()
         {
@@ -72,8 +80,9 @@ namespace uWED.Acknex.Editor.AssetInspector
 
             m_step = Mathf.Max(EditorPrefs.GetFloat(StepPrefsKey, DefaultFloatStep), MinFloatStep);
 
+            m_mapSection = null;
             if (HighlightedDataType != null)
-                root.Add(BuildHighlightRow());
+                root.Add(BuildMapSection());
             root.Add(BuildNameRow());
             if (Groups.Count > 0 && ShowsStepField)
                 root.Add(BuildStepRow());
@@ -152,6 +161,51 @@ namespace uWED.Acknex.Editor.AssetInspector
                 panel.SetStep(m_step);
         }
 
+        /// <summary>The highlight buttons and the usage text, shown only while the uWED window is open.</summary>
+        VisualElement BuildMapSection()
+        {
+            m_mapSection = new VisualElement();
+            m_mapSection.style.display = DisplayStyle.None;
+            m_mapSection.Add(BuildHighlightRow());
+
+            m_usageLabel = new Label();
+            m_mapSection.Add(m_usageLabel);
+            m_mapSection.Add(BuildSeparator());
+            return m_mapSection;
+        }
+
+        void OnEditorOpened()
+        {
+            UnsubscribeMap();
+            m_eventBus = EditorEventBus.Instance;
+            m_eventBus.MapChanged.Subscribe(OnMapChanged);
+
+            m_mapSection.style.display = DisplayStyle.Flex;
+            RefreshUsage();
+        }
+
+        void OnEditorClosed()
+        {
+            UnsubscribeMap();
+            m_mapSection.style.display = DisplayStyle.None;
+            SetHighlighting(false);
+        }
+
+        void UnsubscribeMap()
+        {
+            m_eventBus?.MapChanged.Unsubscribe(OnMapChanged);
+            m_eventBus = null;
+        }
+
+        void OnMapChanged(MapChangedArgs args) => RefreshUsage();
+
+        void RefreshUsage()
+        {
+            string text = UsageText;
+            m_usageLabel.text = text ?? string.Empty;
+            m_usageLabel.style.display = text != null ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
         VisualElement BuildHighlightRow()
         {
             var row = new VisualElement();
@@ -227,6 +281,14 @@ namespace uWED.Acknex.Editor.AssetInspector
             var registry = Registry;
             if (registry != null)
                 registry.AssetChanged += OnAssetChanged;
+
+            if (m_mapSection == null)
+                return;
+
+            EditorEntryPoint.Opened += OnEditorOpened;
+            EditorEntryPoint.Closed += OnEditorClosed;
+            if (EditorEntryPoint.IsOpen)
+                OnEditorOpened();
         }
 
         void Unsubscribe()
@@ -235,6 +297,10 @@ namespace uWED.Acknex.Editor.AssetInspector
             var registry = Registry;
             if (registry != null)
                 registry.AssetChanged -= OnAssetChanged;
+
+            EditorEntryPoint.Opened -= OnEditorOpened;
+            EditorEntryPoint.Closed -= OnEditorClosed;
+            UnsubscribeMap();
         }
 
         void OnUndoRedo()

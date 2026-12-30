@@ -4,10 +4,11 @@
 
 # Acknex Inspectors
 
-`AcknexInspector<T>` (`uWED.Acknex.Editor.AssetInspector`) is the base of all asset Inspectors, and
-`TemplateInspector<T>` adds the map highlight for templates.
-It shows one titled `AcknexPropertyPanel` per group, writes edits directly to the asset with Undo, and
-reports them to the registry. A subclass only names the layout:
+`AcknexInspector<T>` (`uWED.Acknex.Editor.AssetInspector`) is the base of all asset Inspectors. It shows one
+titled `AcknexPropertyPanel` per group, writes edits directly to the asset with Undo, and
+reports them to the registry. `TemplateInspector<T>` adds the map
+highlight and the number of map items using the template, both only while the uWED
+window is open. A subclass only names the layout:
 
 ```csharp
 [CustomEditor(typeof(WallTemplate))]

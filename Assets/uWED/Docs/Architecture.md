@@ -109,6 +109,10 @@ or accept that the bus lives as long as the window; new events follow the existi
 editor update through the UI scheduler, so removing a vertex with its segments produces a single event.
 `MapChangedArgs` carries the flags, the `IMapUsageProvider` and a `ScopeId`.
 
+`EditorEntryPoint` (Editor assembly) offers `IsOpen` and the static events `Opened` and `Closed` for code
+living outside the window. Opening the window replaces the bus, so subscribe to bus events from `Opened`,
+and check `IsOpen` when subscribing late.
+
 ## Map data
 
 How map items relate to assets: [Concepts](Concepts.md).
