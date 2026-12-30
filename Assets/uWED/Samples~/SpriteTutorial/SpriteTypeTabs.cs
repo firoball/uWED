@@ -163,7 +163,7 @@ public class SpriteImageTab : EditTab
 }
 
 /// <summary>The tabs editing one SpriteType through a shared edit session.</summary>
-public class SpriteTabSet : EditTabSet
+public class SpriteTabSet : EditTabSet, IDisposable
 {
     readonly NamedAssetRegistry<SpriteType> m_registry;
 
@@ -185,5 +185,12 @@ public class SpriteTabSet : EditTabSet
     {
         var session = type != null ? new EditSession<SpriteType>(type, m_registry.MarkDirty) : null;
         BindSession(session, title, step);
+    }
+
+    /// <summary>Drops pending edits and stops listening to the registry.</summary>
+    public void Dispose()
+    {
+        m_registry.AssetChanged -= NotifyAssetChanged;
+        Discard();
     }
 }

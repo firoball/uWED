@@ -1,4 +1,4 @@
-[Home](README.md) · [Concepts](Concepts.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+[Home](README.md) · [Concepts](Concepts.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Inspectors](Inspectors.md) · [Controls](Controls.md)
 
 ---
 
@@ -188,6 +188,8 @@ The Manipulator windows are described in [Manipulators](Manipulators.md). The in
 `InfoPanelViews`, `DetailViewBase`) shows the hovered or selected item; textures, default names and colors
 come from `ITextureInfoProvider`, `IDefaultNameProvider` and `IItemColorProvider`.
 
+Unity Inspectors for assets are described in [Custom Inspectors](Inspectors.md).
+
 ## Named assets and editing
 
 Format extensions share these parts, described in the [controls reference](Controls.md):
@@ -218,4 +220,4 @@ same interfaces and calls `UwedBootstrap`; it needs no other change to the core.
 
 ---
 
-[Home](README.md) · [Concepts](Concepts.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+[Home](README.md) · [Concepts](Concepts.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Inspectors](Inspectors.md) · [Controls](Controls.md)

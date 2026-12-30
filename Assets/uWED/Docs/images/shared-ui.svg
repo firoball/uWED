@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 360" width="820" height="360" font-family="Arial, Helvetica, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c97a00"/></marker></defs>
+<rect x="0" y="0" width="820" height="360" rx="8" fill="#ffffff" stroke="#d0d0d0" stroke-width="1"/>
+<text x="20" y="28" font-size="16" fill="#222" text-anchor="start" font-weight="bold">Manipulator and Inspector share the tabs</text>
+<rect x="20" y="52" width="370" height="112" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="30" y="72" font-size="13" fill="#222" text-anchor="start" font-weight="bold">SpriteObjectManipulator (own)</text>
+<text x="30" y="92" font-size="12" fill="#444" text-anchor="start">opens for a map object, OK and Cancel</text>
+<text x="30" y="109" font-size="12" fill="#444" text-anchor="start">position, angle</text>
+<text x="30" y="126" font-size="12" fill="#444" text-anchor="start">choose, New, Clone &amp; Edit</text>
+<text x="30" y="143" font-size="12" fill="#444" text-anchor="start">preview of the sprite</text>
+<rect x="430" y="52" width="370" height="112" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="440" y="72" font-size="13" fill="#222" text-anchor="start" font-weight="bold">SpriteTypeInspector (own)</text>
+<text x="440" y="92" font-size="12" fill="#444" text-anchor="start">opens for a selected asset</text>
+<text x="440" y="109" font-size="12" fill="#444" text-anchor="start">stylesheet for the field rows</text>
+<text x="440" y="126" font-size="12" fill="#444" text-anchor="start">drops pending edits when closed</text>
+<rect x="170" y="204" width="480" height="62" rx="6" fill="#f3e8fb" stroke="#7a3fb5" stroke-width="1.5"/>
+<text x="180" y="224" font-size="13" fill="#222" text-anchor="start" font-weight="bold">SpriteTabSet (shared)</text>
+<text x="180" y="244" font-size="12" fill="#444" text-anchor="start">Type tab and Image tab, Edit, Apply, Discard</text>
+<rect x="170" y="286" width="480" height="62" rx="6" fill="#eaf6ea" stroke="#2e8b3a" stroke-width="1.5"/>
+<text x="180" y="306" font-size="13" fill="#222" text-anchor="start" font-weight="bold">SpriteType and its registry (shared)</text>
+<text x="180" y="326" font-size="12" fill="#444" text-anchor="start">one asset, one list of sprite types</text>
+<line x1="205" y1="164" x2="300" y2="202" stroke="#555" stroke-width="1.5"/>
+<circle cx="300" cy="202" r="4" fill="#555"/>
+<line x1="615" y1="164" x2="520" y2="202" stroke="#555" stroke-width="1.5"/>
+<circle cx="520" cy="202" r="4" fill="#555"/>
+<line x1="410" y1="266" x2="410" y2="284" stroke="#555" stroke-width="1.5"/>
+<circle cx="410" cy="284" r="4" fill="#555"/>
+</svg>

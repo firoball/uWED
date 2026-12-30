@@ -1,4 +1,4 @@
-[Home](README.md) · **Concepts** · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+[Home](README.md) · **Concepts** · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Inspectors](Inspectors.md) · [Controls](Controls.md)
 
 ---
 
@@ -7,7 +7,7 @@
 A level is made of **map items**. What many of them have in common is kept in **assets**, which the items
 refer to by name.
 
-![uWED map items refer to assets directly; uWED.Acknex puts templates in between](images/concepts.svg)
+![uWED map items refer to assets, which may refer to further assets; uWED.Acknex puts templates in between](images/concepts.svg)
 
 | | Map item | Asset |
 |---|---|---|
@@ -33,6 +33,31 @@ refer to by name.
 The [tutorial](Tutorial.md) builds this link. The classes are described in
 [Controls: assets](ControlsAssets.md) and [Shared editing](ControlsEditing.md).
 
+## Nesting assets
+
+An asset can refer to other assets, so you can build complex ones from basic ones.
+
+```csharp
+public class EnemyType : NamedAsset
+{
+    [SerializeField] float m_speed = 1f;
+    [SerializeField] SpriteType m_sprite;   // basic asset
+    [SerializeField] AlertSound m_sound;    // basic asset
+
+    public float Speed { get => m_speed; set => m_speed = value; }
+    public SpriteType Sprite { get => m_sprite; set => m_sprite = value; }
+    public AlertSound Sound { get => m_sound; set => m_sound = value; }
+}
+```
+
+A map item names only the `EnemyType`; the rest is reached through it.
+
+- Assets refer to each other by object reference. Only map items link by name.
+- A reference may be empty, so check for null.
+- If a type can refer to itself, guard against loops when following the chain.
+- To edit a reference, override `PropertyPanel.CreateReferenceField`, see
+  [Property panel](ControlsPropertyPanel.md).
+
 ## Excursion: templates in uWED.Acknex
 
 **Template** is a term of the Acknex extension, not of the uWED core. You meet it in the Acknex code, docs and
@@ -51,4 +76,4 @@ Details: [Acknex architecture](../../uWED.Acknex/Docs/Architecture.md).
 
 ---
 
-[Home](README.md) · **Concepts** · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+[Home](README.md) · **Concepts** · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Inspectors](Inspectors.md) · [Controls](Controls.md)

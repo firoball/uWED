@@ -1,4 +1,4 @@
-[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · **Tutorial** · [Controls](Controls.md)
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · **Tutorial** · [Inspectors](Inspectors.md) · [Controls](Controls.md)
 
 ---
 
@@ -27,13 +27,40 @@ settings, shared by all objects of the same name.
 The code is in `Assets/uWED/Samples~/SpriteTutorial`. Unity ignores folders ending in `~`.
 
 1. Copy the folder `SpriteTutorial` into `Assets/` with your file manager.
-2. Choose *Window → uWED → Tutorial → Choose image folder* and pick a folder with 8-bit PCX or LBM images.
+2. Choose *Window → uWED → Tutorial → Choose image folder* and select a folder with 8-bit PCX or LBM images.
+   It is a folder picker, so the image files in it are greyed out.
 3. Choose *Window → uWED → Tutorial → Use sprite Manipulator*.
 4. Close and reopen the uWED window. Switch to Objects mode (O) and right-click an object.
-5. Press *New*, enter the file name on the *Type* tab, mark a region on the *Image* tab and press *Apply*.
+5. Press *New* next to *Sprite type*. The new type is in edit mode.
+6. On the *Type* tab, enter the image name with its extension in **File**, for example `guard.pcx`.
+7. On the *Image* tab, drag a region, then press *Apply*.
+8. Press *OK* to give the object this type.
+9. Open the object again to change the type. It is read-only now: press *Edit* to change it for all objects
+   that use it, or *Clone & Edit* to change a copy for this object only (then *Apply* and *OK*).
 
 The registration lasts until the next script reload. With uWED.Acknex installed it replaces the Acknex object
 Manipulator for that time. Remove the copied folder when you are done.
+
+### Easy to miss
+
+**Two things are saved separately:**
+
+| You change | Saved with | Affects |
+|---|---|---|
+| the object: position, angle, which type it has | *OK* (or dropped with *Cancel*) | this object |
+| the sprite type: file, region, frames | *Apply* (or dropped with *Discard*) | all objects with this type |
+
+- *OK* does not apply type changes. Unapplied ones are lost without a question.
+- *Cancel* does not undo *Apply*, and a type created with *New* stays.
+- There are two angle dials. The one of the object is the angle stored in the map data. *FrontAngle* of the
+  sprite type only shows how to replace a panel field with another control; nothing in the sample uses its value.
+- The sample has no button to browse for an image. **File** is searched in the image folder and its
+  subfolders; a full path works too.
+- If no image appears, the line below the title on the *Image* tab tells why. PNG is not supported.
+- *Frames* needs a region: the further frames are read to the right of it.
+- In the Unity Editor, sprite types are assets in `Assets/Map/SpriteTutorial`. Select one to edit it in the
+  Inspector with the same two tabs ([Step 5](#step-5-a-custom-inspector)). Unapplied changes are dropped when
+  you select something else.
 
 ## Step 1: the shared data
 
@@ -265,7 +292,7 @@ public class SpriteImageTab : EditTab
 }
 
 /// <summary>The tabs editing one SpriteType through a shared edit session.</summary>
-public class SpriteTabSet : EditTabSet
+public class SpriteTabSet : EditTabSet, IDisposable
 {
     readonly NamedAssetRegistry<SpriteType> m_registry;
 
@@ -287,6 +314,13 @@ public class SpriteTabSet : EditTabSet
     {
         var session = type != null ? new EditSession<SpriteType>(type, m_registry.MarkDirty) : null;
         BindSession(session, title, step);
+    }
+
+    /// <summary>Drops pending edits and stops listening to the registry.</summary>
+    public void Dispose()
+    {
+        m_registry.AssetChanged -= NotifyAssetChanged;
+        Discard();
     }
 }
 ```
@@ -535,14 +569,18 @@ public static class SpriteTutorialSetup
             => new SpriteObjectManipulator(uxml, settings, m_registry);
     }
 
+    static NamedAssetRegistry<SpriteType> s_registry;
+
+    /// <summary>The sprite types, shared by the Manipulator and the Inspector.</summary>
+    public static NamedAssetRegistry<SpriteType> Registry
+        => s_registry ??= new NamedAssetRegistry<SpriteType>(new EditorAssetStorageService("Assets/Map/SpriteTutorial"));
+
     [MenuItem("Window/uWED/Tutorial/Use sprite Manipulator")]
     static void Activate()
     {
         EditorBootstrap.EnsureInitialized();
 
-        var storage = new EditorAssetStorageService("Assets/Map/SpriteTutorial");
-        var registry = new NamedAssetRegistry<SpriteType>(storage);
-        ServiceLocator.Register<IMapObjectManipulatorProvider>(new Provider(registry));
+        ServiceLocator.Register<IMapObjectManipulatorProvider>(new Provider(Registry));
         Debug.Log("Sprite Manipulator registered. Close and reopen the uWED window.");
     }
 
@@ -563,11 +601,62 @@ reopened. An extension would register from an `[InitializeOnLoad]` class instead
 [Extension points](ExtensionPoints.md). The folder is named `Editor` because the storage uses `UnityEditor`;
 the other files do not.
 
-## Behavior to know
+## Step 5: a custom Inspector
 
-- **OK and Cancel** concern the object only. Type changes need *Apply*.
-- Unapplied type changes are **dropped** when another type is selected or the window is opened again.
-- *Apply* saves the type at once, also if the window is then cancelled.
+In the Unity Editor a sprite type is an asset, and Unity shows plain number fields for it. A custom Inspector
+shows the Manipulator's tabs instead, with region picker, angle dial and *Edit*, *Apply*, *Discard*.
+Save it as `Editor/SpriteTypeInspector.cs`:
+
+```csharp
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+using uWED.Editor.Bootstrap;
+
+/// <summary>Unity Inspector of a SpriteType, built from the tabs of the sprite Manipulator.</summary>
+[CustomEditor(typeof(SpriteType))]
+public class SpriteTypeInspector : UnityEditor.Editor
+{
+    const float FloatStep = 0.1f;
+
+    SpriteTabSet m_tabs;
+
+    public override VisualElement CreateInspectorGUI()
+    {
+        EditorBootstrap.EnsureInitialized();
+
+        var root = new VisualElement();
+        // Row layout of the fields, which a Manipulator window brings along itself.
+        var style = Resources.Load<StyleSheet>("ManipulatorBase");
+        if (style != null)
+            root.styleSheets.Add(style);
+
+        m_tabs?.Dispose();
+        m_tabs = new SpriteTabSet(SpriteTutorialSetup.Registry);
+
+        var tabView = new TabView();
+        tabView.AddToClassList("manip-tabview");
+        tabView.Add(m_tabs.Settings);
+        tabView.Add(m_tabs.Image);
+        root.Add(tabView);
+
+        var type = (SpriteType)target;
+        m_tabs.Bind(type, type.Name, FloatStep);
+        return root;
+    }
+
+    void OnDisable()
+    {
+        m_tabs?.Dispose();
+        m_tabs = null;
+    }
+}
+```
+
+![The Manipulator and the Inspector both host the same tab set](images/shared-ui.svg)
+
+It only hosts the tabs. It takes the registry from the setup class, so an *Apply* in the Inspector is also
+seen by the Manipulator. The background is described in [Custom Inspectors](Inspectors.md).
 
 ## Next steps
 
@@ -577,4 +666,4 @@ the other files do not.
 
 ---
 
-[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · **Tutorial** · [Controls](Controls.md)
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · **Tutorial** · [Inspectors](Inspectors.md) · [Controls](Controls.md)

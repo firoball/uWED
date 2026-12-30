@@ -21,14 +21,18 @@ public static class SpriteTutorialSetup
             => new SpriteObjectManipulator(uxml, settings, m_registry);
     }
 
+    static NamedAssetRegistry<SpriteType> s_registry;
+
+    /// <summary>The sprite types, shared by the Manipulator and the Inspector.</summary>
+    public static NamedAssetRegistry<SpriteType> Registry
+        => s_registry ??= new NamedAssetRegistry<SpriteType>(new EditorAssetStorageService("Assets/Map/SpriteTutorial"));
+
     [MenuItem("Window/uWED/Tutorial/Use sprite Manipulator")]
     static void Activate()
     {
         EditorBootstrap.EnsureInitialized();
 
-        var storage = new EditorAssetStorageService("Assets/Map/SpriteTutorial");
-        var registry = new NamedAssetRegistry<SpriteType>(storage);
-        ServiceLocator.Register<IMapObjectManipulatorProvider>(new Provider(registry));
+        ServiceLocator.Register<IMapObjectManipulatorProvider>(new Provider(Registry));
         Debug.Log("Sprite Manipulator registered. Close and reopen the uWED window.");
     }
 

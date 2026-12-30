@@ -1,4 +1,4 @@
-**Home** · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+**Home** · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Inspectors](Inspectors.md) · [Controls](Controls.md)
 
 ---
 
@@ -12,6 +12,7 @@
 | understand how the editor is put together | [Architecture](Architecture.md) |
 | build your first Manipulator | [Tutorial](Tutorial.md) |
 | add something to an existing Manipulator | [Extending a core Manipulator](ManipulatorExtension.md) |
+| show your asset with its own UI in the Unity Inspector | [Custom Inspectors](Inspectors.md) |
 | know which control fits | [Controls](Controls.md) |
 | plug in a new engine format | [Extension points](ExtensionPoints.md) |
 
@@ -23,10 +24,11 @@ All pages:
 - [Manipulators](Manipulators.md): lifecycle and members of the Manipulator windows
 - [Extending a core Manipulator](ManipulatorExtension.md): rows, tabs and behavior in a derived class
 - [Tutorial](Tutorial.md): a Manipulator with shared data, step by step
+- [Custom Inspectors](Inspectors.md): the same controls in the Unity Inspector
 - [Controls](Controls.md): reusable controls, when and how to use them
 
 Engine extension documentation: [`uWED.Acknex/Docs`](../../uWED.Acknex/Docs/README.md).
 
 ---
 
-**Home** · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+**Home** · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Inspectors](Inspectors.md) · [Controls](Controls.md)
