@@ -1,5 +1,5 @@
-// Textured region surface of the map view. UVs hold map view coordinates; _UvRowU and _UvRowV map
-// them to texels, counted from the top left of the texture and wrapping at its size.
+// Textured region surface of the map view. Vertex positions are map view coordinates; _UvRowU and
+// _UvRowV map them to texels, counted from the top left of the texture and wrapping at its size.
 Shader "Hidden/uWED/RegionSurface"
 {
     Properties
@@ -27,14 +27,12 @@ Shader "Hidden/uWED/RegionSurface"
             float4 _UvRowU;
             float4 _UvRowV;
             float _Brightness;
-            float4 _TintColor;
-            float _TintFactor;
+            float4 _Color;
             float _Alpha;
 
             struct appdata
             {
                 float4 vertex : POSITION;
-                float2 uv : TEXCOORD0;
             };
 
             struct v2f
@@ -46,7 +44,7 @@ Shader "Hidden/uWED/RegionSurface"
             v2f vert(appdata v)
             {
                 v2f o;
-                float3 p = float3(v.uv, 1.0);
+                float3 p = float3(v.vertex.xy, 1.0);
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.texel = float2(dot(p, _UvRowU.xyz), dot(p, _UvRowV.xyz));
                 return o;
@@ -63,7 +61,7 @@ Shader "Hidden/uWED/RegionSurface"
                 color = LinearToGammaSpace(color);
             #endif
                 color = saturate(color * max(_Brightness, 0.0));
-                color = lerp(color, _TintColor.rgb, _TintFactor);
+                color *= _Color.rgb;
                 return float4(color, _Alpha);
             }
             ENDCG

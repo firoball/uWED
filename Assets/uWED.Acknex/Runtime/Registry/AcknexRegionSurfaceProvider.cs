@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using uWED.Acknex.Runtime.Model;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.Platform;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.Registry
 {
@@ -23,13 +25,24 @@ namespace uWED.Acknex.Runtime.Registry
         readonly TemplateResolver<ThingTemplate> m_things;
         readonly TemplateResolver<ActorTemplate> m_actors;
 
-        /// <summary>Looks up Region Templates and the Genius objects with these resolvers.</summary>
+        /// <inheritdoc/>
+        public event Action SurfacesChanged;
+
+        /// <summary>Looks up Region Templates and the Genius objects with these resolvers. A change in one of
+        /// the sources raises SurfacesChanged.</summary>
         public AcknexRegionSurfaceProvider(TemplateResolver<RegionTemplate> regions,
-            TemplateResolver<ThingTemplate> things, TemplateResolver<ActorTemplate> actors)
+            TemplateResolver<ThingTemplate> things, TemplateResolver<ActorTemplate> actors,
+            params INamedAssetRegistry[] sources)
         {
             m_regions = regions;
             m_things = things;
             m_actors = actors;
+
+            foreach (INamedAssetRegistry source in sources)
+            {
+                source.AssetChanged += _ => SurfacesChanged?.Invoke();
+                source.ListChanged += () => SurfacesChanged?.Invoke();
+            }
         }
 
         /// <inheritdoc/>

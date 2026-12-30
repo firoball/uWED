@@ -109,6 +109,7 @@ namespace uWED.Runtime.UI.EventBus
         public readonly ReplayEvent<float> ScaleGrid = new ReplayEvent<float>();
         public readonly ReplayEvent<float> LockAngle = new ReplayEvent<float>();
         public readonly ReplayEvent<bool?> ToggleGrid = new ReplayEvent<bool?>();
+        public readonly ReplayEvent<EditorStatus.View> ViewChanged = new ReplayEvent<EditorStatus.View>();
         /// <summary>Light added to the textured surfaces of the map view, -1..1.</summary>
         public readonly ReplayEvent<float> BrightnessChanged = new ReplayEvent<float>();
         public readonly ReplayEvent<EditorStatus.Mode> ModeChanged = new ReplayEvent<EditorStatus.Mode>();

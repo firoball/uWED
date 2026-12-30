@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using uWED.Runtime.Core.Map.Model;
@@ -32,6 +33,9 @@ namespace uWED.Runtime.Platform
     /// <summary>Supplies the surfaces of Regions, registered by a format layer.</summary>
     public interface IRegionSurfaceProvider
     {
+        /// <summary>Raised when TryGetSurface may return something else than before for the same input.</summary>
+        event Action SurfacesChanged;
+
         /// <summary>Gets the parameters of surface of region; objects are the objects of the map.
         /// Returns false if the surface has no texture.</summary>
         bool TryGetSurface(Region region, RegionSurface surface, IReadOnlyList<MapObject> objects,
