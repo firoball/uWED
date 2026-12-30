@@ -72,7 +72,7 @@ segment → `WallTemplate` → `TextureTemplate` → `Bmap`.
 - Item values stay with the item. The offset in a `WallTemplate` is only the default for its segments.
 - In code, Acknex templates and assets share the base class `TemplateAsset`, derived from `NamedAsset`.
 
-Details: [Acknex architecture](../../uWED.Acknex/Docs/Architecture.md).
+Details: [Acknex templates](../../uWED.Acknex/Docs/Concepts.md).
 
 ---
 

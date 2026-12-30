@@ -1,4 +1,8 @@
-# Template editor controls
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](Extending.md) · [Inspectors](Inspectors.md) · **Controls** · [uWED docs](../../uWED/Docs/README.md)
+
+---
+
+# Acknex controls
 
 Controls that need Acknex data, below `uWED.Acknex/Runtime/UI`. The generic controls they build on are in the
 [uWED controls reference](../../uWED/Docs/Controls.md). Most are `internal`, so only code in `uWED.Acknex.Runtime` can use them, and `TemplatePropertyPanel` normally creates them for you. None is flagged for UI Builder.
@@ -57,6 +61,9 @@ public class BitmapRegionForm : VisualElement
 
 ## Grids
 
+`[PropertyGrid]` and the grid itself are uWED's, see [Property panel and grids](../../uWED/Docs/ControlsPropertyPanel.md).
+`TemplateGridField` adds thumbnails and the mirror flags. The grids of a Texture:
+
 ```csharp
 [PropertyGrid(nameof(Sides), nameof(Cycles))]   // rows: Sides, columns: Cycles
 public List<Bmap> Bmaps { get; set; }
@@ -67,13 +74,15 @@ public List<float> Delay { get; set; }
 
 ## Texture previews
 
-`ITextureSource` (`uWED.Runtime.UI.Textures`) supplies `DisplayTexture` and raises `DisplayTextureChanged`.
-`TextureTemplate` implements it for side 1; `TextureSideSource` shows a chosen side of a Texture, also of an
-unsaved working copy, and is what the Template preview uses. Call `Rebuild()` after changing the Texture.
-Animated sources
-register with `TextureAnimationClock`.
+`TextureTemplate` is an `ITextureSource` (see [Textures](../../uWED/Docs/ControlsTextures.md)) showing side 1.
+`TextureSideSource` shows a chosen side, also of an unsaved working copy, and is what the Template preview
+uses. Call `Rebuild()` after changing the Texture.
 
 ## List row icons
 
 `TemplateIndicatorIcons` holds the compact row indicators: callbacks, stacked regions, sides (`◫`), animated
 cycles (`▶`). `ListRowHeight` is the fixed row height.
+
+---
+
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](Extending.md) · [Inspectors](Inspectors.md) · **Controls** · [uWED docs](../../uWED/Docs/README.md)

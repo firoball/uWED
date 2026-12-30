@@ -6,7 +6,7 @@ Controls: **Overview** · [Values and dialogs](ControlsValuesAndDialogs.md) · [
 # uWED controls
 
 Reusable UI controls and the classes behind them. Controls that need Acknex data are listed in
-[`uWED.Acknex/Docs`](../../uWED.Acknex/Docs/TemplateEditorControls.md).
+[`uWED.Acknex/Docs`](../../uWED.Acknex/Docs/Controls.md).
 
 ## Which control when
 
