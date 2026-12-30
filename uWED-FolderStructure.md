@@ -73,7 +73,7 @@ Editor/
 
 - **`Bootstrap/`** — the actual Unity entry point(s): `EditorWindow`, `[MenuItem]`, menu wiring — calls into `Runtime/Bootstrap/` for the shared setup.
 - **`AssetInspector/`** — custom inspectors/editors for the map asset.
-- **`Platform/`** — the UnityEditor-backed implementation of each `Runtime/Platform/` interface, plus the map `ScriptableObject` wrapper and its loader/writer.
+- **`Platform/`** — the UnityEditor-backed implementation of each `Runtime/Platform/` interface, plus the map `ScriptableObject` wrapper and its loader/writer, and the asset storage.
 
 Plus `uWED.Editor.asmdef` at the root of `Editor/`.
 
@@ -114,17 +114,17 @@ uWED.Acknex/
 ```
 
 - **`Runtime/Model/Assets/`** — classic asset types (Bmap, Ovly, Font, Flic, Model, Sound, Music, Palette).
-- **`Runtime/Model/Templates/`** — the Texture/Wall/Thing/Actor/Region/Skill property templates (shared "type" definitions).
-- **`Runtime/Registry/`** — template and asset registries, storage interfaces, name/target resolvers.
+- **`Runtime/Model/Templates/`** — the Texture/Wall/Thing/Actor/Region/Way templates (shared "type" definitions).
+- **`Runtime/Registry/`** — template and asset registries, name/target resolvers, template synchronizer.
 - **`Runtime/Script/`** — WDL script import (loader, importer, property maps, import session and messages).
 - **`Runtime/Bitmaps/`** — palettes, cutouts, texture frames and side sources.
 - **`Runtime/UI/TemplateEditor/`** — template property panel, grid/reference/bitmap/palette fields, template panes and layouts.
 - **`Runtime/UI/Manipulator/`** — Acknex manipulators and providers, template tabs, list rows.
 - **`Runtime/UI/Inspector/`** — Acknex name, color and texture-info providers for the info panel.
-- **`Editor/AssetInspector/`, `Editor/AssetMenu/`** — asset inspectors and menu entries.
-- **`Editor/Platform/`** — the Editor-backed asset storage implementation.
+- **`Editor/AssetInspector/`, `Editor/AssetMenu/`** — template and asset Inspectors and the asset create menu.
+- **`Editor/Platform/`** — the Editor file picker and dialogs of the script import.
 - **`Editor/Bootstrap/`** — Acknex-specific editor wiring.
-- **`Docs/`** — [developer documentation](Assets/uWED.Acknex/Docs/README.md).
+- **`Docs/`** — [developer documentation](Assets/uWED.Acknex/Docs/README.md) and its diagrams in `images/`.
 
 Not built yet: `AcknexMapObject`/`AcknexRegion`/`AcknexWay` subclasses and the WDL map format (on top of WMP).
 
