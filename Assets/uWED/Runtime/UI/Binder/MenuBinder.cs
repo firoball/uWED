@@ -24,6 +24,7 @@ namespace uWED.Runtime.UI.Binder
             BindAssetMenu(menuParent, manipulatorUxml, windowParent, settings);
             BindEditorMode(ev, eh, menuParent);
             BindSnapControl(ev, menuParent);
+            BindBrightness(ev, menuParent);
             BindHelpButton(eh, menuParent);
 
         }
@@ -93,6 +94,17 @@ namespace uWED.Runtime.UI.Binder
                 Debug.LogError("Element 'editorModes' not found.");
         }
     
+        private void BindBrightness(EditorView ev, VisualElement parent)
+        {
+            if (parent.Q("brightness") is Slider brightness)
+            {
+                EditorEventBus.Instance.BrightnessChanged.Subscribe(v => brightness.SetValueWithoutNotify(v));
+                brightness.RegisterCallback<ChangeEvent<float>>(ev.Interface.OnSetBrightness);
+            }
+            else
+                Debug.LogError("Element 'brightness' not found.");
+        }
+
         private void BindSnapControl(EditorView ev, VisualElement parent)
         {
             SliderInt angleSize = parent.Q("angleSize") as SliderInt;

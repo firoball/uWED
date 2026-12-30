@@ -23,6 +23,8 @@
             <ui:SliderInt high-value="10" low-value="1" show-input-field="false" page-size="1" name="gridSize" focusable="true" direction="Horizontal" tooltip="Set grid size" class="uwed-range-slider"/>
             <ui:Label tabindex="-1" text="1024" parse-escape-sequences="true" display-tooltip-when-elided="true" name="gridSizeValue" binding-path="gridSize" class="uwed-grid-value uwed-grid-size-value"/>
             <ui:Toggle label="Snap" name="enableSnap" value="true" tooltip="Toggle snapping" class="uwed-toggle uwed-snap-toggle"/>
+            <ui:Label tabindex="-1" text="Light" name="brightnessLabel" class="uwed-grid-label"/>
+            <ui:Slider low-value="-1" high-value="1" value="0" show-input-field="false" name="brightness" focusable="true" direction="Horizontal" tooltip="Set texture brightness" class="uwed-range-slider"/>
         </ui:VisualElement>
         <ui:VisualElement name="helpMenu" class="uwed-toolbar-group uwed-toolbar-group--end">
             <ui:Button text="?" name="help"/>

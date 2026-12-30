@@ -14,6 +14,7 @@ using uWED.Runtime.UI.EventBus;
 using uWED.Runtime.UI.Textures;
 using uWED.Runtime.UI.View2D;
 using Debug = UnityEngine.Debug;
+using Vertex = uWED.Runtime.Core.Map.Model.Vertex;
 
 namespace uWED.Runtime.Core.Drawers
 {
@@ -40,6 +41,8 @@ namespace uWED.Runtime.Core.Drawers
         // Looked up on use, since the format layer may register it after the drawer exists.
         private IRegionSurfaceProvider m_surfaceProvider;
 
+        private float m_brightness;
+
         // The animated image the drawer repaints for.
         private ITextureSource m_watchedTexture;
 
@@ -52,6 +55,7 @@ namespace uWED.Runtime.Core.Drawers
         {
             //m_enableNormals = true; //temp
             RegisterCallback<DetachFromPanelEvent>(_ => Watch(null));
+            EditorEventBus.Instance.BrightnessChanged.Subscribe(OnBrightnessChanged);
         }
 
         public override void Initialize()
@@ -165,6 +169,12 @@ namespace uWED.Runtime.Core.Drawers
             }
         }
 
+        private void OnBrightnessChanged(float brightness)
+        {
+            m_brightness = brightness;
+            MarkDirtyRepaint();
+        }
+
         private void ApplySurfaceMaterial(Region region, RegionSurface surface)
         {
             if (m_surfaceProvider == null)
@@ -176,6 +186,7 @@ namespace uWED.Runtime.Core.Drawers
 
             Watch(found ? parameters.Texture : null);
             Texture2D image = found ? parameters.Texture.DisplayTexture : null;
+            parameters.Brightness += m_brightness;
             if (image != null)
                 m_surfaceMaterial.Apply(image, parameters, Colors.HoverColor, c_hoverTintFactor);
             else

@@ -1,6 +1,7 @@
 using UnityEngine.UIElements;
 using uWED.Runtime.Core.Model;
 using uWED.Runtime.Core.Utilities;
+using uWED.Runtime.UI.EventBus;
 
 namespace uWED.Runtime.UI.View2D
 {
@@ -37,6 +38,11 @@ namespace uWED.Runtime.UI.View2D
 
         public void OnSetView(ChangeEvent<string> evt)
         {
+        }
+
+        public void OnSetBrightness(ChangeEvent<float> evt)
+        {
+            EditorEventBus.Instance.BrightnessChanged.Raise(evt.newValue);
         }
 
         public void OnScaleGrid(ChangeEvent<int> evt)
