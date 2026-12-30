@@ -3,6 +3,7 @@ using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Platform;
 using uWED.Runtime.UI.Manipulator;
 using uWED.Runtime.Bitmaps;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.Script
 {
@@ -61,13 +62,13 @@ namespace uWED.Acknex.Runtime.Script
 
         static ScriptImporter CreateImporter()
         {
-            ServiceLocator.TryGet<TemplateRegistry<TextureTemplate>>(out var textures);
-            ServiceLocator.TryGet<TemplateRegistry<WallTemplate>>(out var walls);
-            ServiceLocator.TryGet<TemplateRegistry<RegionTemplate>>(out var regions);
-            ServiceLocator.TryGet<TemplateRegistry<ThingTemplate>>(out var things);
-            ServiceLocator.TryGet<TemplateRegistry<ActorTemplate>>(out var actors);
-            ServiceLocator.TryGet<TemplateRegistry<WayTemplate>>(out var ways);
-            ServiceLocator.TryGet<AcknexAssetRegistries>(out var assets);
+            ServiceLocator.TryGet<NamedAssetRegistry<TextureTemplate>>(out var textures);
+            ServiceLocator.TryGet<NamedAssetRegistry<WallTemplate>>(out var walls);
+            ServiceLocator.TryGet<NamedAssetRegistry<RegionTemplate>>(out var regions);
+            ServiceLocator.TryGet<NamedAssetRegistry<ThingTemplate>>(out var things);
+            ServiceLocator.TryGet<NamedAssetRegistry<ActorTemplate>>(out var actors);
+            ServiceLocator.TryGet<NamedAssetRegistry<WayTemplate>>(out var ways);
+            ServiceLocator.TryGet<MediaRegistries>(out var assets);
             ServiceLocator.TryGet<IMapUsageProvider>(out var usage);
             return new ScriptImporter(textures, walls, regions, things, actors, ways, assets, usage);
         }

@@ -4,6 +4,7 @@ using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.UI.Manipulator
 {
@@ -15,7 +16,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
     /// </summary>
     public class AcknexWayManipulator : WayManipulator
     {
-        readonly TemplateRegistry<WayTemplate> m_templateRegistry;
+        readonly NamedAssetRegistry<WayTemplate> m_templateRegistry;
         readonly TemplateResolver<WayTemplate> m_templateResolver;
         GenericComboBoxField<WayTemplate> m_templateCombo;
 
@@ -24,7 +25,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
 
         /// <summary>Builds the window; the picker's choices and "+" read from templateRegistry,
         /// templateResolver maps a Way's name to its Template.</summary>
-        public AcknexWayManipulator(VisualTreeAsset baseUxml, IManipulatorSettings settings, TemplateRegistry<WayTemplate> templateRegistry, TemplateResolver<WayTemplate> templateResolver)
+        public AcknexWayManipulator(VisualTreeAsset baseUxml, IManipulatorSettings settings, NamedAssetRegistry<WayTemplate> templateRegistry, TemplateResolver<WayTemplate> templateResolver)
             : base(baseUxml, settings)
         {
             m_templateRegistry = templateRegistry;

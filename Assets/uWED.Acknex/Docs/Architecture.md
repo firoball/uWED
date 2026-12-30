@@ -9,8 +9,8 @@ import. The editor core is described in the [uWED architecture](../../uWED/Docs/
 
 ![The bootstrap connects three UI entry points over shared editing controls to the registries and storage](images/wiring.svg)
 
-Classes marked with * carry "Template" in their name but also serve the classic assets. The frame service
-reads from the registries; the synchronizer and the script import write to them.
+Classes marked with * serve templates and media assets alike. The frame service reads from the registries;
+the synchronizer and the script import write to them.
 
 ## Layers
 
@@ -35,12 +35,20 @@ When they are registered already, for example after reopening the window, it rel
 
 ## Registries and editing
 
-Template and asset classes derive from `TemplateAsset`; their public read/write properties are the editable
-fields. `TemplateRegistry<T>` is uWED's `NamedAssetRegistry<T>` for one type. It raises `AssetChanged` and
-`ListChanged` and supports `BeginBatch`/`EndBatch` (flushed as `BatchFlushed`). `ListVersion` increases with
-every list change so views can skip rebuilding choice lists.
+Every class derives from `AcknexAsset`, and its public read/write properties are the editable fields:
 
-Editing goes through `TemplateEditSession`, which is uWED's `EditSession<T>` for templates and assets; see
+| Base class | Derived types |
+|---|---|
+| `TemplateAsset` | Texture, Wall, Thing, Actor, Region and Way templates: map items use them by name |
+| `FileAsset` | Bmap, Ovly, Font, Flic, Model, Sound, Music: data read from a source file |
+| `AcknexAsset` directly | Palette |
+
+Each type has one uWED `NamedAssetRegistry<T>`. It raises `AssetChanged` and `ListChanged` and supports
+`BeginBatch`/`EndBatch` (flushed as `BatchFlushed`). `ListVersion` increases with every list change so views can
+skip rebuilding choice lists. `MediaRegistries` holds the registries of the media assets (file assets and
+Palette), which share one name space.
+
+Editing goes through uWED's `EditSession<AcknexAsset>`; see
 [Controls: editing](../../uWED/Docs/ControlsEditing.md).
 
 ## Texture data
@@ -55,7 +63,7 @@ properties that give a list its grid shape; sides are always rows, cycles always
 File lookup, 8-bit decoding, the cutout cache and animation come from uWED, see
 [Bitmaps](../../uWED/Docs/ControlsBitmaps.md) and [Textures](../../uWED/Docs/ControlsTextures.md). Acknex adds:
 
-- `AcknexPalettes` selects the palette a bitmap is drawn with.
+- `PaletteResolver` selects the palette a bitmap is drawn with.
 - `BitmapCutouts` is uWED's cutout cache using that palette; `Create(bitmap, mirror)` can flip horizontally.
 - `TextureFrames.Create(texture, side)` builds one image per cycle for a side. A texture with `Sky` gets
   one panorama per cycle, all sides stitched left to right.
@@ -71,9 +79,9 @@ and templates inside a registry batch and writes a result log with timings. Prop
 
 ## UI
 
-- Template window: uWED's `AssetWindow` hosts one `TemplatePane<T>` per type, created by
-  `AcknexTemplateWindowProvider`. Each pane has a list and a `TemplateTabSet` with one tab per
-  `TemplatePropertyGroup`.
+- Template window: uWED's `AssetWindow` hosts one `AcknexPane<T>` per type, created by
+  `AcknexAssetWindowProvider`. Each pane has a list and a `AcknexTabSet` with one tab per
+  `AcknexPropertyGroup`.
 - [Manipulators](Manipulators.md) reuse the same tabs.
 - [Inspectors](Inspectors.md) show the same property groups one below the other.
 

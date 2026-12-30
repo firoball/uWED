@@ -9,14 +9,15 @@ using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Platform;
 using AssetFont = uWED.Acknex.Runtime.Model.Assets.Font;
 using AssetModel = uWED.Acknex.Runtime.Model.Assets.Model;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Editor.AssetMenu
 {
-    /// <summary>Operations on the Template assets of one Template type, resolved through the type's
+    /// <summary>Operations on the assets of one asset type, resolved through the type's
     /// registry in the ServiceLocator. All do nothing (or return null) while no registry is registered.</summary>
-    internal interface ITemplateTypeHandler
+    internal interface IAcknexAssetTypeHandler
     {
-        /// <summary>The Template type handled.</summary>
+        /// <summary>The asset type handled.</summary>
         Type AssetType { get; }
 
         /// <summary>Re-reads the type's registry from storage.</summary>
@@ -25,41 +26,41 @@ namespace uWED.Acknex.Editor.AssetMenu
         /// <summary>Enforces the Name rules for an imported or moved Template asset: a registered Template
         /// gets back the Name it is registered under and its file is named after it; an unregistered one
         /// gets a unique Name if another Template of the type already uses its Name.</summary>
-        void EnforceName(TemplateAsset template);
+        void EnforceName(AcknexAsset template);
 
         /// <summary>Creates a new Template whose Name is baseName made unique, or null without a registry.</summary>
-        TemplateAsset Create(string baseName);
+        AcknexAsset Create(string baseName);
 
         /// <summary>Creates a copy of source under a generated unique Name, or null without a registry.</summary>
-        TemplateAsset Copy(TemplateAsset source);
+        AcknexAsset Copy(AcknexAsset source);
     }
 
-    /// <summary>The Template and asset types that have a registry, with their handlers.</summary>
-    internal static class TemplateTypes
+    /// <summary>The asset types that have a registry, with their handlers.</summary>
+    internal static class AcknexAssetTypes
     {
-        static readonly ITemplateTypeHandler[] s_all =
+        static readonly IAcknexAssetTypeHandler[] s_all =
         {
-            new TemplateTypeHandler<WallTemplate>(),
-            new TemplateTypeHandler<RegionTemplate>(),
-            new TemplateTypeHandler<ThingTemplate>(),
-            new TemplateTypeHandler<ActorTemplate>(),
-            new TemplateTypeHandler<WayTemplate>(),
-            new TemplateTypeHandler<TextureTemplate>(),
-            new TemplateTypeHandler<Bmap>(),
-            new TemplateTypeHandler<Ovly>(),
-            new TemplateTypeHandler<AssetFont>(),
-            new TemplateTypeHandler<Flic>(),
-            new TemplateTypeHandler<AssetModel>(),
-            new TemplateTypeHandler<Sound>(),
-            new TemplateTypeHandler<Music>(),
-            new TemplateTypeHandler<Palette>(),
+            new AcknexAssetTypeHandler<WallTemplate>(),
+            new AcknexAssetTypeHandler<RegionTemplate>(),
+            new AcknexAssetTypeHandler<ThingTemplate>(),
+            new AcknexAssetTypeHandler<ActorTemplate>(),
+            new AcknexAssetTypeHandler<WayTemplate>(),
+            new AcknexAssetTypeHandler<TextureTemplate>(),
+            new AcknexAssetTypeHandler<Bmap>(),
+            new AcknexAssetTypeHandler<Ovly>(),
+            new AcknexAssetTypeHandler<AssetFont>(),
+            new AcknexAssetTypeHandler<Flic>(),
+            new AcknexAssetTypeHandler<AssetModel>(),
+            new AcknexAssetTypeHandler<Sound>(),
+            new AcknexAssetTypeHandler<Music>(),
+            new AcknexAssetTypeHandler<Palette>(),
         };
 
         /// <summary>Every handler.</summary>
-        public static IReadOnlyList<ITemplateTypeHandler> All => s_all;
+        public static IReadOnlyList<IAcknexAssetTypeHandler> All => s_all;
 
         /// <summary>The handler of exactly the given Template type, or null if the type has none.</summary>
-        public static ITemplateTypeHandler Find(Type assetType)
+        public static IAcknexAssetTypeHandler Find(Type assetType)
         {
             foreach (var handler in s_all)
             {
@@ -70,19 +71,19 @@ namespace uWED.Acknex.Editor.AssetMenu
         }
     }
 
-    internal sealed class TemplateTypeHandler<T> : ITemplateTypeHandler where T : TemplateAsset
+    internal sealed class AcknexAssetTypeHandler<T> : IAcknexAssetTypeHandler where T : AcknexAsset
     {
         public Type AssetType => typeof(T);
 
         public void Reload()
         {
-            if (ServiceLocator.TryGet<TemplateRegistry<T>>(out var registry))
+            if (ServiceLocator.TryGet<NamedAssetRegistry<T>>(out var registry))
                 registry.Reload();
         }
 
-        public void EnforceName(TemplateAsset template)
+        public void EnforceName(AcknexAsset template)
         {
-            if (template is not T typed || !ServiceLocator.TryGet<TemplateRegistry<T>>(out var registry))
+            if (template is not T typed || !ServiceLocator.TryGet<NamedAssetRegistry<T>>(out var registry))
                 return;
 
             if (registry.TryGetRegisteredName(typed, out var registeredName))
@@ -114,10 +115,10 @@ namespace uWED.Acknex.Editor.AssetMenu
                 Debug.LogWarning($"Template file '{path}' could not be renamed to '{template.Name}': {error}", template);
         }
 
-        public TemplateAsset Create(string baseName)
-            => ServiceLocator.TryGet<TemplateRegistry<T>>(out var registry) ? registry.Create(registry.UniqueName(baseName)) : null;
+        public AcknexAsset Create(string baseName)
+            => ServiceLocator.TryGet<NamedAssetRegistry<T>>(out var registry) ? registry.Create(registry.UniqueName(baseName)) : null;
 
-        public TemplateAsset Copy(TemplateAsset source)
-            => source is T typed && ServiceLocator.TryGet<TemplateRegistry<T>>(out var registry) ? registry.Clone(typed, null) : null;
+        public AcknexAsset Copy(AcknexAsset source)
+            => source is T typed && ServiceLocator.TryGet<NamedAssetRegistry<T>>(out var registry) ? registry.Clone(typed, null) : null;
     }
 }

@@ -4,6 +4,7 @@ using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.UI.Textures;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.UI.Inspector
 {
@@ -26,11 +27,11 @@ namespace uWED.Acknex.Runtime.UI.Inspector
 
         /// <summary>Creates the provider over the Template registries and their resolvers.</summary>
         public AcknexTextureInfoProvider(
-            TemplateRegistry<WallTemplate> wallRegistry, TemplateResolver<WallTemplate> wallResolver,
-            TemplateRegistry<RegionTemplate> regionRegistry, TemplateResolver<RegionTemplate> regionResolver,
-            TemplateRegistry<ThingTemplate> thingRegistry, TemplateResolver<ThingTemplate> thingResolver,
-            TemplateRegistry<ActorTemplate> actorRegistry, TemplateResolver<ActorTemplate> actorResolver,
-            TemplateRegistry<TextureTemplate> textureRegistry)
+            NamedAssetRegistry<WallTemplate> wallRegistry, TemplateResolver<WallTemplate> wallResolver,
+            NamedAssetRegistry<RegionTemplate> regionRegistry, TemplateResolver<RegionTemplate> regionResolver,
+            NamedAssetRegistry<ThingTemplate> thingRegistry, TemplateResolver<ThingTemplate> thingResolver,
+            NamedAssetRegistry<ActorTemplate> actorRegistry, TemplateResolver<ActorTemplate> actorResolver,
+            NamedAssetRegistry<TextureTemplate> textureRegistry)
         {
             m_wallResolver = wallResolver;
             m_regionResolver = regionResolver;
@@ -73,7 +74,7 @@ namespace uWED.Acknex.Runtime.UI.Inspector
             return Describe(template?.Texture);
         }
 
-        void Forward<T>(TemplateRegistry<T> registry) where T : TemplateAsset
+        void Forward<T>(NamedAssetRegistry<T> registry) where T : AcknexAsset
         {
             registry.AssetChanged += _ =>
             {

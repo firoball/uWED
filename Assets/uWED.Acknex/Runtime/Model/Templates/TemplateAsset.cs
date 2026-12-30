@@ -1,12 +1,7 @@
-using uWED.Runtime.Registry;
-
 namespace uWED.Acknex.Runtime.Model.Templates
 {
-    /// <summary>
-    /// Common base for every Acknex Template asset (WallTemplate, ThingTemplate, ActorTemplate,
-    /// RegionTemplate, TextureTemplate, ...). Its Name is the WDL identifier.
-    /// </summary>
-    public abstract class TemplateAsset : NamedAsset
+    /// <summary>Common base for every Template: an asset that map items use by its Name.</summary>
+    public abstract class TemplateAsset : AcknexAsset
     {
     }
 }

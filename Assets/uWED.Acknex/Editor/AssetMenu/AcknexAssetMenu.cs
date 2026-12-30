@@ -9,12 +9,12 @@ using AssetModel = uWED.Acknex.Runtime.Model.Assets.Model;
 namespace uWED.Acknex.Editor.AssetMenu
 {
     /// <summary>
-    /// "Assets/Create/uWED/Acknex" menu: creates Templates and classic assets through their registry (so
+    /// "Assets/Create/uWED/Acknex" menu: creates Templates and media assets through their registry (so
     /// the file lands in the type's folder and open pickers update) and copies the selected Template or
     /// asset; the copy entry is enabled only while one is selected. The gap between the create and copy priorities makes
     /// Unity draw a separator.
     /// </summary>
-    public static class TemplateAssetMenu
+    public static class AcknexAssetMenu
     {
         const string MenuRoot = "Assets/Create/uWED/Acknex/";
         const int CreatePriority = 1000;
@@ -63,18 +63,18 @@ namespace uWED.Acknex.Editor.AssetMenu
         static void CreatePalette() => Create(typeof(Palette), "newpalette");
 
         [MenuItem(MenuRoot + "Copy of Selected Template", true, CopyPriority)]
-        static bool ValidateCopy() => Selection.activeObject is TemplateAsset selected && TemplateTypes.Find(selected.GetType()) != null;
+        static bool ValidateCopy() => Selection.activeObject is AcknexAsset selected && AcknexAssetTypes.Find(selected.GetType()) != null;
 
         [MenuItem(MenuRoot + "Copy of Selected Template", false, CopyPriority)]
         static void CopySelected()
         {
-            var source = (TemplateAsset)Selection.activeObject;
-            Show(TemplateTypes.Find(source.GetType()).Copy(source));
+            var source = (AcknexAsset)Selection.activeObject;
+            Show(AcknexAssetTypes.Find(source.GetType()).Copy(source));
         }
 
-        static void Create(Type assetType, string baseName) => Show(TemplateTypes.Find(assetType).Create(baseName));
+        static void Create(Type assetType, string baseName) => Show(AcknexAssetTypes.Find(assetType).Create(baseName));
 
-        static void Show(TemplateAsset template)
+        static void Show(AcknexAsset template)
         {
             if (template == null)
             {

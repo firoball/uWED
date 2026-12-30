@@ -3,6 +3,7 @@ using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Bitmaps;
 using uWED.Runtime.UI.Textures;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.Bitmaps
 {
@@ -13,11 +14,11 @@ namespace uWED.Acknex.Runtime.Bitmaps
     /// </summary>
     public sealed class TextureFrameService
     {
-        readonly TemplateRegistry<TextureTemplate> m_textures;
+        readonly NamedAssetRegistry<TextureTemplate> m_textures;
         readonly Dictionary<TextureTemplate, List<TextureFrame>> m_owned = new Dictionary<TextureTemplate, List<TextureFrame>>();
 
         /// <summary>Starts supplying frames for the Textures of textures, depending on the assets.</summary>
-        public TextureFrameService(TemplateRegistry<TextureTemplate> textures, AcknexAssetRegistries assets)
+        public TextureFrameService(NamedAssetRegistry<TextureTemplate> textures, MediaRegistries assets)
         {
             m_textures = textures;
             TextureTemplate.FrameBuilder = Build;
@@ -33,7 +34,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
 
         // Reacts to changes of registry: each change at once, those of a batch together once the batch is
         // flushed. single handles the change of one Template, null invalidates everything.
-        void Watch<T>(TemplateRegistry<T> registry, System.Action<T> single) where T : TemplateAsset
+        void Watch<T>(NamedAssetRegistry<T> registry, System.Action<T> single) where T : AcknexAsset
         {
             bool pending = false;
             registry.AssetChanged += template =>

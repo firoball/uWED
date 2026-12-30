@@ -1,5 +1,6 @@
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.Registry
 {
@@ -9,17 +10,17 @@ namespace uWED.Acknex.Runtime.Registry
     /// </summary>
     public sealed class ActorTargetResolver
     {
-        readonly TemplateRegistry<WayTemplate> m_ways;
-        readonly TemplateRegistry<ActorTemplate> m_actors;
-        readonly TemplateRegistry<ThingTemplate> m_things;
-        readonly TemplateRegistry<WallTemplate> m_walls;
+        readonly NamedAssetRegistry<WayTemplate> m_ways;
+        readonly NamedAssetRegistry<ActorTemplate> m_actors;
+        readonly NamedAssetRegistry<ThingTemplate> m_things;
+        readonly NamedAssetRegistry<WallTemplate> m_walls;
 
         /// <summary>Creates a resolver over the registries; each may be null.</summary>
         public ActorTargetResolver(
-            TemplateRegistry<WayTemplate> ways,
-            TemplateRegistry<ActorTemplate> actors,
-            TemplateRegistry<ThingTemplate> things,
-            TemplateRegistry<WallTemplate> walls)
+            NamedAssetRegistry<WayTemplate> ways,
+            NamedAssetRegistry<ActorTemplate> actors,
+            NamedAssetRegistry<ThingTemplate> things,
+            NamedAssetRegistry<WallTemplate> walls)
         {
             m_ways = ways;
             m_actors = actors;
@@ -44,7 +45,7 @@ namespace uWED.Acknex.Runtime.Registry
             return result;
         }
 
-        static void Consider<T>(TemplateRegistry<T> registry, ActorTargetKind kind, string name,
+        static void Consider<T>(NamedAssetRegistry<T> registry, ActorTargetKind kind, string name,
             ref ActorTargetRef result, ref int matches) where T : TemplateAsset
         {
             var template = registry?.Get(name);

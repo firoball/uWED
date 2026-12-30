@@ -56,7 +56,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         void AddReference<T>(ActorTargetKind kind) where T : TemplateAsset
         {
-            var field = new TemplateReferenceField<T>();
+            var field = new AcknexReferenceField<T>();
             field.ValueChanged += template => Emit(template);
             m_references[kind] = field;
             m_referenceElements[kind] = field;

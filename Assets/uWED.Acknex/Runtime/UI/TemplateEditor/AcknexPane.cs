@@ -6,23 +6,24 @@ using uWED.Acknex.Runtime.Registry;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Editing;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
     /// <summary>
-    /// Template window content for one Template type. A Template used by no instance in the open map is
+    /// Template window content for one asset type. A Template used by no instance in the open map is
     /// greyed out and can be renamed or deleted; a rename also updates the Actor Templates targeting it by
     /// name. The selected Template's properties are edited in the same tabs the Manipulators show, always
     /// in edit mode.
     /// </summary>
-    /// <typeparam name="T">The Template type.</typeparam>
-    internal class TemplatePane<T> : AssetPane<T> where T : TemplateAsset
+    /// <typeparam name="T">The asset type.</typeparam>
+    internal class AcknexPane<T> : AssetPane<T> where T : AcknexAsset
     {
         static readonly IReadOnlyDictionary<string, int> s_noCounts = new Dictionary<string, int>();
 
         readonly Type m_dataType;
-        readonly TemplateResolver<T> m_resolver;
-        readonly TemplateTabSet<T> m_tabs;
+        readonly ITemplateUsage<T> m_usage;
+        readonly AcknexTabSet<T> m_tabs;
         readonly TabView m_tabView;
         readonly Func<string, string, int> m_onRenamed;
         readonly string m_usageNoun;
@@ -39,19 +40,20 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         /// rowBuilder builds the detail row of a Template. onRenamed, if given, is called with the old and
         /// new Name after a rename and returns how many Actor Templates it updated. typeFilter, if given,
         /// restricts the usage counts to map data whose TypeId passes it (several Template types can share
-        /// one kind of map data). With usageTracked false the map's use of the Templates is unknown: no
+        /// one kind of map data). With usageTracked false, or without a
+        /// usage (assets that are no Templates), the map's use of the Templates is unknown: no
         /// Template is greyed out and none can be renamed or deleted.</summary>
-        public TemplatePane(string caption, Type dataType, TemplateRegistry<T> registry, TemplateResolver<T> resolver,
-            IReadOnlyList<TemplatePropertyGroup> groups, string usageNoun, Func<T, VisualElement> rowBuilder,
+        public AcknexPane(string caption, Type dataType, NamedAssetRegistry<T> registry, ITemplateUsage<T> usage,
+            IReadOnlyList<AcknexPropertyGroup> groups, string usageNoun, Func<T, VisualElement> rowBuilder,
             Func<string, string, int> onRenamed = null, Func<int, bool> typeFilter = null, bool usageTracked = true)
             : base(caption, registry, rowBuilder, "Template")
         {
             m_dataType = dataType;
-            m_resolver = resolver;
+            m_usage = usage;
             m_usageNoun = usageNoun;
             m_onRenamed = onRenamed;
             m_typeFilter = typeFilter;
-            m_usageTracked = usageTracked;
+            m_usageTracked = usageTracked && usage != null;
 
             if (groups.Count == 0)
             {
@@ -61,7 +63,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 return;
             }
 
-            m_tabs = new TemplateTabSet<T>(registry, resolver, groups, usageNoun);
+            m_tabs = new AcknexTabSet<T>(registry, usage, groups, usageNoun);
             m_tabs.DirtyChanged += NotifyDirtyChanged;
 
             m_tabView = new TabView();
@@ -122,13 +124,13 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 return false;
             }
 
-            if (template.Name == TemplateResolver<T>.DefaultName)
+            if (m_usage.IsDefault(template))
             {
                 note = "The default Template can't be renamed or deleted.";
                 return false;
             }
 
-            int users = m_resolver.CountUsers(m_countByName, template);
+            int users = m_usage.CountUsers(m_countByName, template);
             if (users > 0)
             {
                 note = $"Used by {users} {m_usageNoun}{(users == 1 ? string.Empty : "s")} in the open map, so it can't be renamed or deleted.";
@@ -139,7 +141,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             return true;
         }
 
-        protected override bool IsUnused(T template) => m_usageTracked && m_resolver.CountUsers(m_countByName, template) == 0;
+        protected override bool IsUnused(T template) => m_usageTracked && m_usage.CountUsers(m_countByName, template) == 0;
 
         protected override string DeleteMessage(T template)
             => base.DeleteMessage(template) + " Maps or scripts other than the open map may still use this name.";
@@ -154,7 +156,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         // The Template's own Edit, Apply, Discard and Clone & Edit buttons are hidden in this window; keep
         // them out of the Tab order as well.
-        static void ExcludeBarButtonsFromFocusOrder(TemplateTab tab)
+        static void ExcludeBarButtonsFromFocusOrder(AcknexTab tab)
         {
             tab.Query<Button>()
                 .Where(button => button.parent != null && button.parent.ClassListContains(SharedEditBar.ButtonRowClass))

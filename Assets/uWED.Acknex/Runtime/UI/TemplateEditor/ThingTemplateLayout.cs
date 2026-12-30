@@ -26,12 +26,12 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         };
 
         /// <summary>The property groups in display order.</summary>
-        public static readonly IReadOnlyList<TemplatePropertyGroup> Groups = new[]
+        public static readonly IReadOnlyList<AcknexPropertyGroup> Groups = new[]
         {
-            new TemplatePropertyGroup("Properties", NumericProperties.Concat(ReferenceProperties).ToArray()),
-            new TemplatePropertyGroup("Flags", FlagProperties, columns: 3, clearAllButton: true),
+            new AcknexPropertyGroup("Properties", NumericProperties.Concat(ReferenceProperties).ToArray()),
+            new AcknexPropertyGroup("Flags", FlagProperties, columns: 3, clearAllButton: true),
             SkillTemplateLayout.Group,
-            new TemplatePropertyGroup("Actions", new[] { "If_near", "If_far", "If_hit", "Each_cycle", "Each_tick" }),
+            new AcknexPropertyGroup("Actions", new[] { "If_near", "If_far", "If_hit", "Each_cycle", "Each_tick" }),
         };
     }
 }

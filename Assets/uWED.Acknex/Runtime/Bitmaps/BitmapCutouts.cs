@@ -32,6 +32,6 @@ namespace uWED.Acknex.Runtime.Bitmaps
             => bitmap == null ? null : s_cache.Create(bitmap, mirror);
 
         static byte[] SelectPalette(IBitmapRegion region, IndexedImage image)
-            => AcknexPalettes.ResolvePalette(((Bitmap)region).Palette, image, out _);
+            => PaletteResolver.ResolvePalette(((Bitmap)region).Palette, image, out _);
     }
 }

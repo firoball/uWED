@@ -8,6 +8,8 @@ using uWED.Runtime.UI.Textures;
 using AssetFont = uWED.Acknex.Runtime.Model.Assets.Font;
 using AssetOvly = uWED.Acknex.Runtime.Model.Assets.Ovly;
 using BitmapAsset = uWED.Acknex.Runtime.Model.Assets.Bitmap;
+using uWED.Runtime.Editing;
+using uWED.Acknex.Runtime.Model.Templates;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
@@ -29,7 +31,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         const float StandardAspect = 0.75f;
         const string PrefsKey = "uWED.Acknex::BitmapRegionField";
 
-        readonly Func<TemplateEditSession> m_session;
+        readonly Func<EditSession<AcknexAsset>> m_session;
         readonly Action m_refreshHost;
         readonly BitmapRegionPanel m_panel = new BitmapRegionPanel { PrefsKey = PrefsKey };
         readonly Label m_status = new Label();
@@ -49,7 +51,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         /// <summary>session gives the session to edit (null while unbound); refreshHost reloads the host's
         /// fields after the region was changed by dragging.</summary>
-        public BitmapRegionField(Func<TemplateEditSession> session, Action refreshHost)
+        public BitmapRegionField(Func<EditSession<AcknexAsset>> session, Action refreshHost)
         {
             m_session = session;
             m_refreshHost = refreshHost;
@@ -168,7 +170,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             return string.Join(" or ", names);
         }
 
-        void RefreshFont(AssetFont font, TemplateEditSession session)
+        void RefreshFont(AssetFont font, EditSession<AcknexAsset> session)
         {
             m_cutout = string.Empty;
             foreach (var button in m_fromImage)
@@ -241,7 +243,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
             string note = null;
             var texture = image is IndexedImage indexed
-                ? indexed.CreateTexture(indexed.Bounds, AcknexPalettes.ResolvePalette(asset.Palette, indexed, out note))
+                ? indexed.CreateTexture(indexed.Bounds, PaletteResolver.ResolvePalette(asset.Palette, indexed, out note))
                 : image.CreateTexture(image.Bounds);
             Show(texture, $"{image.Width} x {image.Height}", note);
         }

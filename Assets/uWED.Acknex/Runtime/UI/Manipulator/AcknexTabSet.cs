@@ -5,17 +5,19 @@ using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Acknex.Runtime.UI.TemplateEditor;
 using uWED.Runtime.UI.Editing;
+using uWED.Runtime.Editing;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.UI.Manipulator
 {
     /// <summary>
-    /// Type-erased view of a TemplateTabSet&lt;T&gt;, so a Manipulator can drive the sets of several
+    /// Type-erased view of a AcknexTabSet&lt;T&gt;, so a Manipulator can drive the sets of several
     /// Template types the same way.
     /// </summary>
-    internal interface ITemplateTabSet
+    internal interface IAcknexTabSet
     {
         /// <summary>The tabs of the set, in display order.</summary>
-        IReadOnlyList<TemplateTab> Tabs { get; }
+        IReadOnlyList<AcknexTab> Tabs { get; }
 
         /// <summary>Raised when a tab's "Clone &amp; Edit" button is pressed.</summary>
         event Action CloneRequested;
@@ -35,7 +37,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
 
         /// <summary>The bound Template as the tabs show it: the working copy while editing, otherwise the
         /// saved Template; null without a bound Template.</summary>
-        TemplateAsset CurrentTemplate { get; }
+        AcknexAsset CurrentTemplate { get; }
 
         /// <summary>Starts editing the bound Template. No effect without one.</summary>
         void BeginEdit();
@@ -48,31 +50,31 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
     }
 
     /// <summary>
-    /// The Template tabs of one Template type, built from a layout and bound to one edit session at a
+    /// The tabs of one asset type, built from a layout and bound to one edit session at a
     /// time: the one on the Template currently selected in the Manipulator's picker. Binding writes the
     /// Template's name and usage text ("used by N objects") into the tabs. When the bound Template is
     /// changed elsewhere the tabs reload their fields, unless they are editing it.
     /// </summary>
-    /// <typeparam name="T">The Template type the tabs edit.</typeparam>
-    internal class TemplateTabSet<T> : EditTabSet, ITemplateTabSet where T : TemplateAsset
+    /// <typeparam name="T">The asset type the tabs edit.</typeparam>
+    internal class AcknexTabSet<T> : EditTabSet, IAcknexTabSet where T : AcknexAsset
     {
-        readonly TemplateRegistry<T> m_registry;
-        readonly TemplateResolver<T> m_resolver;
+        readonly NamedAssetRegistry<T> m_registry;
+        readonly ITemplateUsage<T> m_usage;
         readonly string m_usageNoun;
-        readonly TemplateTab[] m_tabs;
+        readonly AcknexTab[] m_tabs;
 
         /// <inheritdoc/>
-        public IReadOnlyList<TemplateTab> Tabs => m_tabs;
+        public IReadOnlyList<AcknexTab> Tabs => m_tabs;
 
-        /// <summary>Builds one tab per group. registry persists applied edits, resolver and usageNoun
-        /// produce the usage text.</summary>
-        public TemplateTabSet(TemplateRegistry<T> registry, TemplateResolver<T> resolver, IReadOnlyList<TemplatePropertyGroup> groups, string usageNoun)
-            : base(groups.Select(group => new TemplateTab(typeof(T), group)).ToArray<EditTab>())
+        /// <summary>Builds one tab per group. registry persists applied edits, usage (null for
+        /// assets that are no Templates) and usageNoun produce the usage text.</summary>
+        public AcknexTabSet(NamedAssetRegistry<T> registry, ITemplateUsage<T> usage, IReadOnlyList<AcknexPropertyGroup> groups, string usageNoun)
+            : base(groups.Select(group => new AcknexTab(typeof(T), group)).ToArray<EditTab>())
         {
             m_registry = registry;
-            m_resolver = resolver;
+            m_usage = usage;
             m_usageNoun = usageNoun;
-            m_tabs = EditTabs.Cast<TemplateTab>().ToArray();
+            m_tabs = EditTabs.Cast<AcknexTab>().ToArray();
 
             registry.AssetChanged += NotifyAssetChanged;
             foreach (var tab in m_tabs)
@@ -84,13 +86,13 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         /// linearStep is the step of the float fields.</summary>
         public void Bind(T template, string openName, IReadOnlyDictionary<string, int> countByName, float linearStep)
         {
-            var session = template != null ? new TemplateEditSession(template, asset => m_registry.MarkDirty((T)asset)) : null;
+            var session = template != null ? new EditSession<AcknexAsset>(template, asset => m_registry.MarkDirty((T)asset)) : null;
             string title = template != null ? $"{template.Name} · {BuildUsageText(template, openName, countByName)}" : string.Empty;
             BindSession(session, title, linearStep);
         }
 
         /// <inheritdoc/>
-        public TemplateAsset CurrentTemplate => Session?.CurrentAsset as TemplateAsset;
+        public AcknexAsset CurrentTemplate => Session?.CurrentAsset as AcknexAsset;
 
         /// <inheritdoc/>
         public event Action CloneRequested;
@@ -100,11 +102,11 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         /// table only a general sharing note can be shown.</summary>
         string BuildUsageText(T template, string openName, IReadOnlyDictionary<string, int> countByName)
         {
-            if (countByName == null)
+            if (countByName == null || m_usage == null)
                 return $"shared by every {m_usageNoun} using this Template";
 
-            int count = m_resolver.CountUsers(countByName, template);
-            if (!m_resolver.Matches(openName, template))
+            int count = m_usage.CountUsers(countByName, template);
+            if (!m_usage.Matches(openName, template))
                 count++;
 
             return count == 1 ? $"used by 1 {m_usageNoun}" : $"used by {count} {m_usageNoun}s";

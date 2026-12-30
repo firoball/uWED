@@ -8,6 +8,7 @@ using uWED.Acknex.Runtime.UI.TemplateEditor;
 using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.Platform;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.UI.Manipulator
 {
@@ -22,7 +23,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
     /// </summary>
     public class AcknexRegionManipulator : RegionManipulator
     {
-        readonly TemplateRegistry<RegionTemplate> m_templateRegistry;
+        readonly NamedAssetRegistry<RegionTemplate> m_templateRegistry;
         readonly TemplateResolver<RegionTemplate> m_templateResolver;
         GenericComboBoxField<RegionTemplate> m_templateCombo;
         // Axis labels of RegionManipulator's Heights stepper, repeated by the Default row below it.
@@ -30,7 +31,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         const string HeightCeilLabel = "Ceil";
         const string UsageNoun = "region";
 
-        readonly TemplateTabSet<RegionTemplate> m_templateTabs;
+        readonly AcknexTabSet<RegionTemplate> m_templateTabs;
         NameTextureSlot m_floorTextureSlot;
         NameTextureSlot m_ceilTextureSlot;
 
@@ -51,7 +52,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         /// "+") read from templateRegistry directly; Segment/Region→Template resolution (including the
         /// no-match-yet default policy) goes through templateResolver instead, which wraps that same
         /// registry.</summary>
-        public AcknexRegionManipulator(VisualTreeAsset baseUxml, IManipulatorSettings settings, TemplateRegistry<RegionTemplate> templateRegistry, TemplateResolver<RegionTemplate> templateResolver)
+        public AcknexRegionManipulator(VisualTreeAsset baseUxml, IManipulatorSettings settings, NamedAssetRegistry<RegionTemplate> templateRegistry, TemplateResolver<RegionTemplate> templateResolver)
             : base(baseUxml, settings)
         {
             m_templateRegistry = templateRegistry;
@@ -61,7 +62,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             BuildTemplatePicker();
             BuildHeightDefaults();
 
-            m_templateTabs = new TemplateTabSet<RegionTemplate>(templateRegistry, templateResolver, RegionTemplateLayout.Groups, UsageNoun);
+            m_templateTabs = new AcknexTabSet<RegionTemplate>(templateRegistry, templateResolver, RegionTemplateLayout.Groups, UsageNoun);
             WireTemplateTabs();
         }
 
@@ -111,7 +112,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             BindTemplateTabs();
         }
 
-        /// <summary>Copies the selected Template under a generated unique name (see TemplateRegistry.Clone),
+        /// <summary>Copies the selected Template under a generated unique name (see NamedAssetRegistry.Clone),
         /// selects the copy and starts editing it.</summary>
         void CloneCurrentTemplate()
         {
@@ -134,9 +135,9 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             {
                 // Choices/ItemFactory/Sanitizer read straight off the registry, which implements
                 // IGenericNameProvider<RegionTemplate> for exactly this purpose - the registry's
-                // ItemFactory stays in-memory only (see TemplateRegistry.BuildTransientCandidate); the real
+                // ItemFactory stays in-memory only (see NamedAssetRegistry.BuildTransientCandidate); the real
                 // persist-on-Add is committed separately in OnTemplateComboValueChanged via
-                // TemplateRegistry.Create.
+                // NamedAssetRegistry.Create.
                 Choices = m_templateRegistry.Choices,
                 ItemFactory = m_templateRegistry.ItemFactory,
                 Sanitizer = m_templateRegistry.Sanitizer,
@@ -286,8 +287,8 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         }
 
         /// <summary>Distinguishes an ordinary row selection (already-registered Template) from a
-        /// confirmed "+" (a candidate not yet in TemplateRegistry.ByName), and for the latter, persists
-        /// and registers it as a new empty Template via TemplateRegistry.Create.</summary>
+        /// confirmed "+" (a candidate not yet in NamedAssetRegistry.ByName), and for the latter, persists
+        /// and registers it as a new empty Template via NamedAssetRegistry.Create.</summary>
         void OnTemplateComboValueChanged(ChangeEvent<RegionTemplate> evt)
         {
             var newValue = evt.newValue;

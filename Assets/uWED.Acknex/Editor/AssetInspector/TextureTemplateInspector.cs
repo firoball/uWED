@@ -11,6 +11,6 @@ namespace uWED.Acknex.Editor.AssetInspector
     public class TextureTemplateInspector : TemplateInspector<TextureTemplate>
     {
         /// <summary>The Texture layout shared with the Template window.</summary>
-        protected override IReadOnlyList<TemplatePropertyGroup> Groups => TextureTemplateLayout.Groups;
+        protected override IReadOnlyList<AcknexPropertyGroup> Groups => TextureTemplateLayout.Groups;
     }
 }

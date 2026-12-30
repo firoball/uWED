@@ -9,26 +9,26 @@ using uWED.Runtime.Registry;
 namespace uWED.Acknex.Runtime.Registry
 {
     /// <summary>
-    /// The registries of the classic asset types, created over one storage. An asset is identified by its
+    /// The registries of the media asset types (file assets and Palettes), created over one storage. An asset is identified by its
     /// Name alone; several assets may use the same source file. All asset types share one name space, so
     /// a Name used by an asset of one type is reserved in the registries of the others.
     /// </summary>
-    public sealed class AcknexAssetRegistries
+    public sealed class MediaRegistries
     {
         readonly Func<string, bool>[] m_hasName;
         readonly INamedAssetRegistry[] m_all;
 
         /// <summary>Creates a registry for each asset type over storage.</summary>
-        public AcknexAssetRegistries(IAssetStorageService storage)
+        public MediaRegistries(IAssetStorageService storage)
         {
-            Bmaps = new TemplateRegistry<Bmap>(storage);
-            Ovlys = new TemplateRegistry<Ovly>(storage);
-            Fonts = new TemplateRegistry<AssetFont>(storage);
-            Flics = new TemplateRegistry<Flic>(storage);
-            Models = new TemplateRegistry<AssetModel>(storage);
-            Sounds = new TemplateRegistry<Sound>(storage);
-            Musics = new TemplateRegistry<Music>(storage);
-            Palettes = new TemplateRegistry<Palette>(storage);
+            Bmaps = new NamedAssetRegistry<Bmap>(storage);
+            Ovlys = new NamedAssetRegistry<Ovly>(storage);
+            Fonts = new NamedAssetRegistry<AssetFont>(storage);
+            Flics = new NamedAssetRegistry<Flic>(storage);
+            Models = new NamedAssetRegistry<AssetModel>(storage);
+            Sounds = new NamedAssetRegistry<Sound>(storage);
+            Musics = new NamedAssetRegistry<Music>(storage);
+            Palettes = new NamedAssetRegistry<Palette>(storage);
 
             m_all = new INamedAssetRegistry[] { Bmaps, Ovlys, Fonts, Flics, Models, Sounds, Musics, Palettes };
             m_hasName = new Func<string, bool>[]
@@ -72,21 +72,21 @@ namespace uWED.Acknex.Runtime.Registry
         }
 
         /// <summary>Bitmap images.</summary>
-        public TemplateRegistry<Bmap> Bmaps { get; }
+        public NamedAssetRegistry<Bmap> Bmaps { get; }
         /// <summary>Overlay images.</summary>
-        public TemplateRegistry<Ovly> Ovlys { get; }
+        public NamedAssetRegistry<Ovly> Ovlys { get; }
         /// <summary>Bitmap fonts.</summary>
-        public TemplateRegistry<AssetFont> Fonts { get; }
+        public NamedAssetRegistry<AssetFont> Fonts { get; }
         /// <summary>Flic animations.</summary>
-        public TemplateRegistry<Flic> Flics { get; }
+        public NamedAssetRegistry<Flic> Flics { get; }
         /// <summary>3D models.</summary>
-        public TemplateRegistry<AssetModel> Models { get; }
+        public NamedAssetRegistry<AssetModel> Models { get; }
         /// <summary>Sound effects.</summary>
-        public TemplateRegistry<Sound> Sounds { get; }
+        public NamedAssetRegistry<Sound> Sounds { get; }
         /// <summary>Music tracks.</summary>
-        public TemplateRegistry<Music> Musics { get; }
+        public NamedAssetRegistry<Music> Musics { get; }
         /// <summary>Palettes.</summary>
-        public TemplateRegistry<Palette> Palettes { get; }
+        public NamedAssetRegistry<Palette> Palettes { get; }
 
         /// <summary>Re-reads every asset registry from storage.</summary>
         public void Reload()
@@ -95,7 +95,7 @@ namespace uWED.Acknex.Runtime.Registry
                 registry.Reload();
         }
 
-        /// <summary>Starts a batch on every registry (see TemplateRegistry.BeginBatch).</summary>
+        /// <summary>Starts a batch on every registry (see NamedAssetRegistry.BeginBatch).</summary>
         public void BeginBatch()
         {
             foreach (var registry in m_all)

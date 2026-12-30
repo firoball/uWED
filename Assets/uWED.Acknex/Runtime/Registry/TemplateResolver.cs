@@ -2,11 +2,26 @@ using System.Collections.Generic;
 using UnityEngine;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.Registry
 {
+    /// <summary>The use of one Template type by the names in a map.</summary>
+    /// <typeparam name="T">The asset type the usage is asked for.</typeparam>
+    public interface ITemplateUsage<T>
+    {
+        /// <summary>True if template is the fallback of instances without a Name.</summary>
+        bool IsDefault(T template);
+
+        /// <summary>True if an instance with the given name uses template.</summary>
+        bool Matches(string instanceName, T template);
+
+        /// <summary>Number of instances using template, from countByName (instance name -> count).</summary>
+        int CountUsers(IReadOnlyDictionary<string, int> countByName, T template);
+    }
+
     /// <summary>
-    /// Resolves the Template matching a placed Instance's Name against a TemplateRegistry&lt;T&gt;,
+    /// Resolves the Template matching a placed Instance's Name against a NamedAssetRegistry&lt;T&gt;,
     /// creating and registering a new blank one first if nothing matches yet. The map (WMP) format only
     /// ever holds plain base uWED types, never an Acknex subclass, so a placed Instance (a Segment,
     /// MapObject, etc.) is never anything more than its own Name string - the Template it maps to is
@@ -17,15 +32,15 @@ namespace uWED.Acknex.Runtime.Registry
     /// that reserved Name the first time it's needed, exactly like any other unmatched Name. DefaultName
     /// is per-type ("__defaultwall", "__defaultregion", ...), not a single shared "__default" - the map
     /// editor itself could tell identical Names on different node types apart (Wall/Region/etc. each get
-    /// their own TemplateRegistry&lt;T&gt;), but WDL's own name space is flat across every node type, so a
+    /// their own NamedAssetRegistry&lt;T&gt;), but WDL's own name space is flat across every node type, so a
     /// bare "__default" would collide the moment more than one type needed a fallback. Stateless and
-    /// reusable as-is for every Template type - TemplateRegistry&lt;T&gt; stays pure storage with no
+    /// reusable as-is for every Template type - NamedAssetRegistry&lt;T&gt; stays pure storage with no
     /// opinion on when a T should be created; this class is where that "no match -&gt; create a default"
     /// policy lives instead, so a Template type whose resolution policy ever needs to differ (e.g. warn
-    /// instead of auto-create) gets its own resolver in its place, without TemplateRegistry or any other
+    /// instead of auto-create) gets its own resolver in its place, without NamedAssetRegistry or any other
     /// type's resolver having to change.
     /// </summary>
-    public class TemplateResolver<T> where T : TemplateAsset
+    public class TemplateResolver<T> : ITemplateUsage<T> where T : TemplateAsset
     {
         const string TemplateTypeNameSuffix = "Template";
 
@@ -38,12 +53,12 @@ namespace uWED.Acknex.Runtime.Registry
         /// underscores, sorted ahead of every ordinary Name in an alphabetically-ordered Template picker.</summary>
         public static readonly string DefaultName = NameSanitizer.Sanitize("__default" + StripTemplateSuffix(typeof(T).Name).ToLowerInvariant());
 
-        readonly TemplateRegistry<T> m_registry;
+        readonly NamedAssetRegistry<T> m_registry;
         bool m_loggedEmptyNameFallback;
         readonly HashSet<string> m_warnedConflicts = new HashSet<string>();
 
         /// <summary>Resolves against this one registry for the lifetime of this resolver.</summary>
-        public TemplateResolver(TemplateRegistry<T> registry)
+        public TemplateResolver(NamedAssetRegistry<T> registry)
         {
             m_registry = registry;
         }
@@ -145,6 +160,9 @@ namespace uWED.Acknex.Runtime.Registry
                 m_registry.EndBatch();
             }
         }
+
+        /// <inheritdoc/>
+        public bool IsDefault(T template) => template.Name == DefaultName;
 
         /// <summary>True if an Instance with the given name resolves to template, using the same rules as
         /// Resolve: an empty name belongs to the default Template, every other name is sanitized first.</summary>

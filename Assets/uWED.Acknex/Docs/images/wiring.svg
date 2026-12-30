@@ -15,13 +15,13 @@
 <rect x="285" y="124" width="250" height="132" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
 <text x="295" y="144" font-size="13" fill="#222" text-anchor="start" font-weight="bold">Template window</text>
 <text x="295" y="164" font-size="12" fill="#444" text-anchor="start">uWED AssetWindow</text>
-<text x="295" y="181" font-size="12" fill="#444" text-anchor="start">TemplatePane&lt;T&gt; * per type</text>
+<text x="295" y="181" font-size="12" fill="#444" text-anchor="start">AcknexPane&lt;T&gt; * per type</text>
 <text x="295" y="198" font-size="12" fill="#444" text-anchor="start"></text>
 <text x="295" y="215" font-size="12" fill="#444" text-anchor="start">created by</text>
-<text x="295" y="232" font-size="12" fill="#444" text-anchor="start">AcknexTemplateWindowProvider</text>
+<text x="295" y="232" font-size="12" fill="#444" text-anchor="start">AcknexAssetWindowProvider</text>
 <rect x="550" y="124" width="250" height="132" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
 <text x="560" y="144" font-size="13" fill="#222" text-anchor="start" font-weight="bold">Unity Inspectors (Editor)</text>
-<text x="560" y="164" font-size="12" fill="#444" text-anchor="start">TemplateInspector&lt;T&gt; *</text>
+<text x="560" y="164" font-size="12" fill="#444" text-anchor="start">AcknexInspector&lt;T&gt; *, TemplateInspector&lt;T&gt;</text>
 <text x="560" y="181" font-size="12" fill="#444" text-anchor="start">one subclass per type</text>
 <text x="560" y="198" font-size="12" fill="#444" text-anchor="start"></text>
 <text x="560" y="215" font-size="12" fill="#444" text-anchor="start">direct editing with Undo</text>
@@ -33,15 +33,15 @@
 <path d="M671 294L675 300L679 294z" fill="#555"/>
 <rect x="20" y="300" width="780" height="66" rx="6" fill="#f3e8fb" stroke="#7a3fb5" stroke-width="1.5"/>
 <text x="30" y="320" font-size="13" fill="#222" text-anchor="start" font-weight="bold">Shared editing UI</text>
-<text x="30" y="340" font-size="12" fill="#444" text-anchor="start">TemplateTabSet * / TemplateTab * (not Inspectors)  ·  TemplatePropertyPanel *  ·  TemplateEditSession *  ·  layout classes</text>
+<text x="30" y="340" font-size="12" fill="#444" text-anchor="start">AcknexTabSet * / AcknexTab * (not Inspectors)  ·  AcknexPropertyPanel *  ·  EditSession&lt;AcknexAsset&gt; *  ·  layout classes</text>
 <line x1="410" y1="366" x2="410" y2="394" stroke="#555" stroke-width="1.5"/>
 <path d="M406 388L410 394L414 388z" fill="#555"/>
 <text x="416" y="384" font-size="11" fill="#555" text-anchor="start">read and write</text>
 <rect x="20" y="394" width="500" height="84" rx="6" fill="#eaf6ea" stroke="#2e8b3a" stroke-width="1.5"/>
 <text x="30" y="414" font-size="13" fill="#222" text-anchor="start" font-weight="bold">Data</text>
-<text x="30" y="434" font-size="12" fill="#444" text-anchor="start">TemplateRegistry&lt;T&gt; *: one per template and asset type</text>
-<text x="30" y="451" font-size="12" fill="#444" text-anchor="start">TemplateResolver&lt;T&gt; *: name to template</text>
-<text x="30" y="468" font-size="12" fill="#444" text-anchor="start">AcknexAssetRegistries: groups the registries of the classic assets</text>
+<text x="30" y="434" font-size="12" fill="#444" text-anchor="start">NamedAssetRegistry&lt;T&gt; *: one per template and asset type</text>
+<text x="30" y="451" font-size="12" fill="#444" text-anchor="start">TemplateResolver&lt;T&gt;: name to template</text>
+<text x="30" y="468" font-size="12" fill="#444" text-anchor="start">MediaRegistries: groups the registries of the media assets</text>
 <rect x="550" y="394" width="250" height="84" rx="6" fill="#eaf6ea" stroke="#2e8b3a" stroke-width="1.5"/>
 <text x="560" y="414" font-size="13" fill="#222" text-anchor="start" font-weight="bold">Storage</text>
 <text x="560" y="434" font-size="12" fill="#444" text-anchor="start">IAssetStorageService</text>
@@ -64,5 +64,5 @@
 <path d="M406 486L410 480L414 486z" fill="#555"/>
 <line x1="550" y1="505" x2="503" y2="480" stroke="#555" stroke-width="1.5"/>
 <path d="M550 505L541 504L545 497z" fill="#555"/>
-<text x="20" y="580" font-size="12" fill="#555" text-anchor="start">* handles classic assets too, not only templates (the Way Manipulator has a picker only, no tabs)</text>
+<text x="20" y="580" font-size="12" fill="#555" text-anchor="start">* serves templates and media assets (the Way Manipulator has a picker only, no tabs)</text>
 </svg>

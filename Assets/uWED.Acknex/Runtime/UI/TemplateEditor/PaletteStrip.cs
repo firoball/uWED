@@ -4,6 +4,8 @@ using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Assets;
 using uWED.Runtime.Bitmaps;
 using PaletteAsset = uWED.Acknex.Runtime.Model.Assets.Palette;
+using uWED.Runtime.Editing;
+using uWED.Acknex.Runtime.Model.Templates;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
@@ -15,7 +17,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
     /// </summary>
     internal sealed class PaletteStrip : VisualElement
     {
-        readonly Func<TemplateEditSession> m_session;
+        readonly Func<EditSession<AcknexAsset>> m_session;
         readonly Action m_refreshHost;
         readonly PaletteGrid m_base = new PaletteGrid();
         readonly PaletteGrid m_animation = new PaletteGrid();
@@ -29,7 +31,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         /// <summary>session gives the session to edit (null while unbound); refreshHost reloads the host's
         /// fields after the strip changed the Template.</summary>
-        public PaletteStrip(Func<TemplateEditSession> session, Action refreshHost)
+        public PaletteStrip(Func<EditSession<AcknexAsset>> session, Action refreshHost)
         {
             m_session = session;
             m_refreshHost = refreshHost;
@@ -168,7 +170,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             Write(session, () => palette.Anicolor[m_color] = entry);
         }
 
-        void Write(TemplateEditSession session, Action change)
+        void Write(EditSession<AcknexAsset> session, Action change)
         {
             session.NotifyEditing();
             change();

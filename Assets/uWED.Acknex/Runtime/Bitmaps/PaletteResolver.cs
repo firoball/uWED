@@ -7,7 +7,7 @@ using uWED.Runtime.Platform;
 namespace uWED.Acknex.Runtime.Bitmaps
 {
     /// <summary>Selects and displays the palettes of Acknex assets.</summary>
-    public static class AcknexPalettes
+    public static class PaletteResolver
     {
         /// <summary>Returns the palette bitmap should be drawn with, according to its Palette property. If the
         /// wanted palette is not available the palette of image is returned and note tells why.</summary>
@@ -17,7 +17,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
             if (source == BitmapPaletteSource.Own)
                 return image.Palette;
 
-            if (!ServiceLocator.TryGet<AcknexAssetRegistries>(out var registries))
+            if (!ServiceLocator.TryGet<MediaRegistries>(out var registries))
             {
                 note = "no palettes available";
                 return image.Palette;

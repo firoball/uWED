@@ -12,7 +12,7 @@ namespace uWED.Acknex.Runtime.Script
     /// serves importing, a later export, and resetting a Template to its defaults. Property names are
     /// matched case-insensitively. Flags are handled as one group, the WDL FLAGS property.
     /// </summary>
-    sealed class PropertyMap<T> where T : TemplateAsset
+    sealed class PropertyMap<T> where T : AcknexAsset
     {
         const string FlagsProperty = "Flags";
 
@@ -94,7 +94,7 @@ namespace uWED.Acknex.Runtime.Script
         /// <summary>A reference to another Template by name. The finder picks the lookup for the
         /// referenced type from the import context.</summary>
         public void Ref<TRef>(string name, Func<T, TRef> get, Action<T, TRef> set,
-            Func<ImportContext, Func<string, TRef>> finder) where TRef : TemplateAsset
+            Func<ImportContext, Func<string, TRef>> finder) where TRef : AcknexAsset
         {
             Add(new Entry
             {
@@ -181,7 +181,7 @@ namespace uWED.Acknex.Runtime.Script
         /// <summary>A list of references to other Templates by name, filled by position into the Template's
         /// existing list. The value null clears an entry.</summary>
         public void RefList<TRef>(string name, Func<T, List<TRef>> list, Func<ImportContext, Func<string, TRef>> finder)
-            where TRef : TemplateAsset
+            where TRef : AcknexAsset
         {
             Custom(name,
                 (t, sets, c) =>

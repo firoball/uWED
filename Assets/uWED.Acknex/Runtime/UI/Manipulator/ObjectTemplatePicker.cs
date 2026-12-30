@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.UI.Manipulator
 {
@@ -34,13 +35,13 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
 
     /// <summary>
     /// Template picker for one Template type (Thing or Actor): a "Template" section title above a
-    /// GenericComboBoxField&lt;T&gt; wired to that type's TemplateRegistry, with the shared detail-row
+    /// GenericComboBoxField&lt;T&gt; wired to that type's NamedAssetRegistry, with the shared detail-row
     /// layout (Template Name, Texture thumbnail + compact info, action icon).
     /// </summary>
     /// <typeparam name="T">The Template type this picker selects.</typeparam>
     internal class ObjectTemplatePicker<T> : IObjectTemplatePicker where T : BaseObjectTemplate
     {
-        readonly TemplateRegistry<T> m_registry;
+        readonly NamedAssetRegistry<T> m_registry;
         readonly TemplateResolver<T> m_resolver;
         readonly System.Action m_selectionChanged;
         readonly GenericComboBoxField<T> m_combo;
@@ -57,7 +58,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
 
         /// <summary>Builds the picker against registry (Choices and the "+" creation) and resolver (Name to
         /// Template). selectionChanged is invoked after the user picks or adds a Template.</summary>
-        public ObjectTemplatePicker(TemplateRegistry<T> registry, TemplateResolver<T> resolver, System.Action selectionChanged)
+        public ObjectTemplatePicker(NamedAssetRegistry<T> registry, TemplateResolver<T> resolver, System.Action selectionChanged)
         {
             m_registry = registry;
             m_resolver = resolver;

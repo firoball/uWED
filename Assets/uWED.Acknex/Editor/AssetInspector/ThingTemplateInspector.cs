@@ -13,7 +13,7 @@ namespace uWED.Acknex.Editor.AssetInspector
     public class ThingTemplateInspector : TemplateInspector<ThingTemplate>
     {
         /// <summary>The Thing layout shared with the Manipulator tabs.</summary>
-        protected override IReadOnlyList<TemplatePropertyGroup> Groups => ThingTemplateLayout.Groups;
+        protected override IReadOnlyList<AcknexPropertyGroup> Groups => ThingTemplateLayout.Groups;
 
         /// <summary>Things are MapObjects.</summary>
         protected override Type HighlightedDataType => typeof(MapObject);

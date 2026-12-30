@@ -70,7 +70,7 @@ segment → `WallTemplate` → `TextureTemplate` → `Bmap`.
 - There is one template per name. Items with the same name share it.
 - An empty name stands for the default template, and a blank template is created for a new name.
 - Item values stay with the item. The offset in a `WallTemplate` is only the default for its segments.
-- In code, Acknex templates and assets share the base class `TemplateAsset`, derived from `NamedAsset`.
+- In code, Acknex templates and assets share the base class `AcknexAsset`, derived from `NamedAsset`.
 
 Details: [Acknex templates](../../uWED.Acknex/Docs/Concepts.md).
 

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 250" width="820" height="250" font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="820" height="250" rx="8" fill="#ffffff" stroke="#d0d0d0"/>
+<text x="20" y="28" font-size="16" fill="#222" font-weight="bold">From properties to fields</text>
+<rect x="20" y="60" width="210" height="110" rx="6" fill="#eaf6ea" stroke="#2e8b3a" stroke-width="1.5"/>
+<text x="30" y="80" font-size="13" fill="#222" font-weight="bold">Template class</text>
+<text x="30" y="100" font-size="12" fill="#444">public float Dist</text>
+<text x="30" y="117" font-size="12" fill="#444">public TextureTemplate Texture</text>
+<text x="30" y="134" font-size="12" fill="#444">public bool Passable</text>
+<rect x="300" y="60" width="210" height="110" rx="6" fill="#f3e8fb" stroke="#7a3fb5" stroke-width="1.5"/>
+<text x="310" y="80" font-size="13" fill="#222" font-weight="bold">Layout</text>
+<text x="310" y="100" font-size="12" fill="#444">AcknexPropertyGroup</text>
+<text x="310" y="117" font-size="12" fill="#444">"Dist", "Texture", ...</text>
+<text x="310" y="134" font-size="12" fill="#444">one group per tab</text>
+<rect x="580" y="48" width="220" height="44" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="590" y="68" font-size="13" fill="#222" font-weight="bold">Manipulator tabs</text>
+<rect x="580" y="100" width="220" height="44" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="590" y="120" font-size="13" fill="#222" font-weight="bold">Template window</text>
+<rect x="580" y="152" width="220" height="44" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="590" y="172" font-size="13" fill="#222" font-weight="bold">Inspector</text>
+<line x1="230" y1="115" x2="300" y2="115" stroke="#555" stroke-width="1.5"/>
+<path d="M292.8 111.5L300 115L292.8 118.5z" fill="#555"/>
+<line x1="510" y1="115" x2="580" y2="70" stroke="#555" stroke-width="1.5"/>
+<path d="M572.1 71.0L580 70L575.8 76.8z" fill="#555"/>
+<line x1="510" y1="115" x2="580" y2="122" stroke="#555" stroke-width="1.5"/>
+<path d="M573.2 117.8L580 122L572.5 124.7z" fill="#555"/>
+<line x1="510" y1="115" x2="580" y2="174" stroke="#555" stroke-width="1.5"/>
+<path d="M576.7 166.7L580 174L572.2 172.0z" fill="#555"/>
+<text x="20" y="236" font-size="12" fill="#555">AcknexPropertyPanel builds the fields from the layout in all three places.</text></svg>

@@ -7,7 +7,7 @@ using AssetModel = uWED.Acknex.Runtime.Model.Assets.Model;
 namespace uWED.Acknex.Runtime.Script
 {
     /// <summary>
-    /// The WDL property tables of the classic asset types. A script declares an asset as
+    /// The WDL property tables of the media asset types. A script declares an asset as
     /// "TYPE name,&lt;file&gt;[,parameters]"; the parser delivers the file as File and the numbers after it
     /// as one Parameters property. Bmap and Ovly take x, y, dx, dy (the region of the file used), Font
     /// takes width and height; the other types have no parameters.
@@ -23,14 +23,14 @@ namespace uWED.Acknex.Runtime.Script
         public static readonly PropertyMap<Music> Music = BuildFileOnly<Music>();
         public static readonly PropertyMap<Palette> Palette = BuildPalette();
 
-        static PropertyMap<T> BuildFileOnly<T>() where T : ClassicAsset
+        static PropertyMap<T> BuildFileOnly<T>() where T : FileAsset
         {
             var m = new PropertyMap<T>();
             File(m);
             return m;
         }
 
-        static void File<T>(PropertyMap<T> m) where T : ClassicAsset
+        static void File<T>(PropertyMap<T> m) where T : FileAsset
         {
             m.Text("File", t => t.File, (t, v) => t.File = v);
         }
