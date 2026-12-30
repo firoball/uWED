@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 190" width="820" height="190" font-family="Arial, Helvetica, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c97a00"/></marker></defs>
+<rect x="0" y="0" width="820" height="190" rx="8" fill="#ffffff" stroke="#d0d0d0" stroke-width="1"/>
+<text x="20" y="28" font-size="16" fill="#222" text-anchor="start" font-weight="bold">NumberStepperField and Vector2StepperField - numbers changed in fixed steps</text>
+<rect x="20" y="45" width="360" height="125" rx="6" fill="#2d2d2d" stroke="#1a1a1a" stroke-width="1"/>
+<text x="35" y="77" font-size="12" fill="#ccc" text-anchor="start">Z</text>
+<rect x="100" y="62" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="111.0" y="77" font-size="12" fill="#eee" text-anchor="middle">-</text>
+<rect x="125" y="62" width="60" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="131" y="77" font-size="12" fill="#ddd" text-anchor="start">32</text>
+<rect x="188" y="62" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="199.0" y="77" font-size="12" fill="#eee" text-anchor="middle">+</text>
+<text x="35" y="115" font-size="12" fill="#ccc" text-anchor="start">Offset</text>
+<text x="100" y="115" font-size="12" fill="#ccc" text-anchor="start">X</text>
+<rect x="115" y="100" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="126.0" y="115" font-size="12" fill="#eee" text-anchor="middle">-</text>
+<rect x="140" y="100" width="50" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="146" y="115" font-size="12" fill="#ddd" text-anchor="start">16</text>
+<rect x="193" y="100" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="204.0" y="115" font-size="12" fill="#eee" text-anchor="middle">+</text>
+<text x="230" y="115" font-size="12" fill="#ccc" text-anchor="start">Y</text>
+<rect x="245" y="100" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="256.0" y="115" font-size="12" fill="#eee" text-anchor="middle">-</text>
+<rect x="270" y="100" width="50" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="276" y="115" font-size="12" fill="#ddd" text-anchor="start">0</text>
+<rect x="323" y="100" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="334.0" y="115" font-size="12" fill="#eee" text-anchor="middle">+</text>
+<line x1="412" y1="71" x2="240" y2="73" stroke="#c97a00" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="420" y="75" font-size="12" fill="#222" text-anchor="start" font-weight="bold">One value: heights, angles, speeds</text>
+<text x="420" y="91" font-size="12" fill="#555" text-anchor="start">Buttons add or subtract Step; typing stays exact.</text>
+<line x1="412" y1="116" x2="362" y2="111" stroke="#c97a00" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="420" y="120" font-size="12" fill="#222" text-anchor="start" font-weight="bold">Two values that belong together</text>
+<text x="420" y="136" font-size="12" fill="#555" text-anchor="start">Offsets, sizes, floor and ceiling.</text>
+</svg>

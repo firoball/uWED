@@ -16,10 +16,8 @@ namespace uWED.Runtime.UI.Manipulator
     /// NameTextureSlot, mandatory - Offset section stays visible (genuinely
     /// instance data, backed by Segment.Offset directly, unrelated to Name).
     ///
-    /// A second slot is not base-class behavior - see
-    /// docs/SegmentManipulator.md for the extension pattern (a derived
-    /// ExtendedSegment adding Offset2, built the same way MapObject's template
-    /// picker extension is built).
+    /// A second slot is not base-class behavior. Docs/ManipulatorExtension.md describes how a derived
+    /// class extends the window.
     /// </summary>
     public class SegmentManipulator : ManipulatorWindowBase<Segment>
     {
@@ -68,8 +66,7 @@ namespace uWED.Runtime.UI.Manipulator
         }
 
         /// <summary>Hides the Name title + combo box together - for a subclass
-        /// that replaces the plain rename field with a template picker (see
-        /// docs/SegmentManipulator.md).</summary>
+        /// that replaces the plain rename field with a template picker.</summary>
         protected void SetNameFieldVisible(bool visible)
         {
             m_nameFieldContainer.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;

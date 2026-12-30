@@ -1,11 +1,30 @@
+**Home** · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+
+---
+
 # uWED developer documentation
 
-![uWED overview: hosts, ServiceLocator, core, event bus and engine extensions](images/overview.svg)
+## Where to start
 
-- [Architecture](Architecture.md) — layers, startup, service locator, providers, event bus, modes, drawers, map data, binders
-- [Extension points](ExtensionPoints.md) — every service an engine extension or host registers, which are required, what happens without them
-- [Manipulators](Manipulators.md) — writing and replacing Manipulator windows
-- [Controls](Controls.md) — reusable controls and classes, with interfaces, wiring and samples
-- [SegmentManipulator extension](../Runtime/UI/Manipulator/SegmentManipulator.md) — wiring and adding properties in a derived Manipulator
+| You want to | Read |
+|---|---|
+| understand how the editor is put together | [Architecture](Architecture.md) |
+| build your first Manipulator | [Tutorial](Tutorial.md) |
+| add something to an existing Manipulator | [Extending a core Manipulator](ManipulatorExtension.md) |
+| know which control fits | [Controls](Controls.md) |
+| plug in a new engine format | [Extension points](ExtensionPoints.md) |
+
+All pages:
+
+- [Architecture](Architecture.md): layers, namespaces, startup, service locator, providers, event bus, modes, drawers, map data, binders
+- [Extension points](ExtensionPoints.md): every service an extension or host registers
+- [Manipulators](Manipulators.md): lifecycle and members of the Manipulator windows
+- [Extending a core Manipulator](ManipulatorExtension.md): rows, tabs and behavior in a derived class
+- [Tutorial](Tutorial.md): a Manipulator with shared data, step by step
+- [Controls](Controls.md): reusable controls, when and how to use them
 
 Engine extension documentation: [`uWED.Acknex/Docs`](../../uWED.Acknex/Docs/README.md).
+
+---
+
+**Home** · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)

@@ -1,6 +1,33 @@
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · **Bitmaps** · [Shared editing](ControlsEditing.md) · [Property panel](ControlsPropertyPanel.md) · [Assets](ControlsAssets.md)
+
+---
+
 # Bitmaps and region editing
 
-Part of the [controls reference](Controls.md).
+![The region panel with toolbar, image and marked rectangle](images/control-bitmapregion.svg)
+
+**Use `BitmapRegionPanel`** when an asset is defined by a part of an image file: a sprite, one frame of an
+animation, the cells of a font. Use `BitmapRegionView` if you bring your own toolbar or need none.
+
+**Why not an `Image` element with own drag code:** the view works in image pixels at every zoom level, lets
+the user create, move and resize the region, and can show a grid and snap sizes to powers of two. The panel
+remembers these settings.
+
+## The classes behind it
+
+| Need | Class | What you would otherwise handle |
+|---|---|---|
+| find a file named in a script or asset | `AssetFileResolver` | relative paths, sub folders, wrong upper or lower case |
+| read an 8-bit image | `SourceImages` | the 8-bit formats (Unity does not import them), caching, reload after a file change |
+| get one rectangle as a texture | `BitmapCutoutCache` | clamping to the image, palette, point filtering, mirroring, reuse |
+
+Describe the rectangle by implementing `IBitmapRegion`; the classes and your own asset then share one definition.
+
+**Ownership.** Textures you create (`CreateTexture`, `BitmapCutoutCache.Create`) are yours and must be freed
+with `SourceImages.Release`. Textures from `BitmapCutoutCache.Get` belong to the cache.
+
+## Interfaces
 
 | Type | Interface | Wiring |
 |---|---|---|
@@ -93,3 +120,8 @@ public class SpriteRegionEditor : VisualElement
     }
 }
 ```
+
+---
+
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · **Bitmaps** · [Shared editing](ControlsEditing.md) · [Property panel](ControlsPropertyPanel.md) · [Assets](ControlsAssets.md)

@@ -1,3 +1,7 @@
+[Home](README.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+
+---
+
 # uWED architecture
 
 uWED is a 2D map editor built from UI Toolkit elements. It runs inside a Unity `EditorWindow` today and is
@@ -24,6 +28,8 @@ Runtime/Editing/           edit sessions and property attributes
 Runtime/Bitmaps/           8-bit image decoding, file lookup, cutout cache
 Runtime/Formats/           map file formats (WMP)
 ```
+
+Namespaces follow the folders below `Assets/uWED`: `Runtime/UI/Manipulator` is `uWED.Runtime.UI.Manipulator`.
 
 Dependencies point one way: `Editor` → `Runtime/Bootstrap` → `UI` → `Core` → `Platform`. `Runtime/` never
 references `UnityEditor`.
@@ -207,3 +213,7 @@ same interfaces and calls `UwedBootstrap`; it needs no other change to the core.
 - UI Toolkit event phase: system-level input goes on the capture/trickle-down phase.
 - Domain reload destroys `PreviewRenderUtility` and code-created materials; hook `AssemblyReloadEvents`.
 - Layout in USS, not hard-coded pixels.
+
+---
+
+[Home](README.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)

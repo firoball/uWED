@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" width="820" height="330" font-family="Arial, Helvetica, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c97a00"/></marker></defs>
+<rect x="0" y="0" width="820" height="330" rx="8" fill="#ffffff" stroke="#d0d0d0" stroke-width="1"/>
+<text x="20" y="28" font-size="16" fill="#222" text-anchor="start" font-weight="bold">Named assets - pick a reference, or manage all of them in a window</text>
+<text x="20" y="55" font-size="13" fill="#222" text-anchor="start" font-weight="bold">AssetReferenceField&lt;T&gt;</text>
+<rect x="20" y="65" width="250" height="120" rx="6" fill="#2d2d2d" stroke="#1a1a1a" stroke-width="1"/>
+<rect x="35" y="80" width="190" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="41" y="95" font-size="12" fill="#ddd" text-anchor="start">creak</text>
+<rect x="230" y="80" width="24" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="242.0" y="95" font-size="12" fill="#eee" text-anchor="middle">x</text>
+<rect x="35" y="105" width="190" height="62" rx="4" fill="#3a3a3a" stroke="#666" stroke-width="1"/>
+<text x="45" y="120" font-size="12" fill="#eee" text-anchor="start">click</text>
+<text x="45" y="140" font-size="12" fill="#eee" text-anchor="start">creak</text>
+<text x="45" y="160" font-size="12" fill="#eee" text-anchor="start">slam</text>
+<text x="20" y="205" font-size="12" fill="#555" text-anchor="start">A property that points to another</text>
+<text x="20" y="221" font-size="12" fill="#555" text-anchor="start">asset: searchable, clearable,</text>
+<text x="20" y="237" font-size="12" fill="#555" text-anchor="start">follows the registry.</text>
+<text x="300" y="55" font-size="13" fill="#222" text-anchor="start" font-weight="bold">AssetWindow</text>
+<rect x="300" y="65" width="500" height="245" rx="6" fill="#2d2d2d" stroke="#1a1a1a" stroke-width="1"/>
+<rect x="312" y="77" width="130" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="318" y="92" font-size="12" fill="#ddd" text-anchor="start">filter...</text>
+<rect x="446" y="77" width="24" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="458.0" y="92" font-size="12" fill="#eee" text-anchor="middle">+</text>
+<rect x="312" y="104" width="158" height="160" rx="4" fill="#262626" stroke="#555" stroke-width="1"/>
+<rect x="314" y="106" width="154" height="20" rx="4" fill="#3a6ea5" stroke="none" stroke-width="1"/>
+<text x="322" y="120" font-size="12" fill="#eee" text-anchor="start">click</text>
+<text x="322" y="142" font-size="12" fill="#eee" text-anchor="start">creak</text>
+<text x="322" y="164" font-size="12" fill="#eee" text-anchor="start">slam</text>
+<text x="485" y="92" font-size="12" fill="#ccc" text-anchor="start">Door Sound: click</text>
+<text x="485" y="119" font-size="12" fill="#ccc" text-anchor="start">Name</text>
+<rect x="540" y="104" width="140" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="546" y="119" font-size="12" fill="#ddd" text-anchor="start">click</text>
+<rect x="688" y="104" width="60" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="718.0" y="119" font-size="12" fill="#eee" text-anchor="middle">Clone</text>
+<rect x="485" y="135" width="300" height="130" rx="4" fill="none" stroke="#777" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="635" y="205" font-size="12" fill="#bbb" text-anchor="middle">your editor (AssetPane&lt;T&gt;)</text>
+<rect x="590" y="278" width="60" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="620.0" y="293" font-size="12" fill="#eee" text-anchor="middle">Apply</text>
+<rect x="655" y="278" width="66" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="688.0" y="293" font-size="12" fill="#eee" text-anchor="middle">Discard</text>
+<rect x="726" y="278" width="60" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="756.0" y="293" font-size="12" fill="#eee" text-anchor="middle">Close</text>
+</svg>

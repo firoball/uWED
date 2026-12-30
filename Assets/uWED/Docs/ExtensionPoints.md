@@ -1,3 +1,7 @@
+[Home](README.md) · [Architecture](Architecture.md) · **Extension points** · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+
+---
+
 # Extension points
 
 uWED core knows nothing about engine formats. Everything format-specific, and everything platform-specific,
@@ -126,3 +130,7 @@ registers. The toolbar entry appears only if both services exist. For a window o
    across `ServiceLocator.Clear()`).
 3. Register only the optional services you need.
 4. For standalone, repeat step 2 from the standalone host without UnityEditor code.
+
+---
+
+[Home](README.md) · [Architecture](Architecture.md) · **Extension points** · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)

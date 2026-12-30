@@ -1,6 +1,31 @@
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · **Textures** · [Bitmaps](ControlsBitmaps.md) · [Shared editing](ControlsEditing.md) · [Property panel](ControlsPropertyPanel.md) · [Assets](ControlsAssets.md)
+
+---
+
 # Texture display and animation
 
-Part of the [controls reference](Controls.md).
+![TextureSourceView, TextureCard and NameTextureSlot compared](images/control-textures.svg)
+
+The three controls build on each other; take the smallest one that shows what you need.
+
+| Control | Use it for | Example |
+|---|---|---|
+| `TextureSourceView` | the picture alone | a thumbnail in a list row |
+| `TextureCard` | the picture with caption, name and info | the sprite of the selected type |
+| `NameTextureSlot` | a card with an offset stepper | a wall side with its texture offset |
+
+**Why not set `style.backgroundImage` yourself:** that works for one still image. The controls also keep the
+aspect ratio, show "No preview" without an image, and follow an image that changes over time.
+
+**Why `TextureAnimation` instead of an own timer:** all animations share one clock, which runs only while
+something shows an animation. A view subscribes when it is attached and unsubscribes when it is detached. It
+uses no `UnityEditor` call itself; the host provides the clock. The animation does not own its images: release
+the textures you created.
+
+`TextureDisplayBinding` gives the same behavior to an element you already have.
+
+## Interfaces
 
 | Type | Interface | Wiring |
 |---|---|---|
@@ -56,3 +81,8 @@ public class TorchPreview : VisualElement
     }
 }
 ```
+
+---
+
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · **Textures** · [Bitmaps](ControlsBitmaps.md) · [Shared editing](ControlsEditing.md) · [Property panel](ControlsPropertyPanel.md) · [Assets](ControlsAssets.md)

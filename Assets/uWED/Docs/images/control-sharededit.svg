@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" width="820" height="330" font-family="Arial, Helvetica, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c97a00"/></marker></defs>
+<rect x="0" y="0" width="820" height="330" rx="8" fill="#ffffff" stroke="#d0d0d0" stroke-width="1"/>
+<text x="20" y="28" font-size="16" fill="#222" text-anchor="start" font-weight="bold">Shared editing - one asset used by many map items</text>
+<text x="20" y="58" font-size="13" fill="#555" text-anchor="start" font-weight="bold">Not editing</text>
+<rect x="20" y="68" width="230" height="112" rx="6" fill="#2d2d2d" stroke="#1a1a1a" stroke-width="1"/>
+<text x="30" y="91" font-size="12" fill="#ccc" text-anchor="start">torch - used by 12 objects</text>
+<text x="290" y="58" font-size="13" fill="#c97a00" text-anchor="start" font-weight="bold">Editing a private copy</text>
+<rect x="290" y="68" width="230" height="112" rx="6" fill="#2d2d2d" stroke="#1a1a1a" stroke-width="1"/>
+<text x="300" y="91" font-size="12" fill="#ccc" text-anchor="start">torch - used by 12 objects</text>
+<text x="560" y="58" font-size="13" fill="#3a7d44" text-anchor="start" font-weight="bold">Applied</text>
+<rect x="560" y="68" width="230" height="112" rx="6" fill="#2d2d2d" stroke="#1a1a1a" stroke-width="1"/>
+<text x="570" y="91" font-size="12" fill="#ccc" text-anchor="start">torch - used by 12 objects</text>
+<rect x="30" y="104" width="60" height="22" rx="4" fill="#3a6ea5" stroke="#222" stroke-width="1"/>
+<text x="60.0" y="119" font-size="12" fill="#eee" text-anchor="middle">Edit</text>
+<text x="30" y="155" font-size="12" fill="#ccc" text-anchor="start">Frames</text>
+<rect x="100" y="140" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="111.0" y="155" font-size="12" fill="#eee" text-anchor="middle">-</text>
+<rect x="125" y="140" width="40" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="131" y="155" font-size="12" fill="#ddd" text-anchor="start">4</text>
+<rect x="168" y="140" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="179.0" y="155" font-size="12" fill="#eee" text-anchor="middle">+</text>
+<rect x="21" y="135" width="228" height="34" rx="4" fill="#2d2d2d99" stroke="none" stroke-width="1"/>
+<rect x="300" y="104" width="60" height="22" rx="4" fill="#3a6ea5" stroke="#222" stroke-width="1"/>
+<text x="330.0" y="119" font-size="12" fill="#eee" text-anchor="middle">Apply</text>
+<rect x="365" y="104" width="66" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="398.0" y="119" font-size="12" fill="#eee" text-anchor="middle">Discard</text>
+<text x="300" y="155" font-size="12" fill="#ccc" text-anchor="start">Frames</text>
+<rect x="370" y="140" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="381.0" y="155" font-size="12" fill="#eee" text-anchor="middle">-</text>
+<rect x="395" y="140" width="40" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="401" y="155" font-size="12" fill="#ddd" text-anchor="start">6</text>
+<rect x="438" y="140" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="449.0" y="155" font-size="12" fill="#eee" text-anchor="middle">+</text>
+<rect x="570" y="104" width="60" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="600.0" y="119" font-size="12" fill="#eee" text-anchor="middle">Edit</text>
+<text x="570" y="155" font-size="12" fill="#ccc" text-anchor="start">Frames</text>
+<rect x="640" y="140" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="651.0" y="155" font-size="12" fill="#eee" text-anchor="middle">-</text>
+<rect x="665" y="140" width="40" height="22" rx="4" fill="#1e1e1e" stroke="#555" stroke-width="1"/>
+<text x="671" y="155" font-size="12" fill="#ddd" text-anchor="start">6</text>
+<rect x="708" y="140" width="22" height="22" rx="4" fill="#585858" stroke="#222" stroke-width="1"/>
+<text x="719.0" y="155" font-size="12" fill="#eee" text-anchor="middle">+</text>
+<line x1="252" y1="124" x2="286" y2="124" stroke="#c97a00" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="522" y1="124" x2="556" y2="124" stroke="#c97a00" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="20" y="195" width="230" height="34" rx="6" fill="#eef3fb" stroke="#3b6fd4" stroke-width="1"/>
+<text x="135" y="217" font-size="12" fill="#222" text-anchor="middle">Original: 4 frames</text>
+<rect x="290" y="195" width="230" height="34" rx="6" fill="#fdf0e0" stroke="#c97a00" stroke-width="1"/>
+<text x="405" y="217" font-size="12" fill="#222" text-anchor="middle">Original: 4  /  copy: 6</text>
+<rect x="560" y="195" width="230" height="34" rx="6" fill="#eaf6ea" stroke="#3a7d44" stroke-width="1"/>
+<text x="675" y="217" font-size="12" fill="#222" text-anchor="middle">Original: 6 frames</text>
+<text x="20" y="258" font-size="12" fill="#222" text-anchor="start" font-weight="bold">SharedEditBar</text>
+<text x="130" y="258" font-size="12" fill="#555" text-anchor="start">the title and the Edit / Apply / Discard buttons</text>
+<text x="20" y="278" font-size="12" fill="#222" text-anchor="start" font-weight="bold">EditSession&lt;T&gt;</text>
+<text x="130" y="278" font-size="12" fill="#555" text-anchor="start">holds original and copy; Apply writes the tracked properties back and saves</text>
+<text x="20" y="298" font-size="12" fill="#222" text-anchor="start" font-weight="bold">EditTab / EditTabSet</text>
+<text x="150" y="298" font-size="12" fill="#555" text-anchor="start">a tab with such a bar; all tabs of one asset share one session</text>
+<text x="20" y="318" font-size="12" fill="#222" text-anchor="start">Until Apply, none of the 12 objects sees the change. Discard drops the copy.</text>
+</svg>

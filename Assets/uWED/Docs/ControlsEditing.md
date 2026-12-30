@@ -1,6 +1,42 @@
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · [Bitmaps](ControlsBitmaps.md) · **Shared editing** · [Property panel](ControlsPropertyPanel.md) · [Assets](ControlsAssets.md)
+
+---
+
 # Shared editing
 
-Part of the [controls reference](Controls.md).
+![Edit, change a private copy, then Apply](images/control-sharededit.svg)
+
+**Use it** when a change affects more than the thing that was clicked. A type, template or material used by
+many map items should not change while the user is only trying a value.
+
+**Why not write to the asset directly:**
+
+- Every item using the asset would change immediately, with no way back.
+- A copy made by hand has to be written back property by property, including lists, then saved and destroyed.
+- Apply and Discard have to be enabled, shown and disabled at the right moments.
+
+`EditSession<T>` covers the copy, `SharedEditBar` the buttons, `EditTab` disables the fields until editing
+starts, and `EditTabSet` keeps several tabs on one session.
+
+| You have | Use |
+|---|---|
+| one form | `EditSession<T>` + `SharedEditBar` |
+| one tab in a Manipulator | `EditTab` + `EditTabSet` |
+| several tabs for one asset | one `EditTabSet` with several `EditTab`s |
+| plain properties | put a [`PropertyPanel`](ControlsPropertyPanel.md) into the tab |
+
+Two points that are easy to miss:
+
+- `Apply` writes back **tracked** properties only. `PropertyPanel` tracks its own; call `Track` for fields you
+  build yourself.
+- Binding another session discards pending edits. Ask with a [`ConfirmOverlay`](ControlsValuesAndDialogs.md)
+  first if that should not happen silently (`IsDirty`).
+
+## Interfaces and sample
+
+The sample builds a tab by hand to show each step. The [tutorial](Tutorial.md) shows the shorter way with a
+`PropertyPanel`.
 
 | Type | Interface | Wiring |
 |---|---|---|
@@ -95,3 +131,8 @@ public class DoorTabSet : EditTabSet
 ```
 
 Use it by adding `tabSet.Tab` to a `TabView` and calling `tabSet.Bind(door)` when the selection changes.
+
+---
+
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · [Bitmaps](ControlsBitmaps.md) · **Shared editing** · [Property panel](ControlsPropertyPanel.md) · [Assets](ControlsAssets.md)

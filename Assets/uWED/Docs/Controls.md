@@ -1,7 +1,45 @@
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **Controls**\
+Controls: **Overview** · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · [Bitmaps](ControlsBitmaps.md) · [Shared editing](ControlsEditing.md) · [Property panel](ControlsPropertyPanel.md) · [Assets](ControlsAssets.md)
+
+---
+
 # uWED controls
 
-Reusable UI controls and the classes behind them, with their interfaces, wiring and samples. Controls that
-need Acknex data are listed in [`uWED.Acknex/Docs`](../../uWED.Acknex/Docs/TemplateEditorControls.md).
+Reusable UI controls and the classes behind them. Controls that need Acknex data are listed in
+[`uWED.Acknex/Docs`](../../uWED.Acknex/Docs/TemplateEditorControls.md).
+
+## Which control when
+
+| I want to… | Use | Page |
+|---|---|---|
+| let the user change a number (height, speed, count) | `NumberStepperField` | [Values and dialogs](ControlsValuesAndDialogs.md) |
+| change two numbers that belong together (offset, size) | `Vector2StepperField` | [Values and dialogs](ControlsValuesAndDialogs.md) |
+| set a direction | `AngleDial` | [Values and dialogs](ControlsValuesAndDialogs.md) |
+| let the user pick or type a name | `ComboBoxField` | [Values and dialogs](ControlsValuesAndDialogs.md) |
+| ask before something is lost or overwritten | `ConfirmOverlay` | [Values and dialogs](ControlsValuesAndDialogs.md) |
+| show an image, still or animated | `TextureSourceView` | [Textures](ControlsTextures.md) |
+| show an image with its name and data | `TextureCard` | [Textures](ControlsTextures.md) |
+| show a surface texture together with its offset | `NameTextureSlot` | [Textures](ControlsTextures.md) |
+| let the user mark a rectangle in an image file | `BitmapRegionPanel` | [Bitmaps](ControlsBitmaps.md) |
+| change something that many map items share | `EditSession<T>`, `SharedEditBar`, `EditTab` | [Shared editing](ControlsEditing.md) |
+| edit many properties of an asset without building each field | `PropertyPanel` | [Property panel](ControlsPropertyPanel.md) |
+| edit a table of values | `GridField` | [Property panel](ControlsPropertyPanel.md) |
+| let a property refer to another asset | `AssetReferenceField<T>` | [Assets](ControlsAssets.md) |
+| list, create, rename and delete assets | `AssetWindow` | [Assets](ControlsAssets.md) |
+
+## Item value or shared value
+
+This decides which family of controls fits.
+
+- **The value belongs to one map item** (the Z of this object, the offset of this segment): put a value field
+  into the Manipulator and write it in `WriteBack`. The window's OK and Cancel handle it.
+- **The value belongs to something many items refer to** (the image of all torches): store it in a
+  `NamedAsset` and edit it through an edit session. The window's OK and Cancel do not apply it; the bar's
+  Apply and Discard do.
+
+The [tutorial](Tutorial.md) builds a Manipulator that does both.
+
+## All controls
 
 Paths are below `Assets/`. **UI Builder** = flagged `[UxmlElement]`.
 
@@ -23,11 +61,7 @@ Paths are below `Assets/`. **UI Builder** = flagged `[UxmlElement]`.
 
 All uWED controls are in assembly `uWED.Runtime`. Samples that use `ComboBoxField` also need a reference to `ext`.
 
-## Pages
+---
 
-- [Value fields, combo box, confirm overlay](ControlsValuesAndDialogs.md)
-- [Texture display and animation](ControlsTextures.md)
-- [Bitmaps and region editing](ControlsBitmaps.md)
-- [Shared editing](ControlsEditing.md)
-- [Named assets, references and the asset window](ControlsAssets.md)
-- [Property panel and grids](ControlsPropertyPanel.md)
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **Controls**\
+Controls: **Overview** · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · [Bitmaps](ControlsBitmaps.md) · [Shared editing](ControlsEditing.md) · [Property panel](ControlsPropertyPanel.md) · [Assets](ControlsAssets.md)

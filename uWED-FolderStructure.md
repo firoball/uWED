@@ -77,6 +77,11 @@ Editor/
 
 Plus `uWED.Editor.asmdef` at the root of `Editor/`.
 
+## `Docs/` and `Samples~/`
+
+- **`Docs/`** — [developer documentation](Assets/uWED/Docs/README.md) and its illustrations in `images/`.
+- **`Samples~/`** — sample code, ignored by Unity until copied into `Assets/`. `SpriteTutorial/` belongs to the [tutorial](Assets/uWED/Docs/Tutorial.md).
+
 ## Format/persistence status
 
 `IMapPersistence`, `IUndoService`, and `IPrefsPersistable` (an interface sketched at one point for save/load hooks) aren't implemented — not currently in scope. `Platform/Standalone/` is correspondingly empty for now.

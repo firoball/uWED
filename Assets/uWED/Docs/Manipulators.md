@@ -1,3 +1,7 @@
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · **Manipulators** · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+
+---
+
 # Manipulators
 
 A Manipulator is the popup that edits one item: `VertexManipulator`, `SegmentManipulator`,
@@ -46,7 +50,6 @@ Hooks the core Manipulators offer:
   override to show usage.
 - `LoadTextureInfo(slot, copy)` (Region: `LoadTextureInfo(slot, copy, isFloor)`) — virtual; fills the
   texture slot of the item.
-- Segment only: `LoadSlot1/2` and `WriteBackSlot1/2`.
 - `PopulateContent`, `LoadValues`, `WriteBack` — call the base first, then add your own.
 
 ```csharp
@@ -68,8 +71,8 @@ public class MyRegionManipulator : RegionManipulator
 }
 ```
 
-Adding properties and tabs: [SegmentManipulator extension](../Runtime/UI/Manipulator/SegmentManipulator.md)
-(the pattern is the same for the other Manipulators).
+Adding rows, tabs and behavior: [Extending a core Manipulator](ManipulatorExtension.md).
+A complete example with shared data: [Tutorial](Tutorial.md).
 
 ## Reusable controls
 
@@ -77,7 +80,7 @@ Interfaces and samples of all controls: [controls reference](Controls.md). The o
 
 | Class | Use |
 |---|---|
-| `NumberStepperField` | number field with `[-][+]` buttons, snapped to the shared step |
+| `NumberStepperField` | number field with `[-][+]` buttons, changed by the shared step |
 | `Vector2StepperField` | two steppers |
 | `AngleDial` | angle input |
 | `NameTextureSlot` | name, offset stepper and texture card; `SetCaption(text)`, `SetOffsetSectionVisible(bool)`, `SetTexture(texture)`; members `OffsetStepper`, `TexturePreview`, `TextureNameValue`, `ScaleValue`, `TextureHintValue` |
@@ -88,3 +91,7 @@ Interfaces and samples of all controls: [controls reference](Controls.md). The o
 - Do not rebuild controls per `Open`; set values.
 - Layout belongs in USS (`manip-*` classes), not in hard-coded pixels.
 - All object-type Manipulators expose the same method shapes; do not leave out a hook another one has.
+
+---
+
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · **Manipulators** · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)

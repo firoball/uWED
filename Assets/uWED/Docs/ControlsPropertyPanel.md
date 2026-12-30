@@ -1,6 +1,23 @@
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · [Bitmaps](ControlsBitmaps.md) · [Shared editing](ControlsEditing.md) · **Property panel** · [Assets](ControlsAssets.md)
+
+---
+
 # Property panel and grids
 
-Part of the [controls reference](Controls.md).
+![Property names become fields, a list becomes a grid](images/control-propertypanel.svg)
+
+**Use `PropertyPanel`** when an asset has many properties and each needs an ordinary field. Use **`GridField`**
+(created by the panel) for lists that are really tables, such as a blink pattern or one image per direction.
+
+**Why not build the fields yourself:** per property you would create the field, load it, write it to the
+working copy, track it for Apply and reload it after Discard. The panel does this from the property name. It
+also ignores input while not editing, cleans typed names and shows the value a setter has corrected.
+
+**Build fields yourself** when only one or two values are needed, or they are not stored in an asset.
+To replace just one field, override `BuildField` (the [tutorial](Tutorial.md) puts an `AngleDial` there).
+
+## Interfaces and samples
 
 `PropertyPanel` builds one field per named property of an asset and edits it through an edit session. It handles `float`, `int`, `bool`, `string`, enums and references to named assets. `PropertyGroup` describes one titled set of properties, for example a tab. Both are in `uWED/Runtime/UI/Editing`.
 
@@ -168,3 +185,8 @@ public class BlinkForm : VisualElement
     }
 }
 ```
+
+---
+
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · [Bitmaps](ControlsBitmaps.md) · [Shared editing](ControlsEditing.md) · **Property panel** · [Assets](ControlsAssets.md)

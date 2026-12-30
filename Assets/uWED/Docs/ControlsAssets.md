@@ -1,6 +1,28 @@
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · [Bitmaps](ControlsBitmaps.md) · [Shared editing](ControlsEditing.md) · [Property panel](ControlsPropertyPanel.md) · **Assets**
+
+---
+
 # Named assets, references and the asset window
 
-Part of the [controls reference](Controls.md).
+![A reference picker and the asset window](images/control-assets.svg)
+
+A **named asset** is data that map items or other assets refer to by name. The registry is the single list of
+all assets of one type; the controls on this page read from it.
+
+| Need | Use |
+|---|---|
+| a property that points to another asset | `AssetReferenceField<T>` |
+| a filterable list with a New button | `NamedAssetBrowser<T>` |
+| a complete management window | `AssetWindow` with one `AssetPane<T>` per type |
+
+**Why not a `List<T>` and a dropdown:** the registry keeps names unique and loads and saves through the host's
+storage, so the same code works outside the Unity Editor. Open pickers update when an asset is added, renamed
+or deleted.
+
+Names are stored in lower case and reduced to `a`–`z`, `0`–`9` and `_`.
+
+## Interfaces and samples
 
 | Type | Location | Interface | Wiring |
 |---|---|---|---|
@@ -22,7 +44,7 @@ public class DoorSoundPicker : VisualElement
     public DoorSoundPicker(IAssetStorageService storage)
     {
         var sounds = new NamedAssetRegistry<DoorSound>(storage);
-        var creak = sounds.Get("CREAK") ?? sounds.Create("CREAK");
+        var creak = sounds.Get("creak") ?? sounds.Create("creak");
 
         var field = new AssetReferenceField<DoorSound>(sounds);
         field.SetValue(creak);
@@ -62,8 +84,8 @@ public class DoorSoundPane : AssetPane<DoorSound>
 
     protected override bool CanRename(DoorSound sound, out string note)
     {
-        note = sound.Name == "DEFAULT" ? "The default sound is fixed." : string.Empty;
-        return sound.Name != "DEFAULT";
+        note = sound.Name == "default" ? "The default sound is fixed." : string.Empty;
+        return sound.Name != "default";
     }
 }
 
@@ -79,3 +101,8 @@ public class DoorSoundWindowProvider : ITemplateWindowProvider
         => new AssetWindow(uxml, settings, new IAssetPane[] { new DoorSoundPane(m_registry) }, "Sounds", "sound");
 }
 ```
+
+---
+
+[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · [Bitmaps](ControlsBitmaps.md) · [Shared editing](ControlsEditing.md) · [Property panel](ControlsPropertyPanel.md) · **Assets**
