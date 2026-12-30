@@ -17,6 +17,14 @@
 3. Implement it without UnityEditor for standalone and register it in the standalone bootstrap.
 4. Resolve it where it is needed from the service locator, never by constructing it.
 
+## Standalone hosts
+
+Besides the services listed in [uWED extension points](../../uWED/Docs/ExtensionPoints.md), a standalone host
+has to
+
+- implement `IAssetStorageService` (the Editor uses `uWED.Editor.Platform.EditorAssetStorageService`),
+- set `TextureAnimationClock.PumpStarter`, or animated previews stay on their first frame.
+
 ## Adding an asset or template type
 
 1. Add the class under `Runtime/Model/Assets` or `Runtime/Model/Templates`, deriving from `TemplateAsset`.

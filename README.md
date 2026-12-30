@@ -14,7 +14,8 @@ Longer term the goal is to run standalone, outside the Unity Editor, mainly to s
 
 ## Requirements
 
-Unity 6.3 LTS (or close enough). Nothing else beyond what's already vendored in `ext/`.
+Unity 6.3 LTS (or close enough). The third-party code in `Assets/ext/` consists of git submodules, so clone with
+`git clone --recurse-submodules`.
 
 ## Layout
 
@@ -27,7 +28,8 @@ ext/       vendored third-party stuff, not part of uWED
 Inside `Runtime/`:
 
 - `Core/` — the domain model (`Vertex`, `Segment`, `Region`, `MapObject`, `Way`, all off `IndexedData`), editor modes/drawers, map I/O interfaces, geometry helpers
-- `UI/` — the editor UI itself: the 2D view, the inspector, the Manipulator popups, the event bus, and the "Binder" classes that wire everything together
+- `UI/` — the editor UI itself: the 2D view, the inspector, the Manipulator popups, the event bus, and the "Binder" classes that wire everything together, plus reusable editing and texture controls
+- `Registry/`, `Editing/`, `Bitmaps/` — named assets, edit sessions and image decoding, shared by format extensions
 - `Platform/` — interfaces like `IFileDialogService`, `IMapPersistence`, `IUndoService`, `IPrefsProvider`, plus `Standalone/` implementations with no UnityEditor dependency
 - `Formats/` — map format loaders/writers (WMP for now). Was originally meant to be top-level, moved in here to get rid of an asmdef circular dependency
 - `Bootstrap/` — the standalone entry point
@@ -56,6 +58,7 @@ Full tree with current TODOs: [`uWED-FolderStructure.md`](uWED-FolderStructure.m
 - `VertexManipulator` is finished. `SegmentManipulator` works for what's confirmed so far.
 - uWED.Acknex: WDL script import, asset and template registries, the Template window (Texture, Wall, Thing, Actor, Region, Skill, assets and palettes), bitmap/texture previews with animation and multiple sides, and Acknex manipulators using the template tabs.
 - Still in progress: the 3D mode, the WDL map format, and moving the remaining `EditorPrefs` calls behind `Platform/` interfaces.
+- Reusable controls (value fields, texture and bitmap views, property panel, asset window) are documented in the [controls reference](Assets/uWED/Docs/Controls.md).
 - The reusable `ComboBoxField` control is a separate piece under `ext/GenericComboBoxField/`.
 
 Details: [`PROGRESS.md`](PROGRESS.md), developer docs in [`Assets/uWED/Docs`](Assets/uWED/Docs/README.md) (core, extension points) and [`Assets/uWED.Acknex/Docs`](Assets/uWED.Acknex/Docs/README.md).

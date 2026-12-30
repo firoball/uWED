@@ -18,7 +18,10 @@ Editor/                    UnityEditor-only: window, prefs, dialogs, map asset, 
 Runtime/Bootstrap/         UwedBootstrap: builds the whole UI and wires it (no UnityEditor)
 Runtime/Platform/          interfaces to the host + ServiceLocator + DocumentState
 Runtime/Core/              map model, map container, modes, drawers, IO interfaces, geometry
-Runtime/UI/                view, binders, event bus, inspector panels, manipulators
+Runtime/UI/                view, binders, event bus, inspector panels, manipulators, editing and texture controls
+Runtime/Registry/          named assets, their registry and storage interfaces
+Runtime/Editing/           edit sessions and property attributes
+Runtime/Bitmaps/           8-bit image decoding, file lookup, cutout cache
 Runtime/Formats/           map file formats (WMP)
 ```
 
@@ -177,11 +180,24 @@ The Manipulator windows are described in [Manipulators](Manipulators.md). The in
 `InfoPanelViews`, `DetailViewBase`) shows the hovered or selected item; textures, default names and colors
 come from `ITextureInfoProvider`, `IDefaultNameProvider` and `IItemColorProvider`.
 
+## Named assets and editing
+
+Format extensions share these parts, described in the [controls reference](Controls.md):
+
+- `NamedAsset` and `NamedAssetRegistry<T>`: assets referred to by name, persisted through
+  `IAssetStorageService<T>`.
+- `EditSession<T>`: a working copy with Apply and Discard, used by `PropertyPanel`, `SharedEditBar` and the
+  edit tabs.
+- `AssetWindow`: list and editor for any set of named assets.
+- `SourceImages`, `BitmapCutoutCache`, `ITextureSource`: decoding and showing images. The host sets
+  `TextureAnimationClock.PumpStarter`.
+
 ## Platform split
 
 `Runtime/Platform` holds the interfaces the host implements (`IPrefsProvider`, `IFileDialog`,
 `IDefaultsProvider`). `Editor/Platform` implements them with `EditorPrefs`, the file panels and Unity assets
-(`MapAsset`, `MapAssetLoader`, `MapAssetWriter`). A standalone host provides its own implementations of the
+(`MapAsset`, `MapAssetLoader`, `MapAssetWriter`) and stores named assets
+(`EditorAssetStorageService`). A standalone host provides its own implementations of the
 same interfaces and calls `UwedBootstrap`; it needs no other change to the core.
 
 ## Rules
