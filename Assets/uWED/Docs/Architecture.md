@@ -27,6 +27,7 @@ Runtime/Registry/          named assets, their registry and storage interfaces
 Runtime/Editing/           edit sessions and property attributes
 Runtime/Bitmaps/           8-bit image decoding, file lookup, cutout cache
 Runtime/Formats/           map file formats (WMP)
+Runtime/Resources/         shaders of the map view
 ```
 
 Namespaces follow the folders below `Assets/uWED`: `Runtime/UI/Manipulator` is `uWED.Runtime.UI.Manipulator`.
@@ -37,7 +38,7 @@ references `UnityEditor`.
 ## Startup
 
 1. The host creates the platform services and registers them with `ServiceLocator`
-   (`EditorBootstrap`: `IPrefsProvider`, `IFileDialog`, `IDefaultsProvider`). Engine extensions register their
+   (`EditorBootstrap`: `IPrefsProvider`, `IFileDialog`, `IDefaultsProvider` as `DefaultsProvider`). Engine extensions register their
    services the same way (see [Extension points](ExtensionPoints.md)).
 2. `EditorEntryPoint.CreateGUI` creates `UwedBootstrap(rootVisualElement, closeAction)`.
 3. `UwedBootstrap` clears the event bus, instantiates the UXML, creates `InfoPanel`, `MeshPreviewPanel`,
@@ -63,7 +64,8 @@ core class for a derived one. There are three kinds, all registered with `Servic
 
 - **Factories** (`ISegmentManipulatorProvider` and siblings) — return the Manipulator subclass to open.
 - **Queries** (`ITextureInfoProvider`, `IDefaultNameProvider`, `IItemColorProvider`,
-  `IManipulatorTypeProvider`) — answer a question about an item; may be called very often and must be cheap.
+  `IManipulatorTypeProvider`, `IRegionSurfaceProvider`) — answer a question about an item; may be called very
+  often and must be cheap.
 - **Contributions** (`IFileMenuExtension`, `IAssetWindowProvider`) — add UI entries.
 
 The core registers none of them, and each has a fallback; the exact behavior is in
@@ -85,11 +87,13 @@ after that. Events are public readonly fields:
 | `ScaleGrid` (float) | replay | `GridManipulator` | `MenuBinder` |
 | `LockAngle` (float) | replay | `EditorView` | `MenuBinder` |
 | `ToggleGrid` (`bool?`) | replay | `GridManipulator`, `KeyBinder` | `MenuBinder` |
+| `ViewChanged` (`EditorStatus.View`) | replay | `EditorInterface` | `MenuBinder`, `RegionDrawer` |
+| `BrightnessChanged` (float, -1..1) | replay | `EditorInterface` | `MenuBinder`, `RegionDrawer` |
 | `ModeChanged` (`EditorStatus.Mode`) | replay | `EditorManipulator`, `KeyBinder` | `MenuBinder`, `InspectorBinder` |
 | `ConstructionModeChanged` | replay | `EditorManipulator` | `InspectorBinder` |
 | `MouseMoved` (snapped world position) | transient | `EditorManipulator` | `InspectorBinder` |
 | `CursorInfoChanged` | transient | drawers | `InspectorBinder` |
-| `RegionMeshChanged` (Mesh) | transient | `RegionDrawer` | `InspectorBinder` |
+| `RegionMeshChanged` (Mesh) | transient | not raised at present | `InspectorBinder` (mesh preview) |
 | `EditObject/EditVertex/EditSegment/EditRegion/EditWay` | transient | the modes | `ManipulatorBinder` |
 | `ItemEdited` | transient | `ManipulatorWindowBase` on Apply | `EditorManipulator` |
 | `MapChanged` (`MapChangedArgs`) | transient | `EditorManipulator` | extensions and panels |
@@ -168,6 +172,31 @@ Extension seams in the drawer: `SetObjectColor`, `SetSegmentColor`, `SetVertexCo
 the provider's color. Drawing helpers: `DrawLine`, `DrawPoint`, `DrawCircle`, `DrawArrow`. Materials come from
 `IDefaultsProvider`.
 
+### Region surfaces
+
+`RegionDrawer` textures floors with the data of an `IRegionSurfaceProvider`
+(see [Extension points](ExtensionPoints.md#iregionsurfaceprovider)). The toolbar selects the view
+(`EditorStatus.View`):
+
+| View | Floors drawn |
+|---|---|
+| Construct (default) | the hovered area; a flat hover color if it has no texture |
+| Design | all areas with a Region; a hover color layer on the hovered one, highlighted Regions tinted |
+
+Both apply in the Regions mode. The *Light* slider adds `BrightnessChanged` to the brightness of textured
+floors.
+
+The drawer keeps the work per repaint small:
+
+- Contours are triangulated when the mode is entered. Each area keeps its mesh positions and triangles.
+- In the Design view, the areas of all Regions with the same name and type share one mesh and one draw call.
+  The meshes are rebuilt after `MapData.Changed`, the surface parameters also after `SurfacesChanged`.
+- The hover mesh is copied only when the hovered contour changes.
+- An animated texture causes a repaint; meshes and parameters stay.
+
+The shader is `Runtime/Resources/uWED/RegionSurface.shader`. It uses the vertex position (map view
+coordinates) to find the texel, so the meshes carry no UVs.
+
 ## View
 
 `EditorView` (a `GridView`) provides the coordinate transforms (`WorldToScreenSpace`, `ScreenToWorldSpace`,
@@ -181,7 +210,7 @@ Binders connect UI to events; they hold no domain logic.
 
 | Binder | Role |
 |---|---|
-| `MenuBinder` | toolbar and menus: mode, grid, snapping, angle lock, File menu (+ `IFileMenuExtension`), Template window entry |
+| `MenuBinder` | toolbar and menus: mode, view, light, grid, snapping, angle lock, File menu (+ `IFileMenuExtension`), Template window entry |
 | `KeyBinder` | hotkeys (C, F, G, P, +/-, O/S/R/W) raised as bus events; trickle-down on the root |
 | `InspectorBinder` | info panel, mesh preview and statistics from cursor, mode and map events |
 | `ManipulatorBinder` | creates the five Manipulators (through the providers) and opens them on the `Edit*` events |

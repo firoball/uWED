@@ -37,6 +37,8 @@ Runtime/
 ├── Platform/
 │   └── Standalone/
 ├── Registry/
+├── Resources/
+│   └── uWED/
 └── UI/
     ├── Binder/
     ├── Editing/
@@ -54,6 +56,7 @@ Runtime/
 - **`Bitmaps/`** — 8-bit image decoding, asset file lookup and the cutout cache.
 - **`Editing/`** — edit sessions and the property attributes read by the property panel.
 - **`Registry/`** — named assets, their registry and storage interfaces.
+- **`Resources/uWED/`** — shaders of the map view, loaded by name.
 - **`Bootstrap/`** — shared, UnityEditor-independent startup/wiring, used by both the Editor entry point and (eventually) a standalone entry point. Its `.uxml`/`.uss` live in `Resources/`.
 - **`Core/`** — the domain model and logic. `Map/Model/` holds the data types themselves, `Map/IO/` how they're read/written, `Map/Container/` and `Map/Support/` the aggregate/contour/mesh support around them, `Modes/` and `Drawers/` the per-object-type editing/rendering, `Utilities/` shared geometry helpers.
 - **`Formats/`** — one subfolder per map format, each holding its loader/writer pair (e.g. `Wmp/`). Lives under `Runtime/` rather than top-level to avoid an asmdef circular dependency.

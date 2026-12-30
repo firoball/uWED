@@ -17,10 +17,16 @@
 - Editor open and close events
 - Developer docs for uWED and uWED.Acknex: concepts, diagrams, navigation
 - Tutorial with sprite sample, including a custom Inspector
+- Textured region floors in the map view: hovered floor, Design view with all floors, brightness slider
 
 ## In progress / open
 
 - 3D editing mode
+- Region floors: verify rotated textures against the engine; global script ambient; ceilings not shown yet
+- Mesh preview is not fed by the Regions mode at present
+- Hovering a region whose contour could not be triangulated is not handled
+- Light and view settings are not saved
+- Map and script name in the statistics panel are lost on reload
 - Less boilerplate for Manipulators and Inspectors; shared Inspector code in uWED
 - Generic templates in uWED; flexible map item types
 - WDL map format on top of WMP

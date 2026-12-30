@@ -71,6 +71,33 @@ File lookup, 8-bit decoding, the cutout cache and animation come from uWED, see
 - `TextureSideSource` shows one chosen side as an `ITextureSource` (display only). The Template preview uses
   it, so unsaved edits are visible.
 
+## Region floors and ceilings
+
+`AcknexRegionSurfaceProvider` supplies uWED's
+[region surfaces](../../uWED/Docs/Architecture.md#region-surfaces) from the `RegionTemplate` of a Region:
+
+| Value | Source |
+|---|---|
+| image | `Floor_tex` or `Ceil_tex` |
+| rotation | `Floor_angle` or `Ceil_angle`, in radians |
+| rotation center | the first placed object of the `Genius` template, else the map origin |
+| offset | `Floor_offs_x/y` or `Ceil_offs_x/y` |
+| scale | `Scale_x/y` of the texture template |
+| brightness | 1 + region `Ambient` + texture `Ambient` |
+
+For a map point (x, y), center (gx, gy) and angle a:
+
+```
+dx = x - gx                          dy = y - gy
+px =  dx cos a + dy sin a + gx       py = -dx sin a + dy cos a + gy
+U  = -(Scale_x px + offs_x)          V  =  Scale_y py + offs_y
+```
+
+U and V are texels, V counted from the top of the image. Map units are map view units divided by 8, the
+default scale of `MapWmpLoader`. The global ambient of a script is not applied.
+
+The provider raises `SurfacesChanged` when the Region, Texture, Thing or Actor registry changes.
+
 ## Script import
 
 `AcknexScriptLoader` parses a WDL script with WDL2CS (`Assets/ext/WDL2CS`). `ScriptImporter` creates assets

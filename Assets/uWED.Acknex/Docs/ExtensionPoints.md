@@ -18,6 +18,7 @@ and each interface are documented in [uWED extension points](../../uWED/Docs/Ext
 | `ITextureInfoProvider` | `AcknexTextureInfoProvider` | textures in the info panel, via name-matched Templates |
 | `IDefaultNameProvider` | `AcknexDefaultNameProvider` | default names of unnamed items |
 | `IItemColorProvider` | `AcknexItemColorProvider` | colors by object type |
+| `IRegionSurfaceProvider` | `AcknexRegionSurfaceProvider` | textured floors from the Region Templates |
 | `IFileMenuExtension` | `AcknexFileMenuExtension` | script import entry |
 
 Also registered: `NamedAssetRegistry<T>` and `TemplateResolver<T>` per template type, `MediaRegistries`

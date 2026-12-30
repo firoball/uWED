@@ -30,7 +30,7 @@ own implementations before starting `UwedBootstrap`.
 |---|---|---|
 | `IPrefsProvider` | `uWED.Runtime.Platform` | persistent settings (steps, window state) |
 | `IFileDialog` | `uWED.Runtime.Platform` | open/save dialogs used by the File menu |
-| `IDefaultsProvider` | `uWED.Runtime.Platform` | wire and polygon materials for the 2D drawers |
+| `IDefaultsProvider` | `uWED.Runtime.Platform` | wire and region surface materials for the 2D drawers; `DefaultsProvider` is the built-in implementation |
 
 `IMapUsageProvider` (`uWED.Runtime.UI.Manipulator`) is registered by `UwedBootstrap` itself from the open
 map; an extension only consumes it.
@@ -51,6 +51,7 @@ base behavior.
 | `ITextureInfoProvider` | `uWED.Runtime.UI.Textures` | info panel shows no textures |
 | `IDefaultNameProvider` | `uWED.Runtime.UI.Inspector` | unnamed items display "(default)" |
 | `IItemColorProvider` | `uWED.Runtime.Core.Drawers` | items are drawn in the default colors |
+| `IRegionSurfaceProvider` | `uWED.Runtime.Platform` | floors are not textured |
 | `IFileMenuExtension` | `uWED.Runtime.Platform` | no extra File menu entries |
 
 There is no provider for `VertexManipulator`; it is always the core class. Register only what the format
@@ -121,6 +122,54 @@ assets use `AssetWindow`, see [Controls: assets](ControlsAssets.md).
   default. Hover, selection, drag and highlight colors take priority.
 - `IFileMenuExtension` — `Entries` is a list of `FileMenuEntry(label, action)`, shown between "Save as..."
   and "Exit".
+
+## `IRegionSurfaceProvider`
+
+Tells the Regions mode how to texture floors (see [Region surfaces](Architecture.md#region-surfaces)).
+
+- `TryGetSurface(region, surface, objects, out parameters)` returns false if the surface has no texture. It
+  must be cheap and must not create anything. `surface` is `Floor` or `Ceiling`; the map view asks for floors.
+- `SurfacesChanged` must be raised when the result for the same input may differ, for example after a texture
+  or definition was edited. The drawer caches the parameters until then.
+
+| `RegionSurfaceParameters` | Meaning |
+|---|---|
+| `Texture` | an `ITextureSource`; its `DisplayTexture` is drawn and may change for animation |
+| `UvRowU` | texel column of a point (x, y) in map view coordinates: `x * U.x + y * U.y + U.z` |
+| `UvRowV` | texel row counted from the top of the image, computed the same way |
+| `Brightness` | factor on the image colors; 1 leaves them unchanged |
+
+Texels wrap at the image size. One image on all floors, one texel per map view unit, image top to the north:
+
+```csharp
+public class SingleImageSurfaceProvider : IRegionSurfaceProvider, ITextureSource
+{
+    public SingleImageSurfaceProvider(Texture2D image) => DisplayTexture = image;
+
+    public Texture2D DisplayTexture { get; }
+
+    // The image and the parameters never change.
+    public event Action DisplayTextureChanged { add { } remove { } }
+    public event Action SurfacesChanged { add { } remove { } }
+
+    public bool TryGetSurface(Region region, RegionSurface surface, IReadOnlyList<MapObject> objects,
+        out RegionSurfaceParameters parameters)
+    {
+        parameters = new RegionSurfaceParameters
+        {
+            Texture = this,
+            UvRowU = new Vector3(1f, 0f, 0f),
+            UvRowV = new Vector3(0f, -1f, 0f),
+            Brightness = 1f
+        };
+        return surface == RegionSurface.Floor;
+    }
+}
+```
+
+```csharp
+ServiceLocator.Register<IRegionSurfaceProvider>(new SingleImageSurfaceProvider(image));
+```
 
 ## Checklist for a new engine extension
 
