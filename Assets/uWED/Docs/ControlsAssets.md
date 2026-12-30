@@ -1,4 +1,4 @@
-[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
 Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · [Bitmaps](ControlsBitmaps.md) · [Shared editing](ControlsEditing.md) · [Property panel](ControlsPropertyPanel.md) · **Assets**
 
 ---
@@ -66,7 +66,7 @@ A window that lists, edits, creates, renames, clones and deletes named assets, o
 | `AssetPane<T>` (abstract) | list, title and Name row for one type | `AddEditor`, `CanRename`, `IsUnused`, `BindEditor`, `IsDirty`, `Apply`, `Discard` |
 | `NamedAssetBrowser<T>` | filterable list with a New button, usable alone | `Refresh`, `Select`, `Selected`, `SelectionChanged`, `AddRequested` |
 
-Wiring: subclass `AssetPane<T>`, hand the panes to an `AssetWindow`, and register an `ITemplateWindowProvider` with `ServiceLocator` to get the toolbar menu. `T` derives from `NamedAsset`.
+Wiring: subclass `AssetPane<T>`, hand the panes to an `AssetWindow`, and register an `IAssetWindowProvider` with `ServiceLocator` to get the toolbar menu. `T` derives from `NamedAsset`.
 
 ```csharp
 using System.Collections.Generic;
@@ -89,20 +89,22 @@ public class DoorSoundPane : AssetPane<DoorSound>
     }
 }
 
-public class DoorSoundWindowProvider : ITemplateWindowProvider
+public class DoorSoundWindowProvider : IAssetWindowProvider
 {
     readonly NamedAssetRegistry<DoorSound> m_registry;
 
     public DoorSoundWindowProvider(NamedAssetRegistry<DoorSound> registry) => m_registry = registry;
 
-    public IReadOnlyList<string> TemplateTypes { get; } = new[] { "Door Sound" };
+    public string MenuTitle => "Assets";
 
-    public ITemplateWindow Create(VisualTreeAsset uxml, IManipulatorSettings settings)
+    public IReadOnlyList<string> AssetTypes { get; } = new[] { "Door Sound" };
+
+    public IAssetWindow Create(VisualTreeAsset uxml, IManipulatorSettings settings)
         => new AssetWindow(uxml, settings, new IAssetPane[] { new DoorSoundPane(m_registry) }, "Sounds", "sound");
 }
 ```
 
 ---
 
-[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · **[Controls](Controls.md)**\
 Controls: [Overview](Controls.md) · [Values and dialogs](ControlsValuesAndDialogs.md) · [Textures](ControlsTextures.md) · [Bitmaps](ControlsBitmaps.md) · [Shared editing](ControlsEditing.md) · [Property panel](ControlsPropertyPanel.md) · **Assets**

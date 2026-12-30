@@ -5,7 +5,7 @@ namespace uWED.Runtime.UI.Manipulator
 {
     /// <summary>
     /// Read access to how the open map uses names, for windows that work on data referenced by name
-    /// (e.g. a Template window of an extension). Registered with ServiceLocator by the host.
+    /// (e.g. the asset window of an extension). Registered with ServiceLocator by the host.
     /// </summary>
     public interface IMapUsageProvider
     {

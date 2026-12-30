@@ -51,7 +51,7 @@ namespace uWED.Runtime.UI.Manipulator
         }
 
         /// <summary>Hides the Name title + combo box together - for a subclass
-        /// that replaces the plain rename field with a template picker.</summary>
+        /// that replaces the plain rename field with a name picker.</summary>
         protected void SetNameFieldVisible(bool visible)
         {
             m_nameFieldContainer.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;

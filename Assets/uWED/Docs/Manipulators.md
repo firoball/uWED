@@ -1,4 +1,4 @@
-[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · **Manipulators** · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · **Manipulators** · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
 
 ---
 
@@ -94,4 +94,4 @@ Interfaces and samples of all controls: [controls reference](Controls.md). The o
 
 ---
 
-[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · **Manipulators** · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · **Manipulators** · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)

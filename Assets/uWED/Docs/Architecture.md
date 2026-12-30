@@ -1,4 +1,4 @@
-[Home](README.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+[Home](README.md) · [Concepts](Concepts.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
 
 ---
 
@@ -64,7 +64,7 @@ core class for a derived one. There are three kinds, all registered with `Servic
 - **Factories** (`ISegmentManipulatorProvider` and siblings) — return the Manipulator subclass to open.
 - **Queries** (`ITextureInfoProvider`, `IDefaultNameProvider`, `IItemColorProvider`,
   `IManipulatorTypeProvider`) — answer a question about an item; may be called very often and must be cheap.
-- **Contributions** (`IFileMenuExtension`, `ITemplateWindowProvider`) — add UI entries.
+- **Contributions** (`IFileMenuExtension`, `IAssetWindowProvider`) — add UI entries.
 
 The core registers none of them, and each has a fallback; the exact behavior is in
 [Extension points](ExtensionPoints.md).
@@ -110,6 +110,8 @@ editor update through the UI scheduler, so removing a vertex with its segments p
 `MapChangedArgs` carries the flags, the `IMapUsageProvider` and a `ScopeId`.
 
 ## Map data
+
+How map items relate to assets: [Concepts](Concepts.md).
 
 - Model: `Vertex`, `Segment`, `Region`, `MapObject`, `Way`, all deriving from `IndexedData`
   (`Index`, `TypeId`). `TypeId` is opaque to the core; a format layer gives it meaning.
@@ -216,4 +218,4 @@ same interfaces and calls `UwedBootstrap`; it needs no other change to the core.
 
 ---
 
-[Home](README.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+[Home](README.md) · [Concepts](Concepts.md) · **Architecture** · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)

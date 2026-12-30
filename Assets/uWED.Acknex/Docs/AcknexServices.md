@@ -11,7 +11,7 @@
 | `IMapObjectManipulatorProvider` | `AcknexMapObjectManipulatorProvider` | `AcknexMapObjectManipulator` (Thing and Actor) |
 | `IWayManipulatorProvider` | `AcknexWayManipulatorProvider` | `AcknexWayManipulator` |
 | `IManipulatorTypeProvider` | `AcknexManipulatorTypeProvider` | Type dropdown for map objects |
-| `ITemplateWindowProvider` | `AcknexTemplateWindowProvider` | Template window |
+| `IAssetWindowProvider` | `AcknexTemplateWindowProvider` | Template window |
 | `ITextureInfoProvider` | `AcknexTextureInfoProvider` | textures in the info panel, via name-matched Templates |
 | `IDefaultNameProvider` | `AcknexDefaultNameProvider` | default names of unnamed items |
 | `IItemColorProvider` | `AcknexItemColorProvider` | colors by object type |

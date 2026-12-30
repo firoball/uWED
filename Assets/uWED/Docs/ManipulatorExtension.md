@@ -1,4 +1,4 @@
-[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · **Extending** · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · **Extending** · [Tutorial](Tutorial.md) · [Controls](Controls.md)
 
 ---
 
@@ -88,4 +88,4 @@ A derived data class needs `Clone` overridden as well, so that the edit copy has
 
 ---
 
-[Home](README.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · **Extending** · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+[Home](README.md) · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · **Extending** · [Tutorial](Tutorial.md) · [Controls](Controls.md)

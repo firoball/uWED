@@ -20,7 +20,8 @@ platform interfaces and is the only place that constructs them.
 
 ## Templates
 
-A template is a shared "type" definition referenced by name from map objects. Template classes derive from
+A template is a shared "type" definition referenced by name from map items
+(see [Concepts](../../uWED/Docs/Concepts.md#excursion-templates-in-uwedacknex)). Template classes derive from
 `TemplateAsset`; their public read/write properties are the editable fields. `TemplateRegistry<T>` owns the
 templates of one type, raises `TemplateChanged` and `ListChanged`, and supports `BeginBatch`/`EndBatch`
 (flushed as `BatchFlushed`). `ListVersion` increases with every list change so views can skip rebuilding

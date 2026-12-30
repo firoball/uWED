@@ -1,4 +1,4 @@
-**Home** · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+**Home** · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
 
 ---
 
@@ -8,6 +8,7 @@
 
 | You want to | Read |
 |---|---|
+| tell map items and assets apart | [Concepts](Concepts.md) |
 | understand how the editor is put together | [Architecture](Architecture.md) |
 | build your first Manipulator | [Tutorial](Tutorial.md) |
 | add something to an existing Manipulator | [Extending a core Manipulator](ManipulatorExtension.md) |
@@ -16,6 +17,7 @@
 
 All pages:
 
+- [Concepts](Concepts.md): map items and assets, how they refer to each other, and what Acknex templates are
 - [Architecture](Architecture.md): layers, namespaces, startup, service locator, providers, event bus, modes, drawers, map data, binders
 - [Extension points](ExtensionPoints.md): every service an extension or host registers
 - [Manipulators](Manipulators.md): lifecycle and members of the Manipulator windows
@@ -27,4 +29,4 @@ Engine extension documentation: [`uWED.Acknex/Docs`](../../uWED.Acknex/Docs/READ
 
 ---
 
-**Home** · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
+**Home** · [Concepts](Concepts.md) · [Architecture](Architecture.md) · [Extension points](ExtensionPoints.md) · [Manipulators](Manipulators.md) · [Extending](ManipulatorExtension.md) · [Tutorial](Tutorial.md) · [Controls](Controls.md)
