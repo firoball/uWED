@@ -129,6 +129,7 @@ namespace uWED.Acknex.Editor.Bootstrap
                 actorTemplates, actorResolver, textureTemplates));
             ServiceLocator.Register<IDefaultNameProvider>(new AcknexDefaultNameProvider());
             ServiceLocator.Register<IItemColorProvider>(new AcknexItemColorProvider());
+            ServiceLocator.Register<IRegionSurfaceProvider>(new AcknexRegionSurfaceProvider(regionResolver, thingResolver, actorResolver));
             s_synchronizer = new AcknexTemplateSynchronizer(wallResolver, regionResolver, wayResolver, thingResolver, actorResolver);
             ServiceLocator.Register<IScriptImportUI>(new EditorScriptImportUI());
             ServiceLocator.Register<IFileMenuExtension>(new AcknexFileMenuExtension(s_scriptSession));

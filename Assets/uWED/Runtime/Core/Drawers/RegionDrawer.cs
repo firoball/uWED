@@ -4,12 +4,14 @@ using System.Diagnostics;
 using System.Linq;
 using Triangulator;
 using UnityEngine;
+using UnityEngine.UIElements;
 using uWED.Runtime.Core.Map.Container;
 using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.Core.Map.Support;
 using uWED.Runtime.Core.Utilities;
 using uWED.Runtime.Platform;
 using uWED.Runtime.UI.EventBus;
+using uWED.Runtime.UI.Textures;
 using uWED.Runtime.UI.View2D;
 using Debug = UnityEngine.Debug;
 
@@ -29,7 +31,17 @@ namespace uWED.Runtime.Core.Drawers
         private Mesh m_polygonMesh;
 
         private readonly Material m_wireMaterial = ServiceLocator.Get<IDefaultsProvider>().GetWireMaterial(); 
-        private readonly Material m_polyMaterial = ServiceLocator.Get<IDefaultsProvider>().GetPolyMaterial(); 
+        private readonly RegionSurfaceMaterial m_surfaceMaterial =
+            new RegionSurfaceMaterial(ServiceLocator.Get<IDefaultsProvider>().GetPolyMaterial());
+
+        private const float c_hoverTintFactor = 0f;
+        private const float c_untexturedAlpha = 0.25f;
+
+        // Looked up on use, since the format layer may register it after the drawer exists.
+        private IRegionSurfaceProvider m_surfaceProvider;
+
+        // The animated image the drawer repaints for.
+        private ITextureSource m_watchedTexture;
 
         private new class Colors : BaseEditorDrawer.Colors
         {
@@ -39,6 +51,7 @@ namespace uWED.Runtime.Core.Drawers
         public RegionDrawer(MapData mapData) : base(mapData)
         {
             //m_enableNormals = true; //temp
+            RegisterCallback<DetachFromPanelEvent>(_ => Watch(null));
         }
 
         public override void Initialize()
@@ -127,12 +140,12 @@ namespace uWED.Runtime.Core.Drawers
         {
             if (m_cursorInfo.HoverContour != null && m_cursorInfo.HoverRegion != null)
             {
-                m_polyMaterial.SetPass(0);
                 ContourRenderInfo cri = m_renderInfos[m_contours.IndexOf(m_cursorInfo.HoverContour)];
                 m_polygonMesh.Clear();
                 m_polygonMesh.vertices = cri.Vertices.Select(v => (Vector3)v.WorldPosition).ToArray();
                 m_polygonMesh.uv = cri.Vertices.Select(v => v.WorldPosition).ToArray();
                 m_polygonMesh.SetIndices(cri.Triangles, MeshTopology.Triangles, 0);
+                ApplySurfaceMaterial(m_cursorInfo.HoverRegion, RegionSurface.Floor);
                 Graphics.DrawMeshNow(m_polygonMesh, view.WorldToScreenMatrix());
 
                 m_wireMaterial.SetPass(0);
@@ -146,6 +159,48 @@ namespace uWED.Runtime.Core.Drawers
                 DrawPoint(innerPoint, Colors.c_vertexColor, c_pointSize);
                 */
             }
+            else
+            {
+                Watch(null);
+            }
+        }
+
+        private void ApplySurfaceMaterial(Region region, RegionSurface surface)
+        {
+            if (m_surfaceProvider == null)
+                ServiceLocator.TryGet(out m_surfaceProvider);
+
+            RegionSurfaceParameters parameters = default;
+            bool found = m_surfaceProvider != null &&
+                         m_surfaceProvider.TryGetSurface(region, surface, m_mapData.Objects, out parameters);
+
+            Watch(found ? parameters.Texture : null);
+            Texture2D image = found ? parameters.Texture.DisplayTexture : null;
+            if (image != null)
+                m_surfaceMaterial.Apply(image, parameters, Colors.HoverColor, c_hoverTintFactor);
+            else
+                m_surfaceMaterial.ApplyFlat(Colors.HoverColor, c_untexturedAlpha);
+        }
+
+        private void Watch(ITextureSource texture)
+        {
+            if (ReferenceEquals(texture, m_watchedTexture))
+                return;
+
+            if (m_watchedTexture != null)
+                m_watchedTexture.DisplayTextureChanged -= OnTextureChanged;
+
+            m_watchedTexture = texture;
+            if (m_watchedTexture != null)
+                m_watchedTexture.DisplayTextureChanged += OnTextureChanged;
+        }
+
+        private void OnTextureChanged()
+        {
+            if (enabledSelf)
+                MarkDirtyRepaint();
+            else
+                Watch(null);
         }
 
         protected override void PostEditorRedraw(EditorView view)

@@ -1,22 +1,29 @@
 using UnityEngine;
-using uWED.Runtime.Platform;
 
-namespace uWED.Editor.Platform
+namespace uWED.Runtime.Platform
 {
-    public class EditorDefaultsProvider : IDefaultsProvider
+    /// <summary>The default materials of the map view, built from shaders shipped with uWED.</summary>
+    public class DefaultsProvider : IDefaultsProvider
     {
+        const string SurfaceShaderPath = "uWED/RegionSurface";
+
         private readonly Material m_wireMaterial;
-        private readonly Material m_polyMaterial;
+        private Material m_polyMaterial;
 
         public Material GetWireMaterial() => m_wireMaterial;
-        public Material GetPolyMaterial() => m_polyMaterial;
 
-        public EditorDefaultsProvider()
+        public Material GetPolyMaterial()
         {
-            m_polyMaterial = Resources.Load<Material>("testmaterial"); //TEMP
-            /*PropertyInfo matProperty =
-            typeof(HandleUtility).GetProperty("handleWireMaterial", BindingFlags.NonPublic | BindingFlags.Static);
-        m_editorMaterial = (Material)matProperty.GetValue(null);*/
+            if (m_polyMaterial == null)
+            {
+                m_polyMaterial = new Material(Resources.Load<Shader>(SurfaceShaderPath));
+                m_polyMaterial.hideFlags = HideFlags.HideAndDontSave;
+            }
+            return m_polyMaterial;
+        }
+
+        public DefaultsProvider()
+        {
             var shader = Shader.Find("Hidden/Internal-Colored");
             m_wireMaterial = new Material(shader);
             m_wireMaterial.hideFlags = HideFlags.HideAndDontSave;
@@ -24,7 +31,6 @@ namespace uWED.Editor.Platform
             m_wireMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             m_wireMaterial.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
             m_wireMaterial.SetInt("_ZWrite", 0);
-            //m_wireMaterial=(Material) EditorGUIUtility.LoadRequired("SceneView/2DHandleLines.mat");
         }
     }
 }
