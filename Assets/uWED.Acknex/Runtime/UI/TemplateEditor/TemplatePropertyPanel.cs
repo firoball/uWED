@@ -68,6 +68,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                     m_sideSelector.style.display = DisplayStyle.None;
                     m_sideSelector.RegisterValueChangedCallback(_ => ShowPreview());
                     RegisterCallback<DetachFromPanelEvent>(_ => m_sideSource.Unbind());
+                    RegisterCallback<AttachToPanelEvent>(_ =>
+                    {
+                        if (Session != null)
+                            ShowPreview();
+                    });
 
                     var previewRow = new VisualElement { style = { flexDirection = FlexDirection.Row } };
                     previewRow.Add(m_preview);
@@ -166,14 +171,14 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_paletteStrip?.Refresh();
         }
 
-        // Side 1 is the Texture's own animation; another side is shown by the panel's side source. A Sky
-        // Texture shows all sides at once, so it has no selector.
+        // A Texture is shown by the panel's side source, so that unsaved edits are visible. A Sky Texture
+        // shows all sides at once, so it has no selector.
         void ShowPreview()
         {
             if (m_preview == null)
                 return;
 
-            ITextureSource source = Session.OriginalAsset as ITextureSource;
+            ITextureSource source = Session.CurrentAsset as ITextureSource;
             var texture = source as TextureTemplate;
             if (m_sideSelector != null)
             {
@@ -182,14 +187,15 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 int side = 0;
                 if (selectable)
                 {
-                    int current = texture == m_sideTexture ? m_sideSelector.value : 1;
+                    int current = Session.OriginalAsset == m_sideTexture ? m_sideSelector.value : 1;
                     m_sideSelector.highValue = texture.Sides;
                     m_sideSelector.SetValueWithoutNotify(Mathf.Clamp(current, 1, texture.Sides));
                     side = m_sideSelector.value - 1;
                 }
 
-                m_sideTexture = texture;
-                if (side > 0)
+                // The original, because every edit session works on a new copy of it.
+                m_sideTexture = Session.OriginalAsset as TextureTemplate;
+                if (texture != null)
                 {
                     m_sideSource.Bind(texture, side);
                     source = m_sideSource;
@@ -205,6 +211,12 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         protected override void OnEdited()
         {
+            if (m_sideSource != null)
+            {
+                ShowPreview();
+                m_sideSource.Rebuild();
+            }
+
             m_bitmapField?.Refresh();
             m_paletteStrip?.Refresh();
         }

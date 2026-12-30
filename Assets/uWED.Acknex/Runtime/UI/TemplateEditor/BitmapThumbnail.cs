@@ -45,7 +45,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         public void SetMirror(bool mirror)
         {
             m_mirror = mirror;
-            m_image.uv = m_mirror ? new Rect(1f, 0f, -1f, 1f) : new Rect(0f, 0f, 1f, 1f);
+            m_image.style.scale = new Scale(new Vector2(m_mirror ? -1f : 1f, 1f));
         }
 
         void Update()

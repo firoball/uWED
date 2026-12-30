@@ -8,9 +8,9 @@ using uWED.Runtime.Bitmaps;
 namespace uWED.Acknex.Runtime.Bitmaps
 {
     /// <summary>
-    /// Shows the animation of one side of a Texture, for a display that lets the user pick the side. It
-    /// owns its frames and rebuilds them when the frames of Textures become stale. Nothing is stored in
-    /// the Texture. Call Unbind when the display goes away.
+    /// Shows the animation of one side of a Texture, which may be an unsaved working copy. It owns its
+    /// frames and rebuilds them when the frames of Textures become stale or Rebuild is called. Nothing is
+    /// stored in the Texture. Call Unbind when the display goes away.
     /// </summary>
     public sealed class TextureSideSource : ITextureSource
     {
@@ -49,7 +49,8 @@ namespace uWED.Acknex.Runtime.Bitmaps
         /// <summary>Releases the frames and stops following the Texture.</summary>
         public void Unbind() => Bind(null, 0);
 
-        void Rebuild()
+        /// <summary>Creates the frames again, e.g. after the Texture was changed.</summary>
+        public void Rebuild()
         {
             foreach (var frame in m_frames)
                 SourceImages.Release(frame.Image);
@@ -58,7 +59,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
             if (m_texture != null)
                 m_frames.AddRange(TextureFrames.Create(m_texture, m_side));
 
-            m_animation.SetFrames(m_frames);
+            m_animation.SetFrames(m_frames, m_texture != null ? m_texture.Frame - 1 : 0);
         }
     }
 }

@@ -65,6 +65,10 @@ namespace uWED.Runtime.UI.Editing
         /// <summary>The list of the session's current object.</summary>
         protected IList CurrentList => (IList)m_property.GetValue(Session.CurrentAsset);
 
+        /// <summary>Registers with session the properties the grid writes besides its list, so Apply writes
+        /// them back. Called whenever a session is bound.</summary>
+        public virtual void TrackProperties(IEditSession session) { }
+
         /// <summary>Loads the current values into the existing cells; builds the cells again if the shape
         /// or the number of entries changed or there are no cells yet.</summary>
         public void Refresh()

@@ -137,6 +137,8 @@ namespace uWED.Runtime.UI.Editing
 
             foreach (var property in m_properties)
                 Session.Track(property);
+            foreach (var grid in m_grids)
+                grid.TrackProperties(Session);
 
             foreach (var reference in m_references)
                 reference.SetExcluded(Session.OriginalAsset as NamedAsset);

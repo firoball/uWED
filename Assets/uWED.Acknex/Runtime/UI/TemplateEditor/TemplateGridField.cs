@@ -20,6 +20,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         const float ThumbnailSize = 96f;
         const float SummarySize = 24f;
 
+        readonly bool m_hasSides;
         readonly Dictionary<int, bool> m_open = new();
         readonly Dictionary<int, BitmapThumbnail> m_summaries = new();
         readonly Dictionary<int, BitmapThumbnail> m_thumbnails = new();
@@ -30,6 +31,15 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             Func<IEditSession> session, Func<bool> isRefreshing, Func<Type, IAssetReferenceField> createReference)
             : base(property, grid, caption, session, isRefreshing, createReference)
         {
+            var type = property.PropertyType;
+            m_hasSides = type.IsGenericType && typeof(BitmapAsset).IsAssignableFrom(type.GetGenericArguments()[0]);
+        }
+
+        // The sides' Mirror toggles write Mirror, which has no field of its own in the panel.
+        public override void TrackProperties(IEditSession session)
+        {
+            if (m_hasSides && session.OriginalAsset is TextureTemplate)
+                session.Track(typeof(TextureTemplate).GetProperty(nameof(TextureTemplate.Mirror)));
         }
 
         protected override void OnClearing()
