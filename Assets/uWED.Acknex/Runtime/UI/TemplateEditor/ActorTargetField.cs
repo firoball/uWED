@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Templates;
+using uWED.Runtime.UI.Editing;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
@@ -14,7 +15,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
     {
         readonly DropdownField m_kind;
         readonly EnumField m_mode;
-        readonly Dictionary<ActorTargetKind, ITemplateReferenceField> m_references = new();
+        readonly Dictionary<ActorTargetKind, IAssetReferenceField> m_references = new();
         readonly Dictionary<ActorTargetKind, VisualElement> m_referenceElements = new();
         ActorTargetKind m_currentKind;
         ActorTargetMode m_currentMode;
@@ -92,7 +93,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         void Emit(TemplateAsset template)
         {
             if (m_currentKind != ActorTargetKind.Mode && template == null && m_references.TryGetValue(m_currentKind, out var field))
-                template = field.Value;
+                template = field.Value as TemplateAsset;
 
             ValueChanged?.Invoke(new ActorTargetRef
             {

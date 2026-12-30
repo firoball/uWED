@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using uWED.Runtime.UI.Textures;
 using uWED.Acknex.Runtime.Model.Assets;
+using uWED.Runtime.Editing;
 
 namespace uWED.Acknex.Runtime.Model.Templates
 {
@@ -86,7 +87,7 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// <summary>Current/starting frame index.</summary>
         public int Frame { get => m_frame; set => m_frame = value; }
         /// <summary>One Bmap per side and cycle, Sides x Cycles entries.</summary>
-        [TemplateGrid(nameof(Sides), nameof(Cycles))]
+        [PropertyGrid(nameof(Sides), nameof(Cycles))]
         public List<Bmap> Bmaps { get => m_bmaps; set => m_bmaps = value; }
         /// <summary>Flic animation this Texture plays, if any.</summary>
         public Flic Flic { get => m_flic; set => m_flic = value; }
@@ -95,16 +96,16 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// <summary>3D model this Texture represents, if any.</summary>
         public Assets.Model Model { get => m_model; set => m_model = value; }
         /// <summary>Delay per cycle, Cycles entries.</summary>
-        [TemplateGrid(null, nameof(Cycles))]
+        [PropertyGrid(null, nameof(Cycles))]
         public List<float> Delay { get => m_delay; set => m_delay = value; }
         /// <summary>Horizontal-mirror flag per side, Sides entries.</summary>
-        [TemplateGrid(nameof(Sides), null)]
+        [PropertyGrid(nameof(Sides), null)]
         public List<bool> Mirror { get => m_mirror; set => m_mirror = value; }
         /// <summary>Horizontal offset per Bmap, Sides x Cycles entries.</summary>
-        [TemplateGrid(nameof(Sides), nameof(Cycles))]
+        [PropertyGrid(nameof(Sides), nameof(Cycles))]
         public List<float> Offset_x { get => m_offsetX; set => m_offsetX = value; }
         /// <summary>Vertical offset per Bmap, Sides x Cycles entries.</summary>
-        [TemplateGrid(nameof(Sides), nameof(Cycles))]
+        [PropertyGrid(nameof(Sides), nameof(Cycles))]
         public List<float> Offset_y { get => m_offsetY; set => m_offsetY = value; }
         /// <summary>Random animation-timing variance.</summary>
         public float Random { get => m_random; set => m_random = value; }
@@ -127,7 +128,7 @@ namespace uWED.Acknex.Runtime.Model.Templates
         /// <summary>Sound variable/randomized distance.</summary>
         public float Svdist { get => m_svdist; set => m_svdist = value; }
         /// <summary>Sound-cycle timing per cycle, Cycles entries.</summary>
-        [TemplateGrid(null, nameof(Cycles))]
+        [PropertyGrid(null, nameof(Cycles))]
         public List<float> Scycles { get => m_scycles; set => m_scycles = value; }
         /// <summary>Single sound-cycle timing value. Assumed to be Scycles[0]; not documented. Not shown in the editor.</summary>
         public float Scycle { get => m_scycle; set => m_scycle = value; }

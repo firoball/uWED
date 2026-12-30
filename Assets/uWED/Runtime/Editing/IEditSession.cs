@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using UnityEngine;
 
 namespace uWED.Runtime.Editing
@@ -23,6 +24,15 @@ namespace uWED.Runtime.Editing
 
         /// <summary>Raised when a field changed the current object.</summary>
         event Action Edited;
+
+        /// <summary>Registers a property whose value Apply writes to the original.</summary>
+        void Track(PropertyInfo property);
+
+        /// <summary>Called by a field just before it changes the current object.</summary>
+        void NotifyEditing();
+
+        /// <summary>Called by a field after it changed the current object.</summary>
+        void NotifyEdited();
 
         /// <summary>Starts editing.</summary>
         void BeginEdit();

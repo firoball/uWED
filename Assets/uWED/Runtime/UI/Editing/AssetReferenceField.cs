@@ -13,7 +13,7 @@ namespace uWED.Runtime.UI.Editing
     /// and empty.
     /// </summary>
     /// <typeparam name="T">The referenced asset type.</typeparam>
-    public class AssetReferenceField<T> : VisualElement where T : NamedAsset
+    public class AssetReferenceField<T> : VisualElement, IAssetReferenceField where T : NamedAsset
     {
         const string FieldClass = "manip-reference-field";
 
@@ -22,6 +22,8 @@ namespace uWED.Runtime.UI.Editing
         readonly GenericComboBoxField<T> m_combo;
         T m_excluded;
         int m_builtVersion = -1;
+
+        Action<NamedAsset> m_assetPicked;
 
         /// <summary>The button clearing the reference.</summary>
         protected Button ClearButton { get; }
@@ -52,7 +54,11 @@ namespace uWED.Runtime.UI.Editing
                 DetailVisibleRowCount = 3,
             };
             m_combo.style.flexGrow = 1;
-            m_combo.RegisterValueChangedCallback(evt => ValueChanged?.Invoke(evt.newValue));
+            m_combo.RegisterValueChangedCallback(evt =>
+            {
+                ValueChanged?.Invoke(evt.newValue);
+                m_assetPicked?.Invoke(evt.newValue);
+            });
             Add(m_combo);
 
             ClearButton = new Button(() => m_combo.value = null) { text = "✕", tooltip = "Remove the reference" };
@@ -92,6 +98,18 @@ namespace uWED.Runtime.UI.Editing
             m_excluded = asset;
             OnRegistryChanged();
         }
+
+        NamedAsset IAssetReferenceField.Value => Value;
+
+        event Action<NamedAsset> IAssetReferenceField.ValueChanged
+        {
+            add => m_assetPicked += value;
+            remove => m_assetPicked -= value;
+        }
+
+        void IAssetReferenceField.SetValue(NamedAsset value) => SetValue(value as T);
+
+        void IAssetReferenceField.SetExcluded(NamedAsset asset) => SetExcluded(asset as T);
 
         /// <summary>The row of asset in the detail list.</summary>
         protected virtual VisualElement BuildDetailRow(T asset) => new Label(asset != null ? asset.Name : "-");
