@@ -74,7 +74,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             m_usageNoun = usageNoun;
             m_tabs = EditTabs.Cast<TemplateTab>().ToArray();
 
-            registry.TemplateChanged += NotifyAssetChanged;
+            registry.AssetChanged += NotifyAssetChanged;
             foreach (var tab in m_tabs)
                 tab.CloneRequested += () => CloneRequested?.Invoke();
         }

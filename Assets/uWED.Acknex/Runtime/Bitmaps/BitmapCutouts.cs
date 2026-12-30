@@ -27,11 +27,11 @@ namespace uWED.Acknex.Runtime.Bitmaps
         public static Texture2D Get(Bitmap bitmap) => bitmap == null ? null : s_cache.Get(bitmap);
 
         /// <summary>Creates the image of bitmap, flipped horizontally if mirror is set, or null if its file
-        /// or region cannot be shown. The caller releases it with BitmapSheets.Release.</summary>
+        /// or region cannot be shown. The caller releases it with SourceImages.Release.</summary>
         public static Texture2D Create(Bitmap bitmap, bool mirror = false)
             => bitmap == null ? null : s_cache.Create(bitmap, mirror);
 
-        static byte[] SelectPalette(IBitmapRegion region, BitmapSheet sheet)
-            => AcknexPalettes.ResolvePalette(((Bitmap)region).Palette, sheet, out _);
+        static byte[] SelectPalette(IBitmapRegion region, IndexedImage image)
+            => AcknexPalettes.ResolvePalette(((Bitmap)region).Palette, image, out _);
     }
 }

@@ -4,6 +4,7 @@ using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Model.Assets;
 using AssetFont = uWED.Acknex.Runtime.Model.Assets.Font;
 using AssetModel = uWED.Acknex.Runtime.Model.Assets.Model;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.Registry
 {
@@ -15,7 +16,7 @@ namespace uWED.Acknex.Runtime.Registry
     public sealed class AcknexAssetRegistries
     {
         readonly Func<string, bool>[] m_hasName;
-        readonly ITemplateRegistry[] m_all;
+        readonly INamedAssetRegistry[] m_all;
 
         /// <summary>Creates a registry for each asset type over storage.</summary>
         public AcknexAssetRegistries(IAssetStorageService storage)
@@ -29,7 +30,7 @@ namespace uWED.Acknex.Runtime.Registry
             Musics = new TemplateRegistry<Music>(storage);
             Palettes = new TemplateRegistry<Palette>(storage);
 
-            m_all = new ITemplateRegistry[] { Bmaps, Ovlys, Fonts, Flics, Models, Sounds, Musics, Palettes };
+            m_all = new INamedAssetRegistry[] { Bmaps, Ovlys, Fonts, Flics, Models, Sounds, Musics, Palettes };
             m_hasName = new Func<string, bool>[]
             {
                 name => Bmaps.Get(name) != null,
@@ -51,11 +52,11 @@ namespace uWED.Acknex.Runtime.Registry
             Musics.NameReserved = name => UsedByOther(6, name);
             Palettes.NameReserved = name => UsedByOther(7, name);
 
-            Palettes.TemplateChanged += OnPaletteChanged;
+            Palettes.AssetChanged += OnPaletteChanged;
         }
 
         // Only one Palette is active: activating one deactivates the others.
-        void OnPaletteChanged(TemplateAsset changed)
+        void OnPaletteChanged(NamedAsset changed)
         {
             if (!(changed is Palette active) || !active.Active)
                 return;

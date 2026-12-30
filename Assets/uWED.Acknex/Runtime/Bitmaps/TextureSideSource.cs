@@ -52,7 +52,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
         void Rebuild()
         {
             foreach (var frame in m_frames)
-                BitmapSheets.Release(frame.Image);
+                SourceImages.Release(frame.Image);
 
             m_frames.Clear();
             if (m_texture != null)

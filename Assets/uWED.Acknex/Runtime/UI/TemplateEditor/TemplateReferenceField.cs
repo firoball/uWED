@@ -1,12 +1,11 @@
 using System;
-using System.Collections.Generic;
-using UI.Controls;
 using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Templates;
 using BitmapAsset = uWED.Acknex.Runtime.Model.Assets.Bitmap;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.Platform;
+using uWED.Runtime.UI.Editing;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
@@ -28,124 +27,45 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
     }
 
     /// <summary>
-    /// Field referencing a Template of type T: a search combo over the Templates of T's registry, with a
-    /// button clearing the reference beside it. The combo's list can
-    /// show a detail row per Template (name, image, info). Templates are chosen, not created, here. Needs
-    /// a TemplateRegistry of T in the ServiceLocator; without one the field is disabled and empty.
+    /// AssetReferenceField over the TemplateRegistry of T in the ServiceLocator, with detail rows showing
+    /// image and info of Textures and Bitmaps.
     /// </summary>
     /// <typeparam name="T">The referenced Template type.</typeparam>
-    internal class TemplateReferenceField<T> : VisualElement, ITemplateReferenceField where T : TemplateAsset
+    internal class TemplateReferenceField<T> : AssetReferenceField<T>, ITemplateReferenceField where T : TemplateAsset
     {
         const string FieldClass = "acknex-reference-field";
 
-        readonly TemplateRegistry<T> m_registry;
-        readonly List<T> m_choices = new();
-        readonly GenericComboBoxField<T> m_combo;
-        readonly Button m_clearButton;
-        T m_excluded;
-        int m_builtVersion = -1;
+        TemplateAsset ITemplateReferenceField.Value => Value;
 
-        /// <inheritdoc/>
-        public TemplateAsset Value => m_combo.value;
+        event Action<TemplateAsset> ITemplateReferenceField.ValueChanged
+        {
+            add => m_valueChanged += value;
+            remove => m_valueChanged -= value;
+        }
 
-        /// <inheritdoc/>
-        public event Action<TemplateAsset> ValueChanged;
+        Action<TemplateAsset> m_valueChanged;
 
         /// <summary>Creates the field over the registry of T.</summary>
-        public TemplateReferenceField()
+        public TemplateReferenceField() : base(ServiceLocator.TryGet<TemplateRegistry<T>>(out var registry) ? registry : null)
         {
-            ServiceLocator.TryGet(out m_registry);
-
             AddToClassList(FieldClass);
-            style.flexDirection = FlexDirection.Row;
-            style.alignItems = Align.FlexStart;
-
-            m_combo = new GenericComboBoxField<T>
-            {
-                Choices = m_choices,
-                AllowAdd = false,
-                AllowDelete = false,
-                AllowDetailMode = true,
-                DetailViewBuilder = BuildDetailRow,
-                VisibleRowCount = 6,
-                DetailVisibleRowCount = 3,
-            };
-            m_combo.style.flexGrow = 1;
-            m_combo.RegisterValueChangedCallback(evt => ValueChanged?.Invoke(evt.newValue));
-            Add(m_combo);
-
-            m_clearButton = new Button(() => m_combo.value = null) { text = "✕", tooltip = "Remove the reference" };
-            m_clearButton.AddToClassList(AcknexManipulatorStyles.TemplateBarButton);
-            Add(m_clearButton);
-
-            if (m_registry == null)
-            {
-                SetEnabled(false);
-                return;
-            }
-
-            RebuildChoices();
-            RegisterCallback<AttachToPanelEvent>(_ =>
-            {
-                m_registry.ListChanged += OnRegistryChanged;
-                m_registry.TemplateChanged += OnTemplateChanged;
-                if (m_registry.ListVersion != m_builtVersion)
-                    OnRegistryChanged();
-            });
-            RegisterCallback<DetachFromPanelEvent>(_ =>
-            {
-                m_registry.ListChanged -= OnRegistryChanged;
-                m_registry.TemplateChanged -= OnTemplateChanged;
-            });
+            ClearButton.AddToClassList(AcknexManipulatorStyles.TemplateBarButton);
+            ValueChanged += template => m_valueChanged?.Invoke(template);
         }
+
+        void ITemplateReferenceField.SetValue(TemplateAsset value) => SetValue(value as T);
+
+        void ITemplateReferenceField.SetExcluded(TemplateAsset template) => SetExcluded(template as T);
 
         /// <inheritdoc/>
-        public void SetValue(TemplateAsset value)
-        {
-            m_combo.SetValueWithoutNotify(value as T);
-        }
-
-        /// <inheritdoc/>
-        public void SetExcluded(TemplateAsset template)
-        {
-            var excluded = template as T;
-            if (excluded == m_excluded)
-                return;
-
-            m_excluded = excluded;
-            OnRegistryChanged();
-        }
-
-        void OnRegistryChanged()
-        {
-            RebuildChoices();
-            m_combo.Refresh();
-        }
-
-        void OnTemplateChanged(TemplateAsset _) => m_combo.Refresh();
-
-        void RebuildChoices()
-        {
-            m_choices.Clear();
-            if (m_registry == null)
-                return;
-
-            m_builtVersion = m_registry.ListVersion;
-            foreach (var template in m_registry.Choices)
-            {
-                if (template != null && template != m_excluded)
-                    m_choices.Add(template);
-            }
-        }
-
-        static VisualElement BuildDetailRow(T template)
+        protected override VisualElement BuildDetailRow(T template)
         {
             if (template is TextureTemplate texture)
                 return TextureReferenceDetailView.BuildDetailRow(texture);
             if (template is BitmapAsset bitmap)
                 return BitmapThumbnail.BuildDetailRow(bitmap);
 
-            return new Label(template != null ? template.Name : "-");
+            return base.BuildDetailRow(template);
         }
     }
 }

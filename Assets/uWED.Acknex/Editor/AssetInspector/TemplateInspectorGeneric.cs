@@ -2,6 +2,7 @@ using System;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Platform;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Editor.AssetInspector
 {
@@ -14,7 +15,7 @@ namespace uWED.Acknex.Editor.AssetInspector
     public abstract class TemplateInspector<T> : TemplateInspector where T : TemplateAsset
     {
         /// <summary>The registry of T from the ServiceLocator, or null if none is registered.</summary>
-        protected override ITemplateRegistry Registry
+        protected override INamedAssetRegistry Registry
             => ServiceLocator.TryGet<TemplateRegistry<T>>(out var registry) ? registry : null;
 
         /// <summary>Matches map data names resolving to the inspected Template, by the same rule the resolver

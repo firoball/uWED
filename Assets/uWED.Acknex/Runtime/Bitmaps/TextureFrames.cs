@@ -10,7 +10,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
     /// <summary>
     /// Creates the frames of a Texture from its Bmaps: one image per cycle for one side, or for a Sky
     /// Texture one panorama per cycle with all sides side by side. A frame lasts as long as the Delay of
-    /// its cycle. The caller owns the images and releases them with BitmapSheets.Release. Raises Invalidated when frames built earlier are out of date.
+    /// its cycle. The caller owns the images and releases them with SourceImages.Release. Raises Invalidated when frames built earlier are out of date.
     /// </summary>
     public static class TextureFrames
     {
@@ -66,9 +66,9 @@ namespace uWED.Acknex.Runtime.Bitmaps
             if (parts.Count == 0)
                 return null;
 
-            var panorama = BitmapSheets.SideBySide(parts);
+            var panorama = SourceImages.SideBySide(parts);
             foreach (var part in parts)
-                BitmapSheets.Release(part);
+                SourceImages.Release(part);
 
             return panorama;
         }

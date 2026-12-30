@@ -124,8 +124,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 return;
 
             key = file;
-            var sheet = file.Length == 0 ? null : BitmapSheets.Get(file, out _);
-            if (sheet == null)
+            var image = file.Length == 0 ? null : SourceImages.Get(file, out _) as IndexedImage;
+            if (image == null)
             {
                 grid.SetColors(null);
                 status.text = file.Length == 0 ? string.Empty : "colors not available";
@@ -133,8 +133,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 return;
             }
 
-            grid.SetColors(sheet.Palette);
-            status.text = System.IO.Path.GetFileName(sheet.Path);
+            grid.SetColors(image.Palette);
+            status.text = System.IO.Path.GetFileName(image.Path);
         }
 
         void OnBasePicked(int first, int count)

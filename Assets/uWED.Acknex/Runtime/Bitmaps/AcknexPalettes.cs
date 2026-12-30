@@ -10,17 +10,17 @@ namespace uWED.Acknex.Runtime.Bitmaps
     public static class AcknexPalettes
     {
         /// <summary>Returns the palette bitmap should be drawn with, according to its Palette property. If the
-        /// wanted palette is not available the palette of sheet is returned and note tells why.</summary>
-        public static byte[] ResolvePalette(string source, BitmapSheet sheet, out string note)
+        /// wanted palette is not available the palette of image is returned and note tells why.</summary>
+        public static byte[] ResolvePalette(string source, IndexedImage image, out string note)
         {
             note = null;
             if (source == BitmapPaletteSource.Own)
-                return sheet.Palette;
+                return image.Palette;
 
             if (!ServiceLocator.TryGet<AcknexAssetRegistries>(out var registries))
             {
                 note = "no palettes available";
-                return sheet.Palette;
+                return image.Palette;
             }
 
             Palette palette = null;
@@ -37,7 +37,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
                 if (palette == null)
                 {
                     note = "no active palette; using the palette of the file";
-                    return sheet.Palette;
+                    return image.Palette;
                 }
             }
             else
@@ -46,18 +46,18 @@ namespace uWED.Acknex.Runtime.Bitmaps
                 if (palette == null)
                 {
                     note = $"palette '{source}' not found; using the palette of the file";
-                    return sheet.Palette;
+                    return image.Palette;
                 }
             }
 
-            var paletteSheet = BitmapSheets.Get(palette.Palfile, out var reason);
-            if (paletteSheet == null)
+            var paletteImage = SourceImages.Get(palette.Palfile, out var reason) as IndexedImage;
+            if (paletteImage == null)
             {
-                note = $"palette '{palette.Name}': {reason}; using the palette of the file";
-                return sheet.Palette;
+                note = $"palette '{palette.Name}': {reason ?? "image has no palette"}; using the palette of the file";
+                return image.Palette;
             }
 
-            return paletteSheet.Palette;
+            return paletteImage.Palette;
         }
 
         /// <summary>Creates a 16 by 16 texture showing the 256 colors of palette, index 0 at the top left.</summary>
@@ -70,7 +70,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
                 pixels[row] = new Color32(palette[i * 3], palette[i * 3 + 1], palette[i * 3 + 2], 255);
             }
 
-            return BitmapSheets.Build(16, 16, pixels);
+            return SourceImages.Build(16, 16, pixels);
         }
     }
 }

@@ -36,7 +36,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
         void Watch<T>(TemplateRegistry<T> registry, System.Action<T> single) where T : TemplateAsset
         {
             bool pending = false;
-            registry.TemplateChanged += template =>
+            registry.AssetChanged += template =>
             {
                 if (registry.IsFlushing)
                     pending = true;
@@ -75,7 +75,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
             if (m_owned.TryGetValue(texture, out var previous))
             {
                 foreach (var frame in previous)
-                    BitmapSheets.Release(frame.Image);
+                    SourceImages.Release(frame.Image);
                 previous.Clear();
             }
 

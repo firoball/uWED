@@ -17,14 +17,15 @@ namespace uWED.Runtime.Bitmaps
         }
 
         readonly Dictionary<IBitmapRegion, Entry> m_cache = new Dictionary<IBitmapRegion, Entry>();
-        readonly Func<IBitmapRegion, BitmapSheet, byte[]> m_palette;
+        readonly Func<IBitmapRegion, IndexedImage, byte[]> m_palette;
         int m_version;
 
         /// <summary>Raised by Invalidate.</summary>
         public event Action Changed;
 
-        /// <summary>palette selects the colors of a region; without it the palette of the file is used.</summary>
-        public BitmapCutoutCache(Func<IBitmapRegion, BitmapSheet, byte[]> palette = null)
+        /// <summary>palette selects the colors of a region of an indexed image; without it the palette of the file
+        /// is used.</summary>
+        public BitmapCutoutCache(Func<IBitmapRegion, IndexedImage, byte[]> palette = null)
         {
             m_palette = palette;
         }
@@ -52,31 +53,32 @@ namespace uWED.Runtime.Bitmaps
                 m_cache[source] = entry;
             }
 
-            BitmapSheets.Release(entry.Texture);
+            SourceImages.Release(entry.Texture);
             entry.Texture = Create(source);
             entry.Version = m_version;
             return entry.Texture;
         }
 
         /// <summary>Creates the image of source, flipped horizontally if mirror is set, or null if its file
-        /// or region cannot be shown. The caller releases it with BitmapSheets.Release.</summary>
+        /// or region cannot be shown. The caller releases it with SourceImages.Release.</summary>
         public Texture2D Create(IBitmapRegion source, bool mirror = false)
         {
             if (source == null)
                 return null;
 
-            var sheet = BitmapSheets.Get(source.File, out _);
-            if (sheet == null)
+            var image = SourceImages.Get(source.File, out _);
+            if (image == null)
                 return null;
 
-            int x = Mathf.Clamp(source.X, 0, sheet.Width - 1);
-            int y = Mathf.Clamp(source.Y, 0, sheet.Height - 1);
-            int width = source.Dx > 0 ? source.Dx : sheet.Width - x;
-            int height = source.Dy > 0 ? source.Dy : sheet.Height - y;
-            var region = new RectInt(x, y, Mathf.Min(width, sheet.Width - x), Mathf.Min(height, sheet.Height - y));
+            int x = Mathf.Clamp(source.X, 0, image.Width - 1);
+            int y = Mathf.Clamp(source.Y, 0, image.Height - 1);
+            int width = source.Dx > 0 ? source.Dx : image.Width - x;
+            int height = source.Dy > 0 ? source.Dy : image.Height - y;
+            var region = new RectInt(x, y, Mathf.Min(width, image.Width - x), Mathf.Min(height, image.Height - y));
 
-            var palette = m_palette?.Invoke(source, sheet) ?? sheet.Palette;
-            var texture = BitmapSheets.CreateTexture(sheet, palette, region);
+            var texture = image is IndexedImage indexed
+                ? indexed.CreateTexture(region, m_palette?.Invoke(source, indexed) ?? indexed.Palette)
+                : image.CreateTexture(region);
             if (mirror)
                 FlipHorizontally(texture);
             return texture;

@@ -3,7 +3,7 @@ namespace uWED.Runtime.Bitmaps
     /// <summary>A rectangle of an image file.</summary>
     public interface IBitmapRegion
     {
-        /// <summary>File reference of the image, as understood by BitmapSheets.Get.</summary>
+        /// <summary>File reference of the image, as understood by SourceImages.Get.</summary>
         string File { get; }
 
         /// <summary>Left edge in pixels.</summary>

@@ -58,7 +58,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             RegisterCallback<DetachFromPanelEvent>(_ => ReleaseTexture());
         }
 
-        /// <summary>Shows the colors of palette (BitmapSheet.PaletteSize bytes); null shows nothing.</summary>
+        /// <summary>Shows the colors of palette (IndexedImage.PaletteSize bytes); null shows nothing.</summary>
         public void SetColors(byte[] palette)
         {
             ReleaseTexture();
@@ -86,7 +86,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 return;
 
             m_image.image = null;
-            BitmapSheets.Release(m_texture);
+            SourceImages.Release(m_texture);
             m_texture = null;
         }
 

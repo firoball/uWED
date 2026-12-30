@@ -11,19 +11,19 @@ namespace uWED.Runtime.Bitmaps
     /// one file read it once. An entry is read again when the file's write time changes. Messages of the
     /// loader go to the Unity console.
     /// </summary>
-    public static class BitmapSheets
+    public static class SourceImages
     {
         sealed class Entry
         {
             public DateTime WriteTime;
-            public BitmapSheet Sheet;
+            public SourceImage Image;
             public string Reason;
         }
 
         static readonly Dictionary<string, Entry> s_cache = new Dictionary<string, Entry>();
 
         /// <summary>Returns the image of file as written by an asset, or null with reason set.</summary>
-        public static BitmapSheet Get(string file, out string reason)
+        public static SourceImage Get(string file, out string reason)
         {
             string path = AssetFileResolver.Resolve(file, out reason);
             if (path == null)
@@ -33,20 +33,20 @@ namespace uWED.Runtime.Bitmaps
             if (s_cache.TryGetValue(path, out var entry) && entry.WriteTime == writeTime)
             {
                 reason = entry.Reason;
-                return entry.Sheet;
+                return entry.Image;
             }
 
             entry = new Entry { WriteTime = writeTime };
-            entry.Sheet = Load(path, out entry.Reason);
+            entry.Image = Load(path, out entry.Reason);
             s_cache[path] = entry;
             reason = entry.Reason;
-            return entry.Sheet;
+            return entry.Image;
         }
 
         /// <summary>Drops every cached image.</summary>
         public static void Clear() => s_cache.Clear();
 
-        static BitmapSheet Load(string path, out string reason)
+        static SourceImage Load(string path, out string reason)
         {
             reason = null;
             string label = Path.GetFileName(path);
@@ -89,7 +89,7 @@ namespace uWED.Runtime.Bitmaps
             for (int i = 0; i < indices.Length; i++)
                 indices[i] = master[i];
 
-            var palette = new byte[BitmapSheet.PaletteSize];
+            var palette = new byte[IndexedImage.PaletteSize];
             for (int i = 0; i < 256; i++)
             {
                 var color = tileset.Palette[i];
@@ -98,30 +98,7 @@ namespace uWED.Runtime.Bitmaps
                 palette[i * 3 + 2] = color[2];
             }
 
-            return new BitmapSheet(path, master.Width, master.Height, indices, palette);
-        }
-
-        /// <summary>Creates a texture of sheet using palette (BitmapSheet.PaletteSize bytes). Colors are opaque,
-        /// the texture is point filtered.</summary>
-        public static Texture2D CreateTexture(BitmapSheet sheet, byte[] palette)
-            => CreateTexture(sheet, palette, new RectInt(0, 0, sheet.Width, sheet.Height));
-
-        /// <summary>Creates a texture of the part of sheet inside region, which must lie inside the image.</summary>
-        public static Texture2D CreateTexture(BitmapSheet sheet, byte[] palette, RectInt region)
-        {
-            var pixels = new Color32[region.width * region.height];
-            for (int y = 0; y < region.height; y++)
-            {
-                int row = (region.height - 1 - y) * region.width;
-                int source = (region.y + y) * sheet.Width + region.x;
-                for (int x = 0; x < region.width; x++)
-                {
-                    int index = sheet.Indices[source + x] * 3;
-                    pixels[row + x] = new Color32(palette[index], palette[index + 1], palette[index + 2], 255);
-                }
-            }
-
-            return Build(region.width, region.height, pixels);
+            return new IndexedImage(path, master.Width, master.Height, indices, palette);
         }
 
         /// <summary>Creates a point filtered texture from pixels, rows ordered bottom up.</summary>

@@ -2,27 +2,25 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using uWED.Acknex.Runtime.Model.Templates;
-using uWED.Acknex.Runtime.Registry;
-using uWED.Acknex.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
 using uWED.Runtime.UI.Manipulator;
 
-namespace uWED.Acknex.Runtime.UI.TemplateEditor
+namespace uWED.Runtime.UI.Editing
 {
     /// <summary>
-    /// A filterable list of the Templates of one registry. The text field filters the list by name prefix
-    /// and gives the name for a new Template; "New" requests a new empty Template under that name. The list
-    /// shows the Templates as rows built by the owner, and selects on click and on arrow keys. Left and
-    /// Right in the list return to the filter field. Creating is left to the owner, which refreshes the
-    /// browser afterwards.
+    /// A filterable list of the assets of one registry. The text field filters the list by name prefix
+    /// and gives the name for a new asset; "New" requests an asset under that name. The list shows the
+    /// assets as rows built by the owner, and selects on click and on arrow keys. Left and Right in the
+    /// list return to the filter field. Creating is left to the owner, which refreshes the browser
+    /// afterwards.
     /// </summary>
-    /// <typeparam name="T">The Template type.</typeparam>
-    internal class TemplateBrowser<T> : VisualElement where T : TemplateAsset
+    /// <typeparam name="T">The asset type.</typeparam>
+    public class NamedAssetBrowser<T> : VisualElement where T : NamedAsset
     {
-        const string BarClass = "acknex-template-browser-bar";
-        const string ButtonClass = "acknex-template-browser-button";
+        const string BarClass = "manip-asset-browser-bar";
+        const string ButtonClass = "manip-asset-browser-button";
 
-        readonly TemplateRegistry<T> m_registry;
+        readonly NamedAssetRegistry<T> m_registry;
         readonly List<T> m_shown = new();
         readonly TextField m_filter;
         readonly Button m_addButton;
@@ -31,17 +29,18 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         T m_selected;
         bool m_syncingSelection;
 
-        /// <summary>The selected Template, or null.</summary>
+        /// <summary>The selected asset, or null.</summary>
         public T Selected => m_selected;
 
-        /// <summary>Raised with the Template the user selected (null if the selection was cleared).</summary>
+        /// <summary>Raised with the asset the user selected (null if the selection was cleared).</summary>
         public event Action<T> SelectionChanged;
 
         /// <summary>Raised with the sanitized name when the user presses "New".</summary>
         public event Action<string> AddRequested;
 
-        /// <summary>Builds the browser for registry. rowBuilder builds the row of a Template.</summary>
-        public TemplateBrowser(TemplateRegistry<T> registry, Func<T, VisualElement> rowBuilder)
+        /// <summary>Builds the browser for registry. rowBuilder builds the row of an asset,
+        /// itemNoun names an asset in tooltips.</summary>
+        public NamedAssetBrowser(NamedAssetRegistry<T> registry, Func<T, VisualElement> rowBuilder, string itemNoun = "asset")
         {
             m_registry = registry;
             style.flexGrow = 1;
@@ -50,7 +49,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             var bar = new VisualElement();
             bar.AddToClassList(BarClass);
 
-            m_filter = new TextField { tooltip = "Filter by name. To create a Template, type its name and press New" };
+            m_filter = new TextField { tooltip = $"Filter by name. To create a new {itemNoun}, type its name and press New" };
             m_filter.style.flexGrow = 1;
             m_filter.RegisterValueChangedCallback(OnFilterChanged);
             m_filter.RegisterCallback<KeyDownEvent>(evt =>
@@ -63,7 +62,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             }, TrickleDown.TrickleDown);
             bar.Add(m_filter);
 
-            m_addButton = new Button(OnAddClicked) { text = "New", tooltip = "Create a new empty Template with the typed name" };
+            m_addButton = new Button(OnAddClicked) { text = "New", tooltip = $"Create a new empty {itemNoun} with the typed name" };
             m_addButton.AddToClassList(ButtonClass);
             bar.Add(m_addButton);
 
@@ -107,10 +106,10 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         {
             m_shown.Clear();
             string prefix = m_filter.value ?? string.Empty;
-            foreach (var template in m_registry.Choices)
+            foreach (var asset in m_registry.Choices)
             {
-                if (template != null && template.Name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                    m_shown.Add(template);
+                if (asset != null && asset.Name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    m_shown.Add(asset);
             }
 
             m_list.Rebuild();
@@ -118,12 +117,12 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             UpdateButtons();
         }
 
-        /// <summary>Selects template (clearing the filter if it hides it) and scrolls it into view. Does
+        /// <summary>Selects asset (clearing the filter if it hides it) and scrolls it into view. Does
         /// not raise SelectionChanged. Null clears the selection.</summary>
-        public void Select(T template)
+        public void Select(T asset)
         {
-            m_selected = template;
-            if (template != null && !m_shown.Contains(template))
+            m_selected = asset;
+            if (asset != null && !m_shown.Contains(asset))
                 m_filter.SetValueWithoutNotify(string.Empty);
 
             Refresh();
@@ -143,10 +142,10 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_addButton.SetEnabled(!string.IsNullOrEmpty(name) && !m_registry.IsNameTaken(name));
         }
 
-        void SelectInList(T template)
+        void SelectInList(T asset)
         {
             m_syncingSelection = true;
-            int index = template != null ? m_shown.IndexOf(template) : -1;
+            int index = asset != null ? m_shown.IndexOf(asset) : -1;
             if (index >= 0)
             {
                 m_list.SetSelectionWithoutNotify(new[] { index });

@@ -1,6 +1,7 @@
 using System;
 using UnityEditor;
 using uWED.Editor.Bootstrap;
+using uWED.Editor.Platform;
 using uWED.Runtime.Core.Drawers;
 using uWED.Runtime.Platform;
 using uWED.Runtime.UI.Inspector;
@@ -13,6 +14,7 @@ using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Textures;
 using uWED.Acknex.Editor.Platform;
 using uWED.Acknex.Runtime.Script;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Editor.Bootstrap
 {
@@ -22,6 +24,7 @@ namespace uWED.Acknex.Editor.Bootstrap
     [InitializeOnLoad]
     public static class AcknexEditorBootstrap
     {
+        const string TemplatesRoot = "Assets/Map/Templates";
         const string AssetsRoot = "Assets/Map/Assets";
 
         static AcknexTemplateSynchronizer s_synchronizer;
@@ -69,7 +72,7 @@ namespace uWED.Acknex.Editor.Bootstrap
                 return;
             }
 
-            var storage = new EditorAssetStorageService();
+            var storage = new EditorAssetStorageService(TemplatesRoot);
             ServiceLocator.Register<IAssetStorageService>(storage);
 
             var wallTemplates = new TemplateRegistry<WallTemplate>(storage);

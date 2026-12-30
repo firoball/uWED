@@ -222,25 +222,28 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         void Reload()
         {
             AssetFileResolver.Invalidate();
-            BitmapSheets.Clear();
+            SourceImages.Clear();
             m_key = null;
             Refresh();
         }
 
         void Load(BitmapAsset asset)
         {
-            var sheet = BitmapSheets.Get(asset.File, out var reason);
-            if (sheet == null)
+            var image = SourceImages.Get(asset.File, out var reason);
+            if (image == null)
             {
                 Show(null, reason ?? "no image", string.Empty);
                 return;
             }
 
-            if (asset is AssetFont && !Divisible(FontLayouts[0], sheet.Width, sheet.Height) && !Divisible(FontLayouts[1], sheet.Width, sheet.Height))
-                Debug.LogWarning($"Font '{asset.Name}': image {sheet.Width} x {sheet.Height} is not a multiple of {LayoutNames()}.", asset);
+            if (asset is AssetFont && !Divisible(FontLayouts[0], image.Width, image.Height) && !Divisible(FontLayouts[1], image.Width, image.Height))
+                Debug.LogWarning($"Font '{asset.Name}': image {image.Width} x {image.Height} is not a multiple of {LayoutNames()}.", asset);
 
-            var palette = AcknexPalettes.ResolvePalette(asset.Palette, sheet, out var note);
-            Show(BitmapSheets.CreateTexture(sheet, palette), $"{sheet.Width} x {sheet.Height}", note);
+            string note = null;
+            var texture = image is IndexedImage indexed
+                ? indexed.CreateTexture(indexed.Bounds, AcknexPalettes.ResolvePalette(asset.Palette, indexed, out note))
+                : image.CreateTexture(image.Bounds);
+            Show(texture, $"{image.Width} x {image.Height}", note);
         }
 
         void Show(Texture2D texture, string status, string note)
@@ -269,7 +272,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
             View.SetTexture(null);
             m_previewImage.image = null;
-            BitmapSheets.Release(m_texture);
+            SourceImages.Release(m_texture);
             m_texture = null;
         }
 

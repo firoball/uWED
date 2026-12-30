@@ -1,43 +1,34 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using uWED.Acknex.Runtime.Model.Templates;
-using uWED.Acknex.Runtime.Registry;
+using uWED.Runtime.Registry;
 
-namespace uWED.Acknex.Editor.Platform
+namespace uWED.Editor.Platform
 {
     /// <summary>
-    /// AssetDatabase-backed IAssetStorageService. Each Template type gets its
-    /// own subfolder under templatesRoot, named after the type
-    /// (&lt;templatesRoot&gt;/&lt;TypeName&gt;/&lt;name&gt;.asset) - keeps names unique
-    /// per type without needing one global namespace.
-    ///
-    /// templatesRoot is a constructor parameter, not a constant, so a future
-    /// per-map/per-resource layout (e.g. &lt;templatesRoot&gt;/&lt;mapName&gt;/&lt;TypeName&gt;)
-    /// can be introduced by passing a different root - or, if it needs to vary
-    /// per-type-per-call rather than just once at construction, by replacing
-    /// FolderFor&lt;T&gt;() with an injected resolver. No such need yet.
+    /// AssetDatabase-backed IAssetStorageService. Each asset type gets its own subfolder under the root
+    /// folder, named after the type (&lt;root&gt;/&lt;TypeName&gt;/&lt;name&gt;.asset), so names only
+    /// need to be unique per type.
     /// </summary>
     public class EditorAssetStorageService : IAssetStorageService, IBatchableAssetStorage
     {
-        const string DefaultTemplatesRoot = "Assets/Map/Templates";
-
-        readonly string m_templatesRoot;
+        readonly string m_rootFolder;
         readonly HashSet<string> m_knownFolders = new();
         readonly HashSet<string> m_createdPaths = new();
         int m_batchDepth;
 
-        /// <summary>Storage rooted at templatesRoot (defaults to DefaultTemplatesRoot).</summary>
-        public EditorAssetStorageService(string templatesRoot = DefaultTemplatesRoot)
+        /// <summary>Storage rooted at rootFolder, a project path starting with "Assets".</summary>
+        public EditorAssetStorageService(string rootFolder)
         {
-            m_templatesRoot = templatesRoot;
+            m_rootFolder = rootFolder;
         }
+
+        /// <summary>Duration of the last batch's import and save.</summary>
+        public long LastBatchMilliseconds { get; private set; }
 
         /// <summary>Starts deferring SaveAssets (this call and every Create/Rename/Clone until the matching
         /// EndBatch save once, together, instead of once each) and suppresses AssetDatabase's automatic
         /// import/refresh between operations. Nesting-safe.</summary>
-        public long LastBatchMilliseconds { get; private set; }
-
         public void BeginBatch()
         {
             if (m_batchDepth++ == 0)
@@ -63,9 +54,9 @@ namespace uWED.Acknex.Editor.Platform
             }
         }
 
-        /// <summary>Creates a new T asset named name in its type's subfolder under templatesRoot. The file is
+        /// <summary>Creates a new T asset named name in its type's subfolder. The file is
         /// named after name unless that path is taken, in which case Unity picks a unique one.</summary>
-        public T Create<T>(string name) where T : TemplateAsset
+        public T Create<T>(string name) where T : NamedAsset
         {
             var asset = ScriptableObject.CreateInstance<T>();
             asset.Name = name;
@@ -84,7 +75,7 @@ namespace uWED.Acknex.Editor.Platform
         }
 
         /// <summary>Loads every T asset under its type's subfolder, or an empty list if that folder doesn't exist.</summary>
-        public IReadOnlyList<T> LoadAll<T>() where T : TemplateAsset
+        public IReadOnlyList<T> LoadAll<T>() where T : NamedAsset
         {
             string folder = FolderFor<T>();
             if (!AssetDatabase.IsValidFolder(folder))
@@ -103,7 +94,7 @@ namespace uWED.Acknex.Editor.Platform
         }
 
         /// <summary>Sets asset's Name and renames its backing .asset file to match.</summary>
-        public void Rename<T>(T asset, string newName) where T : TemplateAsset
+        public void Rename<T>(T asset, string newName) where T : NamedAsset
         {
             asset.Name = newName;
             EditorUtility.SetDirty(asset);
@@ -116,7 +107,7 @@ namespace uWED.Acknex.Editor.Platform
         }
 
         /// <summary>Copies source's backing .asset to a new file named newName and returns the copy.</summary>
-        public T Clone<T>(T source, string newName) where T : TemplateAsset
+        public T Clone<T>(T source, string newName) where T : NamedAsset
         {
             string folder = FolderFor<T>();
             EnsureFolder(folder);
@@ -136,14 +127,14 @@ namespace uWED.Acknex.Editor.Platform
         }
 
         /// <summary>Flags asset as modified and saves it unless a batch is in progress.</summary>
-        public void MarkDirty<T>(T asset) where T : TemplateAsset
+        public void MarkDirty<T>(T asset) where T : NamedAsset
         {
             EditorUtility.SetDirty(asset);
             SaveAssetsUnlessBatching();
         }
 
         /// <summary>Deletes an asset's backing .asset file.</summary>
-        public void Delete<T>(T asset) where T : TemplateAsset
+        public void Delete<T>(T asset) where T : NamedAsset
             => AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(asset));
 
         /// <summary>Defers to the batch's own final SaveAssets (see EndBatch) while one is in progress.</summary>
@@ -153,8 +144,8 @@ namespace uWED.Acknex.Editor.Platform
                 AssetDatabase.SaveAssets();
         }
 
-        /// <summary>The subfolder T's assets live in, under templatesRoot.</summary>
-        string FolderFor<T>() => $"{m_templatesRoot}/{typeof(T).Name}";
+        /// <summary>The subfolder T's assets live in, under the root folder.</summary>
+        string FolderFor<T>() => $"{m_rootFolder}/{typeof(T).Name}";
 
         /// <summary>AssetDatabase has no recursive "mkdir -p" - builds the path one folder at a time. While a
         /// batch is in progress (see BeginBatch) the import that makes a just-created folder visible is
