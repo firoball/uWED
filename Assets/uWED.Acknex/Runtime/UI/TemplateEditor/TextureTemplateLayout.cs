@@ -12,9 +12,9 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
     public static class TextureTemplateLayout
     {
         /// <summary>The property groups in display order.</summary>
-        public static readonly IReadOnlyList<TemplatePropertyGroup> Groups = new[]
+        public static readonly IReadOnlyList<AcknexPropertyGroup> Groups = new[]
         {
-            new TemplatePropertyGroup("Animation", new[]
+            new AcknexPropertyGroup("Animation", new[]
             {
                 "Sides", "Cycles", "Frame", "Random", "Scale_x", "Scale_y", "Bmaps", "Flic", "Model", "Delay", "Offset_x", "Offset_y",
             },
@@ -27,22 +27,22 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                     ["Offset_y"] = "Offset_y (rows: Sides, columns: Cycles)",
                     ["Delay"] = "Delay (columns: Cycles)",
                 }, showPreview: true),
-            new TemplatePropertyGroup("Geometry", new[]
+            new AcknexPropertyGroup("Geometry", new[]
             {
                 "Pos_x", "Pos_y", "Far_dist", "Far_color", "Map_color", "Attach", "Font",
             }, placeholders: new[] { "Title" },
                 note: "Far_dist, Far_color and Map_color are keywords of the WDL texture block; their meaning is not documented."),
-            new TemplatePropertyGroup("Light", new[] { "Ambient", "Albedo", "Radiance" }),
-            new TemplatePropertyGroup("Sound", new[] { "Sound", "Svol", "Sdist", "Svdist", "Scycles" },
+            new AcknexPropertyGroup("Light", new[] { "Ambient", "Albedo", "Radiance" }),
+            new AcknexPropertyGroup("Sound", new[] { "Sound", "Svol", "Sdist", "Svdist", "Scycles" },
                 labels: new Dictionary<string, string> { ["Scycles"] = "Scycles (columns: Cycles)" }),
-            new TemplatePropertyGroup("Flags", new[]
+            new AcknexPropertyGroup("Flags", new[]
             {
                 "Ghost", "Diaphanous", "Behind", "Shadow", "Lightmap", "Sky", "Wire", "Cluster",
                 "No_clip", "Clip", "Sloop", "Condensed", "Narrow", "Save", "Oneshot", "Reflect",
                 "Floor", "Svis", "Walking", "Standby", "Rope",
             }, columns: 3, clearAllButton: true,
                 note: "Floor, Svis, Walking, Standby and Rope are known only as WDL texture flag keywords; their meaning is not documented."),
-            new TemplatePropertyGroup("Actions", new[] { "Touch", "If_touch", "If_release", "If_klick" }),
+            new AcknexPropertyGroup("Actions", new[] { "Touch", "If_touch", "If_release", "If_klick" }),
         };
     }
 }

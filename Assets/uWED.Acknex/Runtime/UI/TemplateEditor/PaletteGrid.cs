@@ -65,7 +65,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (palette == null)
                 return;
 
-            m_texture = AcknexPalettes.CreatePaletteTexture(palette);
+            m_texture = PaletteResolver.CreatePaletteTexture(palette);
             m_image.image = m_texture;
         }
 

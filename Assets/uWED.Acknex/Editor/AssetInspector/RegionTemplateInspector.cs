@@ -12,7 +12,7 @@ namespace uWED.Acknex.Editor.AssetInspector
     public class RegionTemplateInspector : TemplateInspector<RegionTemplate>
     {
         /// <summary>The Region layout shared with the Manipulator tabs.</summary>
-        protected override IReadOnlyList<TemplatePropertyGroup> Groups => RegionTemplateLayout.Groups;
+        protected override IReadOnlyList<AcknexPropertyGroup> Groups => RegionTemplateLayout.Groups;
 
         /// <summary>The map data using RegionTemplates.</summary>
         protected override Type HighlightedDataType => typeof(Region);

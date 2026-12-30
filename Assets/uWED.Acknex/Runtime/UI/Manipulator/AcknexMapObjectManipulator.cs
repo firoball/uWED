@@ -8,6 +8,7 @@ using uWED.Acknex.Runtime.Registry;
 using uWED.Acknex.Runtime.UI.TemplateEditor;
 using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.UI.Manipulator
 {
@@ -20,7 +21,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
     /// Name over to the other Template type: the target picker restores the Template last selected for
     /// that kind during the current Open(), or else selects that type's default Template. Player has no
     /// Template and no picker; its Name is always "player".
-    /// Thing and Actor also add their Template tabs (see TemplateTabSet) to the window; only the active
+    /// Thing and Actor also add their Template tabs (see AcknexTabSet) to the window; only the active
     /// kind's tabs are present, and switching the kind drops pending Template edits.
     /// </summary>
     public class AcknexMapObjectManipulator : MapObjectManipulator
@@ -32,15 +33,15 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
 
         readonly ObjectTemplatePicker<ThingTemplate> m_thingPicker;
         readonly ObjectTemplatePicker<ActorTemplate> m_actorPicker;
-        readonly TemplateTabSet<ThingTemplate> m_thingTabs;
-        readonly TemplateTabSet<ActorTemplate> m_actorTabs;
+        readonly AcknexTabSet<ThingTemplate> m_thingTabs;
+        readonly AcknexTabSet<ActorTemplate> m_actorTabs;
 
         // Template Name last selected per kind, collected when switching away from a kind and valid until
         // the next LoadValues.
         readonly Dictionary<AcknexObjectType, string> m_rememberedNames = new();
 
         AcknexObjectType m_activeType;
-        ITemplateTabSet m_shownTabs;
+        IAcknexTabSet m_shownTabs;
 
         // Object name -> number of MapObjects carrying it, as last handed to SetCountByName.
         IReadOnlyDictionary<string, int> m_countByName;
@@ -56,7 +57,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         };
 
         /// <summary>Template tabs of the active kind, null for Player.</summary>
-        ITemplateTabSet ActiveTabs => m_activeType switch
+        IAcknexTabSet ActiveTabs => m_activeType switch
         {
             AcknexObjectType.Thing => m_thingTabs,
             AcknexObjectType.Actor => m_actorTabs,
@@ -68,9 +69,9 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         public AcknexMapObjectManipulator(
             VisualTreeAsset baseUxml,
             IManipulatorSettings settings,
-            TemplateRegistry<ThingTemplate> thingRegistry,
+            NamedAssetRegistry<ThingTemplate> thingRegistry,
             TemplateResolver<ThingTemplate> thingResolver,
-            TemplateRegistry<ActorTemplate> actorRegistry,
+            NamedAssetRegistry<ActorTemplate> actorRegistry,
             TemplateResolver<ActorTemplate> actorResolver)
             : base(baseUxml, settings)
         {
@@ -80,8 +81,8 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             m_thingPicker = new ObjectTemplatePicker<ThingTemplate>(thingRegistry, thingResolver, OnTemplateSelectionChanged);
             m_actorPicker = new ObjectTemplatePicker<ActorTemplate>(actorRegistry, actorResolver, OnTemplateSelectionChanged);
 
-            m_thingTabs = new TemplateTabSet<ThingTemplate>(thingRegistry, thingResolver, ThingTemplateLayout.Groups, UsageNoun);
-            m_actorTabs = new TemplateTabSet<ActorTemplate>(actorRegistry, actorResolver, ActorTemplateLayout.Groups, UsageNoun);
+            m_thingTabs = new AcknexTabSet<ThingTemplate>(thingRegistry, thingResolver, ThingTemplateLayout.Groups, UsageNoun);
+            m_actorTabs = new AcknexTabSet<ActorTemplate>(actorRegistry, actorResolver, ActorTemplateLayout.Groups, UsageNoun);
             WireTabs(m_thingTabs, m_thingPicker);
             WireTabs(m_actorTabs, m_actorPicker);
 
@@ -101,7 +102,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
 
         /// <summary>Connects a tab set to its picker: "Clone &amp; Edit" selects a copy and edits it, the
         /// picker is locked while editing, and a change of the Template refreshes the picker's detail rows.</summary>
-        void WireTabs(ITemplateTabSet tabs, IObjectTemplatePicker picker)
+        void WireTabs(IAcknexTabSet tabs, IObjectTemplatePicker picker)
         {
             tabs.CloneRequested += () =>
             {

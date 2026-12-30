@@ -4,6 +4,7 @@ using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Assets;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Platform;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
@@ -18,7 +19,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         readonly DropdownField m_dropdown = new DropdownField();
         readonly List<string> m_values = new List<string>();
-        TemplateRegistry<Palette> m_registry;
+        NamedAssetRegistry<Palette> m_registry;
         string m_value = string.Empty;
         bool m_updating;
 
@@ -44,7 +45,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
             RegisterCallback<AttachToPanelEvent>(_ =>
             {
-                if (ServiceLocator.TryGet<AcknexAssetRegistries>(out var registries))
+                if (ServiceLocator.TryGet<MediaRegistries>(out var registries))
                 {
                     m_registry = registries.Palettes;
                     m_registry.ListChanged += Rebuild;

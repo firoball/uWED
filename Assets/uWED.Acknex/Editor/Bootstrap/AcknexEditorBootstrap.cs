@@ -43,7 +43,7 @@ namespace uWED.Acknex.Editor.Bootstrap
         /// anywhere gets repaired the next time this runs. Safe to call repeatedly. The single
         /// IAssetStorageService presence check guards every registration below, not just its own - they
         /// are only ever registered together in this one pass, so one implies the others are current too.
-        /// ServiceLocator's registrations, and so each TemplateRegistry&lt;T&gt; instance, persist for the
+        /// ServiceLocator's registrations, and so each NamedAssetRegistry&lt;T&gt; instance, persist for the
         /// life of the Editor session - closing and reopening a uWED window runs this method again without
         /// a domain reload, so when everything is already registered this re-syncs the existing registries
         /// from disk (Reload(), in place - the same Choices list instance any already-open picker is bound
@@ -55,19 +55,19 @@ namespace uWED.Acknex.Editor.Bootstrap
 
             if (ServiceLocator.TryGet<IAssetStorageService>(out _))
             {
-                if (ServiceLocator.TryGet<TemplateRegistry<WallTemplate>>(out var existingWallTemplates))
+                if (ServiceLocator.TryGet<NamedAssetRegistry<WallTemplate>>(out var existingWallTemplates))
                     existingWallTemplates.Reload();
-                if (ServiceLocator.TryGet<TemplateRegistry<RegionTemplate>>(out var existingRegionTemplates))
+                if (ServiceLocator.TryGet<NamedAssetRegistry<RegionTemplate>>(out var existingRegionTemplates))
                     existingRegionTemplates.Reload();
-                if (ServiceLocator.TryGet<TemplateRegistry<ThingTemplate>>(out var existingThingTemplates))
+                if (ServiceLocator.TryGet<NamedAssetRegistry<ThingTemplate>>(out var existingThingTemplates))
                     existingThingTemplates.Reload();
-                if (ServiceLocator.TryGet<TemplateRegistry<ActorTemplate>>(out var existingActorTemplates))
+                if (ServiceLocator.TryGet<NamedAssetRegistry<ActorTemplate>>(out var existingActorTemplates))
                     existingActorTemplates.Reload();
-                if (ServiceLocator.TryGet<TemplateRegistry<WayTemplate>>(out var existingWayTemplates))
+                if (ServiceLocator.TryGet<NamedAssetRegistry<WayTemplate>>(out var existingWayTemplates))
                     existingWayTemplates.Reload();
-                if (ServiceLocator.TryGet<TemplateRegistry<TextureTemplate>>(out var existingTextureTemplates))
+                if (ServiceLocator.TryGet<NamedAssetRegistry<TextureTemplate>>(out var existingTextureTemplates))
                     existingTextureTemplates.Reload();
-                if (ServiceLocator.TryGet<AcknexAssetRegistries>(out var existingAssets))
+                if (ServiceLocator.TryGet<MediaRegistries>(out var existingAssets))
                     existingAssets.Reload();
                 return;
             }
@@ -75,44 +75,44 @@ namespace uWED.Acknex.Editor.Bootstrap
             var storage = new EditorAssetStorageService(TemplatesRoot);
             ServiceLocator.Register<IAssetStorageService>(storage);
 
-            var wallTemplates = new TemplateRegistry<WallTemplate>(storage);
+            var wallTemplates = new NamedAssetRegistry<WallTemplate>(storage);
             var wallResolver = new TemplateResolver<WallTemplate>(wallTemplates);
-            ServiceLocator.Register<TemplateRegistry<WallTemplate>>(wallTemplates);
+            ServiceLocator.Register<NamedAssetRegistry<WallTemplate>>(wallTemplates);
             ServiceLocator.Register<TemplateResolver<WallTemplate>>(wallResolver);
             ServiceLocator.Register<ISegmentManipulatorProvider>(new AcknexSegmentManipulatorProvider(wallTemplates, wallResolver));
 
-            var regionTemplates = new TemplateRegistry<RegionTemplate>(storage);
+            var regionTemplates = new NamedAssetRegistry<RegionTemplate>(storage);
             var regionResolver = new TemplateResolver<RegionTemplate>(regionTemplates);
-            ServiceLocator.Register<TemplateRegistry<RegionTemplate>>(regionTemplates);
+            ServiceLocator.Register<NamedAssetRegistry<RegionTemplate>>(regionTemplates);
             ServiceLocator.Register<TemplateResolver<RegionTemplate>>(regionResolver);
             ServiceLocator.Register<IRegionManipulatorProvider>(new AcknexRegionManipulatorProvider(regionTemplates, regionResolver));
 
-            var thingTemplates = new TemplateRegistry<ThingTemplate>(storage);
+            var thingTemplates = new NamedAssetRegistry<ThingTemplate>(storage);
             var thingResolver = new TemplateResolver<ThingTemplate>(thingTemplates);
-            ServiceLocator.Register<TemplateRegistry<ThingTemplate>>(thingTemplates);
+            ServiceLocator.Register<NamedAssetRegistry<ThingTemplate>>(thingTemplates);
             ServiceLocator.Register<TemplateResolver<ThingTemplate>>(thingResolver);
 
-            var actorTemplates = new TemplateRegistry<ActorTemplate>(storage);
+            var actorTemplates = new NamedAssetRegistry<ActorTemplate>(storage);
             var actorResolver = new TemplateResolver<ActorTemplate>(actorTemplates);
-            ServiceLocator.Register<TemplateRegistry<ActorTemplate>>(actorTemplates);
+            ServiceLocator.Register<NamedAssetRegistry<ActorTemplate>>(actorTemplates);
             ServiceLocator.Register<TemplateResolver<ActorTemplate>>(actorResolver);
 
             // Things and Actors are both MapObjects looked up by Name, so a Name belongs to one of them.
             thingTemplates.NameReserved = name => actorTemplates.ByName.ContainsKey(name);
             actorTemplates.NameReserved = name => thingTemplates.ByName.ContainsKey(name);
 
-            var wayTemplates = new TemplateRegistry<WayTemplate>(storage);
-            ServiceLocator.Register<TemplateRegistry<WayTemplate>>(wayTemplates);
+            var wayTemplates = new NamedAssetRegistry<WayTemplate>(storage);
+            ServiceLocator.Register<NamedAssetRegistry<WayTemplate>>(wayTemplates);
             var wayResolver = new TemplateResolver<WayTemplate>(wayTemplates);
             ServiceLocator.Register<TemplateResolver<WayTemplate>>(wayResolver);
             ServiceLocator.Register<IWayManipulatorProvider>(new AcknexWayManipulatorProvider(wayTemplates, wayResolver));
 
-            var textureTemplates = new TemplateRegistry<TextureTemplate>(storage);
+            var textureTemplates = new NamedAssetRegistry<TextureTemplate>(storage);
             var textureResolver = new TemplateResolver<TextureTemplate>(textureTemplates);
-            ServiceLocator.Register<TemplateRegistry<TextureTemplate>>(textureTemplates);
+            ServiceLocator.Register<NamedAssetRegistry<TextureTemplate>>(textureTemplates);
             ServiceLocator.Register<TemplateResolver<TextureTemplate>>(textureResolver);
 
-            var assets = new AcknexAssetRegistries(new EditorAssetStorageService(AssetsRoot));
+            var assets = new MediaRegistries(new EditorAssetStorageService(AssetsRoot));
             ServiceLocator.Register(assets);
             ServiceLocator.Register(assets.Bmaps);
             ServiceLocator.Register(assets.Ovlys);
@@ -134,7 +134,7 @@ namespace uWED.Acknex.Editor.Bootstrap
             ServiceLocator.Register<IFileMenuExtension>(new AcknexFileMenuExtension(s_scriptSession));
             ServiceLocator.Register<IMapObjectManipulatorProvider>(new AcknexMapObjectManipulatorProvider(thingTemplates, thingResolver, actorTemplates, actorResolver));
             ServiceLocator.Register<IManipulatorTypeProvider>(new AcknexManipulatorTypeProvider());
-            ServiceLocator.Register<IAssetWindowProvider>(new AcknexTemplateWindowProvider(
+            ServiceLocator.Register<IAssetWindowProvider>(new AcknexAssetWindowProvider(
                 wallTemplates, wallResolver, regionTemplates, regionResolver, thingTemplates, thingResolver,
                 actorTemplates, actorResolver, wayTemplates, wayResolver, textureTemplates, textureResolver, assets));
         }

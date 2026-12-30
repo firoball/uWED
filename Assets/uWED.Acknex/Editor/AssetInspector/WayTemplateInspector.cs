@@ -13,7 +13,7 @@ namespace uWED.Acknex.Editor.AssetInspector
     public class WayTemplateInspector : TemplateInspector<WayTemplate>
     {
         /// <summary>A Way Template has no properties.</summary>
-        protected override IReadOnlyList<TemplatePropertyGroup> Groups => Array.Empty<TemplatePropertyGroup>();
+        protected override IReadOnlyList<AcknexPropertyGroup> Groups => Array.Empty<AcknexPropertyGroup>();
 
         /// <summary>Ways are Ways.</summary>
         protected override Type HighlightedDataType => typeof(Way);

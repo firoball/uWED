@@ -7,7 +7,7 @@ namespace uWED.Acknex.Runtime.Model.Templates
     /// the palette of the bitmap's own file, or a Palette asset by name.
     /// </summary>
     [AttributeUsage(AttributeTargets.Property)]
-    public sealed class TemplatePaletteSourceAttribute : Attribute
+    public sealed class PaletteSourceAttribute : Attribute
     {
     }
 }

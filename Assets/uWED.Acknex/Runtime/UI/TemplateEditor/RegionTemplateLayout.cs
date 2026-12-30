@@ -14,15 +14,15 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
     public static class RegionTemplateLayout
     {
         /// <summary>The property groups in display order.</summary>
-        public static readonly IReadOnlyList<TemplatePropertyGroup> Groups = new[]
+        public static readonly IReadOnlyList<AcknexPropertyGroup> Groups = new[]
         {
-            new TemplatePropertyGroup("Textures", new[] { "Floor_tex", "Ceil_tex", "Texture1", "Texture2", "Texture3", "Texture4" },
+            new AcknexPropertyGroup("Textures", new[] { "Floor_tex", "Ceil_tex", "Texture1", "Texture2", "Texture3", "Texture4" },
                 previewRows: new[]
                 {
                     new[] { "Floor_tex", "Ceil_tex" },
                     new[] { "Texture1", "Texture2", "Texture3", "Texture4" },
                 }),
-            new TemplatePropertyGroup("Properties", new[]
+            new AcknexPropertyGroup("Properties", new[]
             {
                 "Floor_hgt", "Ceil_hgt", "Floor_angle", "Ceil_angle",
                 "Floor_offs_x", "Floor_offs_y", "Ceil_offs_x", "Ceil_offs_y",
@@ -32,7 +32,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 ["Floor_hgt"] = "Floor_hgt (default)",
                 ["Ceil_hgt"] = "Ceil_hgt (default)",
             }, placeholders: new[] { "Below", "Genius" }),
-            new TemplatePropertyGroup("Flags", new[]
+            new AcknexPropertyGroup("Flags", new[]
             {
                 "Flag1", "Flag2", "Flag3", "Flag4", "Flag5", "Flag6", "Flag7", "Flag8",
                 "Floor_ascend", "Ceil_ascend", "Floor_descend", "Ceil_descend",
@@ -40,7 +40,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             }, columns: 3, clearAllButton: true,
                 note: "WDL aliases: Floor_lifted = Floor_ascend, Ceil_lifted = Ceil_descend, Lifted = Floor_ascend + Ceil_ascend."),
             SkillTemplateLayout.Group,
-            new TemplatePropertyGroup("Actions", new[] { "If_enter", "If_leave", "If_dive", "If_arise", "Each_cycle", "Each_tick" }),
+            new AcknexPropertyGroup("Actions", new[] { "If_enter", "If_leave", "If_dive", "If_arise", "Each_cycle", "Each_tick" }),
         };
     }
 }

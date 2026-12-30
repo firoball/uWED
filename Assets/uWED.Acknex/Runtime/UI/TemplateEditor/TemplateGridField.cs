@@ -12,7 +12,7 @@ using BitmapAsset = uWED.Acknex.Runtime.Model.Assets.Bitmap;
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
     /// <summary>
-    /// GridField of a Template. Rows of Bitmaps are foldable sides with thumbnails and, for a Texture, a
+    /// GridField of an Acknex asset. Rows of Bitmaps are foldable sides with thumbnails and, for a Texture, a
     /// Mirror toggle per side.
     /// </summary>
     internal class TemplateGridField : GridField

@@ -13,7 +13,7 @@ namespace uWED.Acknex.Editor.AssetInspector
     public class ActorTemplateInspector : TemplateInspector<ActorTemplate>
     {
         /// <summary>The Actor layout shared with the Manipulator tabs.</summary>
-        protected override IReadOnlyList<TemplatePropertyGroup> Groups => ActorTemplateLayout.Groups;
+        protected override IReadOnlyList<AcknexPropertyGroup> Groups => ActorTemplateLayout.Groups;
 
         /// <summary>Actors are MapObjects.</summary>
         protected override Type HighlightedDataType => typeof(MapObject);

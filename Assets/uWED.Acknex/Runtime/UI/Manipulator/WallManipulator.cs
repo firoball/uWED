@@ -8,6 +8,7 @@ using uWED.Acknex.Runtime.UI.TemplateEditor;
 using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.Platform;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.UI.Manipulator
 {
@@ -22,13 +23,13 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
     /// </summary>
     public class WallManipulator : SegmentManipulator
     {
-        readonly TemplateRegistry<WallTemplate> m_templateRegistry;
+        readonly NamedAssetRegistry<WallTemplate> m_templateRegistry;
         readonly TemplateResolver<WallTemplate> m_templateResolver;
         GenericComboBoxField<WallTemplate> m_templateCombo;
 
         const string UsageNoun = "segment";
 
-        readonly TemplateTabSet<WallTemplate> m_templateTabs;
+        readonly AcknexTabSet<WallTemplate> m_templateTabs;
         NameTextureSlot m_textureSlot;
 
         // Resolved once per Open() in LoadValues, valid until the next LoadValues/WriteBack - avoids a
@@ -43,7 +44,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         /// "+") read from templateRegistry directly; Segment→Template resolution (including the
         /// no-match-yet default policy) goes through templateResolver instead, which wraps that same
         /// registry.</summary>
-        public WallManipulator(VisualTreeAsset baseUxml, IManipulatorSettings settings, TemplateRegistry<WallTemplate> templateRegistry, TemplateResolver<WallTemplate> templateResolver)
+        public WallManipulator(VisualTreeAsset baseUxml, IManipulatorSettings settings, NamedAssetRegistry<WallTemplate> templateRegistry, TemplateResolver<WallTemplate> templateResolver)
             : base(baseUxml, settings)
         {
             m_templateRegistry = templateRegistry;
@@ -52,7 +53,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             SetNameFieldVisible(false);
             BuildTemplatePicker();
 
-            m_templateTabs = new TemplateTabSet<WallTemplate>(templateRegistry, templateResolver, WallTemplateLayout.Groups, UsageNoun);
+            m_templateTabs = new AcknexTabSet<WallTemplate>(templateRegistry, templateResolver, WallTemplateLayout.Groups, UsageNoun);
             WireTemplateTabs();
         }
 
@@ -102,8 +103,8 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             {
                 // Choices/ItemFactory/Sanitizer read straight off the registry, which implements
                 // IGenericNameProvider<WallTemplate> for exactly this purpose - the registry's ItemFactory
-                // stays in-memory only (see TemplateRegistry.BuildTransientCandidate); the real persist-on-Add
-                // is committed separately in OnTemplateComboValueChanged via TemplateRegistry.Create.
+                // stays in-memory only (see NamedAssetRegistry.BuildTransientCandidate); the real persist-on-Add
+                // is committed separately in OnTemplateComboValueChanged via NamedAssetRegistry.Create.
                 Choices = m_templateRegistry.Choices,
                 ItemFactory = m_templateRegistry.ItemFactory,
                 Sanitizer = m_templateRegistry.Sanitizer,
@@ -171,8 +172,8 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         }
 
         /// <summary>Distinguishes an ordinary row selection (already-registered Template) from a
-        /// confirmed "+" (a candidate not yet in TemplateRegistry.ByName), and for the latter, persists
-        /// and registers it as a new empty Template via TemplateRegistry.Create.</summary>
+        /// confirmed "+" (a candidate not yet in NamedAssetRegistry.ByName), and for the latter, persists
+        /// and registers it as a new empty Template via NamedAssetRegistry.Create.</summary>
         void OnTemplateComboValueChanged(ChangeEvent<WallTemplate> evt)
         {
             var newValue = evt.newValue;
@@ -196,7 +197,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
             BindTemplateTabs();
         }
 
-        /// <summary>Copies the selected Template under a generated unique name (see TemplateRegistry.Clone),
+        /// <summary>Copies the selected Template under a generated unique name (see NamedAssetRegistry.Clone),
         /// selects the copy and starts editing it.</summary>
         void CloneCurrentTemplate()
         {

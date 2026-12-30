@@ -12,7 +12,7 @@ namespace uWED.Acknex.Editor.AssetInspector
     public class WallTemplateInspector : TemplateInspector<WallTemplate>
     {
         /// <summary>The Wall layout shared with the Manipulator tabs.</summary>
-        protected override IReadOnlyList<TemplatePropertyGroup> Groups => WallTemplateLayout.Groups;
+        protected override IReadOnlyList<AcknexPropertyGroup> Groups => WallTemplateLayout.Groups;
 
         /// <summary>Walls are Segments.</summary>
         protected override Type HighlightedDataType => typeof(Segment);

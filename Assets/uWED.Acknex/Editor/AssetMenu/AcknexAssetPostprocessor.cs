@@ -5,14 +5,14 @@ using uWED.Acknex.Runtime.Model.Templates;
 namespace uWED.Acknex.Editor.AssetMenu
 {
     /// <summary>
-    /// Keeps the Template registries in sync with changes made in the Project window: imported and moved
+    /// Keeps the asset registries in sync with changes made in the Project window: imported and moved
     /// Template assets keep the Name they are registered under (the Name links map objects to the
     /// Template), their file is named after it, and an unregistered one (e.g. a duplicated asset) gets a
     /// unique Name if its Name is already taken. The affected registries are then reloaded. Deleted or moved-away assets reload every registry, since the
     /// type of a removed asset is no longer known. Work is deferred and merged to one pass per editor
     /// update, so a batch import reloads each registry once.
     /// </summary>
-    internal class TemplateAssetPostprocessor : AssetPostprocessor
+    internal class AcknexAssetPostprocessor : AssetPostprocessor
     {
         const string AssetExtension = ".asset";
 
@@ -42,7 +42,7 @@ namespace uWED.Acknex.Editor.AssetMenu
         static void CollectTemplatePath(string path)
         {
             var type = AssetDatabase.GetMainAssetTypeAtPath(path);
-            if (type != null && typeof(TemplateAsset).IsAssignableFrom(type))
+            if (type != null && typeof(AcknexAsset).IsAssignableFrom(type))
                 s_changedPaths.Add(path);
         }
 
@@ -54,11 +54,11 @@ namespace uWED.Acknex.Editor.AssetMenu
             s_reloadAll = false;
             s_changedPaths.Clear();
 
-            var affected = new HashSet<ITemplateTypeHandler>();
+            var affected = new HashSet<IAcknexAssetTypeHandler>();
             foreach (var path in paths)
             {
-                var template = AssetDatabase.LoadAssetAtPath<TemplateAsset>(path);
-                var handler = template != null ? TemplateTypes.Find(template.GetType()) : null;
+                var template = AssetDatabase.LoadAssetAtPath<AcknexAsset>(path);
+                var handler = template != null ? AcknexAssetTypes.Find(template.GetType()) : null;
                 if (handler == null)
                     continue;
 
@@ -66,7 +66,7 @@ namespace uWED.Acknex.Editor.AssetMenu
                 affected.Add(handler);
             }
 
-            foreach (var handler in reloadAll ? TemplateTypes.All : (IEnumerable<ITemplateTypeHandler>)affected)
+            foreach (var handler in reloadAll ? AcknexAssetTypes.All : (IEnumerable<IAcknexAssetTypeHandler>)affected)
                 handler.Reload();
         }
     }

@@ -12,15 +12,15 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
     public static class ActorTemplateLayout
     {
         /// <summary>The property groups in display order.</summary>
-        public static readonly IReadOnlyList<TemplatePropertyGroup> Groups = new[]
+        public static readonly IReadOnlyList<AcknexPropertyGroup> Groups = new[]
         {
-            new TemplatePropertyGroup("Properties 1", ThingTemplateLayout.ReferenceProperties.Concat(new[] { "Target" }).ToArray()),
-            new TemplatePropertyGroup("Properties 2", ThingTemplateLayout.NumericProperties
+            new AcknexPropertyGroup("Properties 1", ThingTemplateLayout.ReferenceProperties.Concat(new[] { "Target" }).ToArray()),
+            new AcknexPropertyGroup("Properties 2", ThingTemplateLayout.NumericProperties
                 .Concat(new[] { "Waypoint", "Target_x", "Target_y", "Speed", "Vspeed", "Aspeed" }).ToArray()),
-            new TemplatePropertyGroup("Flags", ThingTemplateLayout.FlagProperties.Concat(new[] { "Carefully" }).ToArray(),
+            new AcknexPropertyGroup("Flags", ThingTemplateLayout.FlagProperties.Concat(new[] { "Carefully" }).ToArray(),
                 columns: 3, clearAllButton: true),
             SkillTemplateLayout.Group,
-            new TemplatePropertyGroup("Actions", new[] { "If_near", "If_far", "If_hit", "If_arrived", "Each_cycle", "Each_tick" }),
+            new AcknexPropertyGroup("Actions", new[] { "If_near", "If_far", "If_hit", "If_arrived", "Each_cycle", "Each_tick" }),
         };
     }
 }

@@ -17,6 +17,16 @@ namespace uWED.Editor.Bootstrap
 
         private UwedBootstrap m_bootstrap;
 
+        /// <summary>True while a window has a built editor.</summary>
+        public static bool IsOpen { get; private set; }
+
+        /// <summary>Raised after the editor has been built in its window, also after a script reload.
+        /// EditorEventBus is replaced at that point, so bus subscriptions are made from here.</summary>
+        public static event Action Opened;
+
+        /// <summary>Raised after the editor window has been closed.</summary>
+        public static event Action Closed;
+
         [MenuItem("Window/uWED/Map Editor")]
         public static void OpenWindow()
         {
@@ -46,6 +56,9 @@ namespace uWED.Editor.Bootstrap
         {
             m_bootstrap = new UwedBootstrap(rootVisualElement, Close);
             AssemblyReloadEvents.beforeAssemblyReload += m_bootstrap.SavePrefs;
+
+            IsOpen = true;
+            Opened?.Invoke();
         }
 
         public void OnEnable()
@@ -66,6 +79,12 @@ namespace uWED.Editor.Bootstrap
 
             m_bootstrap?.SavePrefs();
             m_bootstrap?.Dispose();
+
+            if (IsOpen)
+            {
+                IsOpen = false;
+                Closed?.Invoke();
+            }
         }
     }
 }

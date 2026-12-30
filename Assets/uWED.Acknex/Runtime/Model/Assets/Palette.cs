@@ -7,9 +7,9 @@ namespace uWED.Acknex.Runtime.Model.Assets
 {
     /// <summary>
     /// Palette asset - AcknexCSApi models this as its own hierarchy (A3Object), not an Asset/Bitmap
-    /// subtype, so it derives from TemplateAsset directly rather than ClassicAsset (no File field).
+    /// subtype, so it derives from AcknexAsset directly rather than FileAsset (no File field).
     /// </summary>
-    public class Palette : TemplateAsset
+    public class Palette : AcknexAsset
     {
         [SerializeField] string m_palfile;
         [SerializeField] string m_anifile;

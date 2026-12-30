@@ -2,6 +2,7 @@ using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.UI.Manipulator
 {
@@ -12,16 +13,16 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
     /// </summary>
     public class AcknexMapObjectManipulatorProvider : IMapObjectManipulatorProvider
     {
-        readonly TemplateRegistry<ThingTemplate> m_thingRegistry;
+        readonly NamedAssetRegistry<ThingTemplate> m_thingRegistry;
         readonly TemplateResolver<ThingTemplate> m_thingResolver;
-        readonly TemplateRegistry<ActorTemplate> m_actorRegistry;
+        readonly NamedAssetRegistry<ActorTemplate> m_actorRegistry;
         readonly TemplateResolver<ActorTemplate> m_actorResolver;
 
         /// <summary>Every AcknexMapObjectManipulator this provider creates shares these same live collaborators.</summary>
         public AcknexMapObjectManipulatorProvider(
-            TemplateRegistry<ThingTemplate> thingRegistry,
+            NamedAssetRegistry<ThingTemplate> thingRegistry,
             TemplateResolver<ThingTemplate> thingResolver,
-            TemplateRegistry<ActorTemplate> actorRegistry,
+            NamedAssetRegistry<ActorTemplate> actorRegistry,
             TemplateResolver<ActorTemplate> actorResolver)
         {
             m_thingRegistry = thingRegistry;

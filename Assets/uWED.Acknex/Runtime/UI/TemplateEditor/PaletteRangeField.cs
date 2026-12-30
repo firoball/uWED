@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Assets;
+using uWED.Runtime.Editing;
+using uWED.Acknex.Runtime.Model.Templates;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
@@ -16,7 +18,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         const float CellWidth = 70f;
 
         readonly PropertyInfo m_property;
-        readonly Func<TemplateEditSession> m_session;
+        readonly Func<EditSession<AcknexAsset>> m_session;
         readonly Func<bool> m_isRefreshing;
         readonly VisualElement m_rows = new();
         int m_selected = -1;
@@ -29,7 +31,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         /// <summary>Creates the editor of property, captioned caption. session gives the session to edit
         /// (null while unbound) and isRefreshing tells whether the host is currently loading its fields.</summary>
-        public PaletteRangeField(PropertyInfo property, string caption, Func<TemplateEditSession> session, Func<bool> isRefreshing)
+        public PaletteRangeField(PropertyInfo property, string caption, Func<EditSession<AcknexAsset>> session, Func<bool> isRefreshing)
         {
             m_property = property;
             m_session = session;
@@ -108,7 +110,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             return session == null ? null : (List<PaletteRange>)m_property.GetValue(session.Current);
         }
 
-        bool CanEdit(out TemplateEditSession session)
+        bool CanEdit(out EditSession<AcknexAsset> session)
         {
             session = m_session();
             return !m_isRefreshing() && session != null && session.IsEditing;

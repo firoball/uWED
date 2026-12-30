@@ -14,13 +14,13 @@ and each interface are documented in [uWED extension points](../../uWED/Docs/Ext
 | `IMapObjectManipulatorProvider` | `AcknexMapObjectManipulatorProvider` | `AcknexMapObjectManipulator` (Thing and Actor) |
 | `IWayManipulatorProvider` | `AcknexWayManipulatorProvider` | `AcknexWayManipulator` |
 | `IManipulatorTypeProvider` | `AcknexManipulatorTypeProvider` | Type dropdown for map objects |
-| `IAssetWindowProvider` | `AcknexTemplateWindowProvider` | Template window |
+| `IAssetWindowProvider` | `AcknexAssetWindowProvider` | Template window |
 | `ITextureInfoProvider` | `AcknexTextureInfoProvider` | textures in the info panel, via name-matched Templates |
 | `IDefaultNameProvider` | `AcknexDefaultNameProvider` | default names of unnamed items |
 | `IItemColorProvider` | `AcknexItemColorProvider` | colors by object type |
 | `IFileMenuExtension` | `AcknexFileMenuExtension` | script import entry |
 
-Also registered: `TemplateRegistry<T>` and `TemplateResolver<T>` per template type, `AcknexAssetRegistries`
+Also registered: `NamedAssetRegistry<T>` and `TemplateResolver<T>` per template type, `MediaRegistries`
 (with each asset registry), `IAssetStorageService`, `TextureFrameService`, `IScriptImportUI`.
 
 ---

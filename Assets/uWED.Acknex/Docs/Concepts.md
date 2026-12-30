@@ -33,9 +33,9 @@ What makes a wall a *brick wall* is stored once, in the template of that name. F
 `ThingTemplate` and `ActorTemplate` share the `MapObject` data type and are told apart by its `TypeId`, so a
 name belongs to one of them only. The Player has no template. `WayTemplate` has no properties besides its name.
 
-All of them derive from `TemplateAsset`, including the assets. The class adds nothing to uWED's `NamedAsset`;
-it marks a type as belonging to Acknex, so that the asset postprocessor, the copy menu entry and the
-reference fields leave other named assets alone.
+All of them derive from `AcknexAsset`. The class adds nothing to uWED's `NamedAsset`; it marks a type as
+belonging to Acknex, so that the asset postprocessor, the copy menu entry and the reference fields leave other
+named assets alone. The templates derive from `TemplateAsset`, the assets with a source file from `FileAsset`.
 
 ## From a name to a template
 

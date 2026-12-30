@@ -19,12 +19,12 @@ using uWED.Runtime.UI.Textures;
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
     /// <summary>
-    /// PropertyPanel of a Template type. Adds the fields for palette
+    /// PropertyPanel of an Acknex asset type. Adds the fields for palette
     /// sources, palette ranges and animations, Actor Targets and Template references, the Texture cards of
-    /// referenced Textures, and the preview, bitmap and palette views of a TemplatePropertyGroup. A host
+    /// referenced Textures, and the preview, bitmap and palette views of a AcknexPropertyGroup. A host
     /// outside a Manipulator must load ManipulatorBase.uss and AcknexManipulatorStyles itself.
     /// </summary>
-    public class TemplatePropertyPanel : PropertyPanel
+    public class AcknexPropertyPanel : PropertyPanel
     {
         const float PreviewSize = 96f;
 
@@ -42,11 +42,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         BitmapRegionField m_bitmapField;
         PaletteStrip m_paletteStrip;
 
-        TemplateEditSession TemplateSession => (TemplateEditSession)Session;
+        EditSession<AcknexAsset> TemplateSession => (EditSession<AcknexAsset>)Session;
 
         /// <summary>Builds the panel of group for templateType, plus the Texture cards, preview, bitmap or
         /// palette views the group asks for.</summary>
-        public TemplatePropertyPanel(Type templateType, TemplatePropertyGroup group)
+        public AcknexPropertyPanel(Type templateType, AcknexPropertyGroup group)
             : base(templateType, group)
         {
             m_previewRows = group.PreviewRows;
@@ -224,7 +224,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         protected override VisualElement BuildField(PropertyInfo info)
         {
             Type type = info.PropertyType;
-            if (type == typeof(string) && info.GetCustomAttribute<TemplatePaletteSourceAttribute>() != null)
+            if (type == typeof(string) && info.GetCustomAttribute<PaletteSourceAttribute>() != null)
                 return BuildPaletteSource(info);
             if (type == typeof(List<PaletteRange>))
                 return BuildRanges(info);
@@ -239,8 +239,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             => new TemplateGridField(info, grid, LabelOf(info), () => Session, () => IsRefreshing, CreateReferenceField);
 
         protected override IAssetReferenceField CreateReferenceField(Type assetType)
-            => typeof(TemplateAsset).IsAssignableFrom(assetType)
-                ? (IAssetReferenceField)Activator.CreateInstance(typeof(TemplateReferenceField<>).MakeGenericType(assetType))
+            => typeof(AcknexAsset).IsAssignableFrom(assetType)
+                ? (IAssetReferenceField)Activator.CreateInstance(typeof(AcknexReferenceField<>).MakeGenericType(assetType))
                 : null;
 
         protected override void OnReferenceAdded(PropertyInfo info)

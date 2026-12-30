@@ -6,9 +6,9 @@ namespace uWED.Acknex.Runtime.Model.Assets
 {
     /// <summary>
     /// Common base for Bmap/Font/Ovly - mirrors AcknexCSApi's abstract Bitmap: a sub-region (X/Y
-    /// offset, Dx/Dy size) within the source file referenced by ClassicAsset.File.
+    /// offset, Dx/Dy size) within the source file referenced by FileAsset.File.
     /// </summary>
-    public abstract class Bitmap : ClassicAsset, IBitmapRegion
+    public abstract class Bitmap : FileAsset, IBitmapRegion
     {
         [SerializeField] int m_x;
         [SerializeField] int m_y;
@@ -18,7 +18,7 @@ namespace uWED.Acknex.Runtime.Model.Assets
 
         /// <summary>Where the colors come from: empty for the active Palette asset, BitmapPaletteSource.Own
         /// for the palette stored in the source file, otherwise the name of a Palette asset.</summary>
-        [TemplatePaletteSource]
+        [PaletteSource]
         public string Palette { get => m_palette; set => m_palette = value ?? string.Empty; }
 
         /// <summary>Sub-region X offset within the source file.</summary>

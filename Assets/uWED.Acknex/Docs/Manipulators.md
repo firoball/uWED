@@ -8,9 +8,9 @@ The template tabs show the WDL definition behind a map item's name: the template
 and, through its texture properties, its textures, as read from the WDL script or edited in uWED. See
 [Concepts](Concepts.md).
 
-The Acknex Manipulators show the properties of the item's Template as tabs. `TemplateTabSet<T>` creates
-one `TemplateTab` per `TemplatePropertyGroup` of a layout class (`WallTemplateLayout.Groups`, ...), binds
-them to a `TemplateEditSession` and shows the usage text. `WallManipulator` is the reference
+The Acknex Manipulators show the properties of the item's Template as tabs. `AcknexTabSet<T>` creates
+one `AcknexTab` per `AcknexPropertyGroup` of a layout class (`WallTemplateLayout.Groups`, ...), binds
+them to an `EditSession<AcknexAsset>` and shows the usage text. `WallManipulator` is the reference
 implementation: it resolves the Template of the Segment's name through `TemplateResolver<WallTemplate>`,
 adds the tabs in its constructor through `TabView`, and edits the Template in a session that is applied
 with the Manipulator's Apply. The region and map object Manipulators work the same way; the map object

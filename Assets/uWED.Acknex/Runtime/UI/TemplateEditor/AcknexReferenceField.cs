@@ -5,20 +5,21 @@ using uWED.Acknex.Runtime.Registry;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.Platform;
 using uWED.Runtime.UI.Editing;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
     /// <summary>
-    /// AssetReferenceField over the TemplateRegistry of T in the ServiceLocator, with detail rows showing
+    /// AssetReferenceField over the NamedAssetRegistry of T in the ServiceLocator, with detail rows showing
     /// image and info of Textures and Bitmaps.
     /// </summary>
-    /// <typeparam name="T">The referenced Template type.</typeparam>
-    internal class TemplateReferenceField<T> : AssetReferenceField<T> where T : TemplateAsset
+    /// <typeparam name="T">The referenced asset type.</typeparam>
+    internal class AcknexReferenceField<T> : AssetReferenceField<T> where T : AcknexAsset
     {
         const string FieldClass = "acknex-reference-field";
 
         /// <summary>Creates the field over the registry of T.</summary>
-        public TemplateReferenceField() : base(ServiceLocator.TryGet<TemplateRegistry<T>>(out var registry) ? registry : null)
+        public AcknexReferenceField() : base(ServiceLocator.TryGet<NamedAssetRegistry<T>>(out var registry) ? registry : null)
         {
             AddToClassList(FieldClass);
             ClearButton.AddToClassList(AcknexManipulatorStyles.TemplateBarButton);

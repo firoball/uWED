@@ -8,6 +8,7 @@ using PaletteAsset = uWED.Acknex.Runtime.Model.Assets.Palette;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Core.Map.Model;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Runtime.Script
 {
@@ -104,25 +105,25 @@ namespace uWED.Acknex.Runtime.Script
     {
         const int k_maxListedInUse = 50;
 
-        readonly TemplateRegistry<TextureTemplate> m_textures;
-        readonly TemplateRegistry<WallTemplate> m_walls;
-        readonly TemplateRegistry<RegionTemplate> m_regions;
-        readonly TemplateRegistry<ThingTemplate> m_things;
-        readonly TemplateRegistry<ActorTemplate> m_actors;
-        readonly TemplateRegistry<WayTemplate> m_ways;
-        readonly AcknexAssetRegistries m_assets;
+        readonly NamedAssetRegistry<TextureTemplate> m_textures;
+        readonly NamedAssetRegistry<WallTemplate> m_walls;
+        readonly NamedAssetRegistry<RegionTemplate> m_regions;
+        readonly NamedAssetRegistry<ThingTemplate> m_things;
+        readonly NamedAssetRegistry<ActorTemplate> m_actors;
+        readonly NamedAssetRegistry<WayTemplate> m_ways;
+        readonly MediaRegistries m_assets;
         readonly IMapUsageProvider m_usage;
 
         /// <summary>Creates an importer for the given registries (each may be null) and, optionally, the
         /// usage information of the open map.</summary>
         public ScriptImporter(
-            TemplateRegistry<TextureTemplate> textures,
-            TemplateRegistry<WallTemplate> walls,
-            TemplateRegistry<RegionTemplate> regions,
-            TemplateRegistry<ThingTemplate> things,
-            TemplateRegistry<ActorTemplate> actors,
-            TemplateRegistry<WayTemplate> ways,
-            AcknexAssetRegistries assets,
+            NamedAssetRegistry<TextureTemplate> textures,
+            NamedAssetRegistry<WallTemplate> walls,
+            NamedAssetRegistry<RegionTemplate> regions,
+            NamedAssetRegistry<ThingTemplate> things,
+            NamedAssetRegistry<ActorTemplate> actors,
+            NamedAssetRegistry<WayTemplate> ways,
+            MediaRegistries assets,
             IMapUsageProvider usage)
         {
             m_textures = textures;
@@ -155,7 +156,7 @@ namespace uWED.Acknex.Runtime.Script
                 + CountExisting(data, ScriptData.TypePalette, m_assets?.Palettes);
         }
 
-        static int CountExisting<T>(ScriptData data, string type, TemplateRegistry<T> registry) where T : TemplateAsset
+        static int CountExisting<T>(ScriptData data, string type, NamedAssetRegistry<T> registry) where T : AcknexAsset
         {
             if (registry == null)
                 return 0;
@@ -261,7 +262,7 @@ namespace uWED.Acknex.Runtime.Script
             m_assets?.EndBatch();
         }
 
-        static T Find<T>(TemplateRegistry<T> registry, string name) where T : TemplateAsset
+        static T Find<T>(NamedAssetRegistry<T> registry, string name) where T : AcknexAsset
         {
             if (registry == null || string.IsNullOrEmpty(name))
                 return null;
@@ -270,10 +271,10 @@ namespace uWED.Acknex.Runtime.Script
         }
 
         // Creates the Templates of one type and queues the work of filling them.
-        static void Prepare<T>(ScriptData data, string type, TemplateRegistry<T> registry, PropertyMap<T> map,
+        static void Prepare<T>(ScriptData data, string type, NamedAssetRegistry<T> registry, PropertyMap<T> map,
             ScriptImportMode mode, ImportContext context, ScriptImportSummary summary, ScriptLog log, List<Action> pending,
             List<T> imported = null)
-            where T : TemplateAsset
+            where T : AcknexAsset
         {
             var items = data.Items(type);
             if (items.Count == 0)
@@ -362,8 +363,8 @@ namespace uWED.Acknex.Runtime.Script
                 log.Warning($"  ... and {summary.InUseNotInScript.Count - shown} more.");
         }
 
-        static void CollectInUse<T>(ScriptData data, string type, TemplateRegistry<T> registry,
-            IReadOnlyDictionary<string, int> usage, ScriptImportSummary summary) where T : TemplateAsset
+        static void CollectInUse<T>(ScriptData data, string type, NamedAssetRegistry<T> registry,
+            IReadOnlyDictionary<string, int> usage, ScriptImportSummary summary) where T : AcknexAsset
         {
             if (registry == null || usage == null)
                 return;
