@@ -9,23 +9,6 @@ using uWED.Runtime.UI.Manipulator;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
-    /// <summary>One choice of a prompt the Template window shows: its button label and what choosing it does.</summary>
-    internal readonly struct PromptOption
-    {
-        /// <summary>Caption of the choice's button.</summary>
-        public string Label { get; }
-
-        /// <summary>Called after the prompt closed because this choice was picked. May be null.</summary>
-        public Action OnChosen { get; }
-
-        /// <summary>Creates a choice labelled label that runs onChosen when picked.</summary>
-        public PromptOption(string label, Action onChosen)
-        {
-            Label = label;
-            OnChosen = onChosen;
-        }
-    }
-
     /// <summary>
     /// The Template window's content for one Template type, type-erased so the window can drive every
     /// type the same way.
@@ -54,7 +37,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         event Action DirtyChanged;
 
         /// <summary>Raised when the pane needs the user to choose: a message and the choices to offer.</summary>
-        event Action<string, IReadOnlyList<PromptOption>> PromptRequested;
+        event Action<string, IReadOnlyList<ConfirmOption>> PromptRequested;
 
         /// <summary>Reads the usage counts of this type's Templates from the open map: the number of
         /// instances per name, for the map data whose TypeId passes the type's filter.</summary>
@@ -142,7 +125,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         public event Action DirtyChanged;
 
         /// <inheritdoc/>
-        public event Action<string, IReadOnlyList<PromptOption>> PromptRequested;
+        public event Action<string, IReadOnlyList<ConfirmOption>> PromptRequested;
 
         /// <summary>Builds the pane for the Templates of registry. groups lays out the property tabs (none
         /// for a Template that only has a Name), rowBuilder builds the detail row of a Template. onRenamed,
@@ -267,9 +250,9 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
             PromptRequested?.Invoke($"'{m_selected.Name}' has unsaved changes.", new[]
             {
-                new PromptOption("Apply", () => { Apply(); proceed(); }),
-                new PromptOption("Discard", () => { Discard(); proceed(); }),
-                new PromptOption("Cancel", null),
+                new ConfirmOption("Apply", () => { Apply(); proceed(); }),
+                new ConfirmOption("Discard", () => { Discard(); proceed(); }),
+                new ConfirmOption("Cancel", null),
             });
         }
 
@@ -465,8 +448,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 + "Maps or scripts other than the open map may still use this name.",
                 new[]
                 {
-                    new PromptOption("Delete", () => DeleteTemplate(template)),
-                    new PromptOption("Cancel", null),
+                    new ConfirmOption("Delete", () => DeleteTemplate(template)),
+                    new ConfirmOption("Cancel", null),
                 });
         }
 

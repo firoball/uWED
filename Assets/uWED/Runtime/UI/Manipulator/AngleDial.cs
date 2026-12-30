@@ -9,7 +9,8 @@ namespace uWED.Runtime.UI.Manipulator
     /// Ticks mark every 45 degrees, the four main directions (0, 90, 180, 270) longer. Pressing or dragging
     /// sets the angle to the nearest multiple of Step. The value is wrapped to 0..360.
     /// </summary>
-    public class AngleDial : VisualElement
+    [UxmlElement]
+    public partial class AngleDial : VisualElement
     {
         const float DialSize = 64f;
         const float RingRadius = 28f;
@@ -31,6 +32,7 @@ namespace uWED.Runtime.UI.Manipulator
         public event Action<float> ValueChanged;
 
         /// <summary>Current angle in degrees, wrapped to 0..360.</summary>
+        [UxmlAttribute]
         public float Value
         {
             get => m_value;
@@ -42,6 +44,7 @@ namespace uWED.Runtime.UI.Manipulator
         }
 
         /// <summary>Angle the user's input snaps to, in degrees. Zero or less leaves the input unsnapped.</summary>
+        [UxmlAttribute]
         public float Step
         {
             get => m_step;

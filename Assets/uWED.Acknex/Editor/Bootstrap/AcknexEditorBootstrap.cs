@@ -29,15 +29,7 @@ namespace uWED.Acknex.Editor.Bootstrap
 
         static AcknexEditorBootstrap()
         {
-            TextureAnimationClock.PumpStarter = StartAnimationPump;
             EnsureInitialized();
-        }
-
-        static Action StartAnimationPump(Action tick)
-        {
-            EditorApplication.CallbackFunction callback = tick.Invoke;
-            EditorApplication.update += callback;
-            return () => EditorApplication.update -= callback;
         }
 
         /// <summary>

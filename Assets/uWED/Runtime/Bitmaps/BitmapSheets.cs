@@ -3,11 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
-using uWED.Acknex.Runtime.Model.Assets;
-using uWED.Acknex.Runtime.Registry;
-using uWED.Runtime.Platform;
 
-namespace uWED.Acknex.Runtime.Bitmaps
+namespace uWED.Runtime.Bitmaps
 {
     /// <summary>
     /// Reads image files through BmArrayLoader and keeps the decoded images, so that several assets using
@@ -127,20 +124,8 @@ namespace uWED.Acknex.Runtime.Bitmaps
             return Build(region.width, region.height, pixels);
         }
 
-        /// <summary>Creates a 16 by 16 texture showing the 256 colors of palette, index 0 at the top left.</summary>
-        public static Texture2D CreatePaletteTexture(byte[] palette)
-        {
-            var pixels = new Color32[256];
-            for (int i = 0; i < 256; i++)
-            {
-                int row = (15 - i / 16) * 16 + i % 16;
-                pixels[row] = new Color32(palette[i * 3], palette[i * 3 + 1], palette[i * 3 + 2], 255);
-            }
-
-            return Build(16, 16, pixels);
-        }
-
-        internal static Texture2D Build(int width, int height, Color32[] pixels)
+        /// <summary>Creates a point filtered texture from pixels, rows ordered bottom up.</summary>
+        public static Texture2D Build(int width, int height, Color32[] pixels)
         {
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
@@ -153,6 +138,32 @@ namespace uWED.Acknex.Runtime.Bitmaps
             return texture;
         }
 
+        /// <summary>Creates a texture showing images from left to right, aligned at the bottom. The images
+        /// stay with the caller.</summary>
+        public static Texture2D SideBySide(IReadOnlyList<Texture2D> images)
+        {
+            int width = 0;
+            int height = 0;
+            foreach (var image in images)
+            {
+                width += image.width;
+                height = Mathf.Max(height, image.height);
+            }
+
+            var pixels = new Color32[width * height];
+            int x = 0;
+            foreach (var image in images)
+            {
+                var source = image.GetPixels32();
+                for (int y = 0; y < image.height; y++)
+                    Array.Copy(source, y * image.width, pixels, y * width + x, image.width);
+
+                x += image.width;
+            }
+
+            return Build(width, height, pixels);
+        }
+
         /// <summary>Destroys a texture created by this class.</summary>
         public static void Release(Texture2D texture)
         {
@@ -163,57 +174,6 @@ namespace uWED.Acknex.Runtime.Bitmaps
                 UnityEngine.Object.Destroy(texture);
             else
                 UnityEngine.Object.DestroyImmediate(texture);
-        }
-
-        /// <summary>Returns the palette bitmap should be drawn with, according to its Palette property. If the
-        /// wanted palette is not available the palette of sheet is returned and note tells why.</summary>
-        public static byte[] ResolvePalette(string source, BitmapSheet sheet, out string note)
-        {
-            note = null;
-            if (source == BitmapPaletteSource.Own)
-                return sheet.Palette;
-
-            if (!ServiceLocator.TryGet<AcknexAssetRegistries>(out var registries))
-            {
-                note = "no palettes available";
-                return sheet.Palette;
-            }
-
-            Palette palette = null;
-            if (string.IsNullOrEmpty(source))
-            {
-                foreach (var candidate in registries.Palettes.Choices)
-                {
-                    if (candidate != null && candidate.Active)
-                    {
-                        palette = candidate;
-                        break;
-                    }
-                }
-                if (palette == null)
-                {
-                    note = "no active palette; using the palette of the file";
-                    return sheet.Palette;
-                }
-            }
-            else
-            {
-                palette = registries.Palettes.Get(source);
-                if (palette == null)
-                {
-                    note = $"palette '{source}' not found; using the palette of the file";
-                    return sheet.Palette;
-                }
-            }
-
-            var paletteSheet = Get(palette.Palfile, out var reason);
-            if (paletteSheet == null)
-            {
-                note = $"palette '{palette.Name}': {reason}; using the palette of the file";
-                return sheet.Palette;
-            }
-
-            return paletteSheet.Palette;
         }
 
         /// <summary>TextWriter collecting the lines BmArrayLoader writes to the console.</summary>

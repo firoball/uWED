@@ -45,7 +45,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly IReadOnlyList<IReadOnlyList<string>> m_previewRows;
         const float ColumnMinWidth = 260f;
 
-        TemplateTextureView m_preview;
+        TextureSourceView m_preview;
         SliderInt m_sideSelector;
         TextureSideSource m_sideSource;
         TextureTemplate m_sideTexture;
@@ -130,7 +130,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         {
             if (group.ShowPreview && typeof(ITextureSource).IsAssignableFrom(templateType))
             {
-                m_preview = new TemplateTextureView(PreviewSize) { style = { marginBottom = 6, alignSelf = Align.FlexStart } };
+                m_preview = new TextureSourceView(PreviewSize) { style = { marginBottom = 6, alignSelf = Align.FlexStart } };
                 if (templateType == typeof(TextureTemplate))
                 {
                     m_sideSource = new TextureSideSource();

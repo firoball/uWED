@@ -3,22 +3,22 @@ using System.Collections.Generic;
 using System.IO;
 using uWED.Runtime.Platform;
 
-namespace uWED.Acknex.Runtime.Bitmaps
+namespace uWED.Runtime.Bitmaps
 {
     /// <summary>
-    /// Finds the files named by assets. A name is looked up in the folder of the loaded script and its
+    /// Finds the files named by assets. A name is looked up in the root folder and its
     /// subfolders, ignoring case and the kind of path separator. The folder is kept in the preferences.
     /// </summary>
     public static class AssetFileResolver
     {
-        const string FolderKey = "uWED.Acknex.ScriptFolder";
+        const string FolderKey = "uWED::AssetFileResolver::RootFolder";
 
         static string s_folder;
         static Dictionary<string, string> s_index;
         static List<(string Relative, string Full)> s_entries;
 
         /// <summary>Folder files are looked up in, empty if unknown.</summary>
-        public static string ScriptFolder
+        public static string RootFolder
         {
             get
             {
@@ -33,7 +33,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
             set
             {
                 value ??= string.Empty;
-                if (value == ScriptFolder)
+                if (value == RootFolder)
                     return;
 
                 s_folder = value;
@@ -64,10 +64,10 @@ namespace uWED.Acknex.Runtime.Bitmaps
             if (Path.IsPathRooted(name) && File.Exists(name))
                 return name;
 
-            string folder = ScriptFolder;
+            string folder = RootFolder;
             if (folder.Length == 0 || !Directory.Exists(folder))
             {
-                reason = "the folder of the script is unknown";
+                reason = "the asset folder is unknown";
                 return null;
             }
 

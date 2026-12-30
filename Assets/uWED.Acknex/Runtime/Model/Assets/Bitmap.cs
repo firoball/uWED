@@ -1,5 +1,6 @@
 using UnityEngine;
 using uWED.Acknex.Runtime.Model.Templates;
+using uWED.Runtime.Bitmaps;
 
 namespace uWED.Acknex.Runtime.Model.Assets
 {
@@ -7,7 +8,7 @@ namespace uWED.Acknex.Runtime.Model.Assets
     /// Common base for Bmap/Font/Ovly - mirrors AcknexCSApi's abstract Bitmap: a sub-region (X/Y
     /// offset, Dx/Dy size) within the source file referenced by ClassicAsset.File.
     /// </summary>
-    public abstract class Bitmap : ClassicAsset
+    public abstract class Bitmap : ClassicAsset, IBitmapRegion
     {
         [SerializeField] int m_x;
         [SerializeField] int m_y;

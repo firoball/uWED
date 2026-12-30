@@ -3,6 +3,8 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Bitmaps;
 using uWED.Runtime.Platform;
+using uWED.Runtime.Bitmaps;
+using uWED.Runtime.UI.Textures;
 using AssetFont = uWED.Acknex.Runtime.Model.Assets.Font;
 using AssetOvly = uWED.Acknex.Runtime.Model.Assets.Ovly;
 using BitmapAsset = uWED.Acknex.Runtime.Model.Assets.Bitmap;
@@ -21,14 +23,14 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         const float PreviewBox = 128f;
         // Cell layouts a Font image can have: columns x rows.
         static readonly (int Columns, int Rows)[] FontLayouts = { (32, 4), (11, 1) };
-        const string GridKey = "uWED.Acknex.BitmapGrid";
-        const string GridSizeKey = "uWED.Acknex.BitmapGridSize";
-        const string ResolutionKey = "uWED.Acknex.OvlyResolution";
+        const string GridKey = "uWED.Acknex::BitmapRegionField::grid";
+        const string GridSizeKey = "uWED.Acknex::BitmapRegionField::gridSize";
+        const string ResolutionKey = "uWED.Acknex::BitmapRegionField::ovlyResolution";
 
         // Screen resolutions an Ovly was made for; the preview is stretched to the aspect they imply.
         static readonly (int Width, int Height)[] OvlyResolutions = { (320, 200), (320, 240), (320, 400), (640, 480), (800, 600) };
         const float StandardAspect = 0.75f;
-        const string Pow2Key = "uWED.Acknex.BitmapPow2";
+        const string Pow2Key = "uWED.Acknex::BitmapRegionField::pow2";
 
         readonly Func<TemplateEditSession> m_session;
         readonly Action m_refreshHost;
@@ -286,7 +288,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (asset is AssetFont && !Divisible(FontLayouts[0], sheet.Width, sheet.Height) && !Divisible(FontLayouts[1], sheet.Width, sheet.Height))
                 Debug.LogWarning($"Font '{asset.Name}': image {sheet.Width} x {sheet.Height} is not a multiple of {LayoutNames()}.", asset);
 
-            var palette = BitmapSheets.ResolvePalette(asset.Palette, sheet, out var note);
+            var palette = AcknexPalettes.ResolvePalette(asset.Palette, sheet, out var note);
             Show(BitmapSheets.CreateTexture(sheet, palette), $"{sheet.Width} x {sheet.Height}", note);
         }
 

@@ -1,4 +1,4 @@
-namespace uWED.Acknex.Runtime.Bitmaps
+namespace uWED.Runtime.Bitmaps
 {
     /// <summary>A decoded 8-bit image: one palette index per pixel, rows from top to bottom, and the
     /// palette stored in its file.</summary>

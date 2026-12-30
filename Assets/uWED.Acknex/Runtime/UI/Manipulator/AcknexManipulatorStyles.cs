@@ -69,12 +69,6 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         public const string TemplateRowUnused = "acknex-template-row-unused";
         /// <summary>Status line of the Template window.</summary>
         public const string TemplateWindowStatus = "acknex-template-window-status";
-        /// <summary>Overlay covering the Template window content while a confirmation is shown.</summary>
-        public const string TemplateConfirm = "acknex-template-confirm";
-        /// <summary>Box with the message and buttons of a TemplateConfirm overlay.</summary>
-        public const string TemplateConfirmBox = "acknex-template-confirm-box";
-        /// <summary>Button row of a TemplateConfirmBox.</summary>
-        public const string TemplateConfirmButtons = "acknex-template-confirm-buttons";
 
         static StyleSheet s_styleSheet;
 

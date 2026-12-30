@@ -1,7 +1,8 @@
 using System.Collections.Generic;
-using UnityEngine;
 using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
+using uWED.Runtime.Bitmaps;
+using uWED.Runtime.UI.Textures;
 
 namespace uWED.Acknex.Runtime.Bitmaps
 {
@@ -13,7 +14,7 @@ namespace uWED.Acknex.Runtime.Bitmaps
     public sealed class TextureFrameService
     {
         readonly TemplateRegistry<TextureTemplate> m_textures;
-        readonly Dictionary<TextureTemplate, List<Texture2D>> m_owned = new Dictionary<TextureTemplate, List<Texture2D>>();
+        readonly Dictionary<TextureTemplate, List<TextureFrame>> m_owned = new Dictionary<TextureTemplate, List<TextureFrame>>();
 
         /// <summary>Starts supplying frames for the Textures of textures, depending on the assets.</summary>
         public TextureFrameService(TemplateRegistry<TextureTemplate> textures, AcknexAssetRegistries assets)
@@ -69,12 +70,12 @@ namespace uWED.Acknex.Runtime.Bitmaps
                 texture?.InvalidateFrames();
         }
 
-        IList<Texture2D> Build(TextureTemplate texture)
+        IList<TextureFrame> Build(TextureTemplate texture)
         {
             if (m_owned.TryGetValue(texture, out var previous))
             {
                 foreach (var frame in previous)
-                    BitmapSheets.Release(frame);
+                    BitmapSheets.Release(frame.Image);
                 previous.Clear();
             }
 

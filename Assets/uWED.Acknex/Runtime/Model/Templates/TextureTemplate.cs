@@ -72,15 +72,12 @@ namespace uWED.Acknex.Runtime.Model.Templates
         [SerializeField] string m_ifRelease;
         [SerializeField] string m_ifKlick;
         [SerializeField] uint m_flags;
-        [NonSerialized] readonly List<Texture2D> m_frames = new();
-        [NonSerialized] int m_frameIndex;
-        [NonSerialized] double m_nextFrameTime;
-        [NonSerialized] Action m_displayTextureChanged;
+        [NonSerialized] readonly TextureAnimation m_animation = new();
         [NonSerialized] bool m_framesValid;
 
         /// <summary>Creates the frames of a Texture on demand, in playback order; null for none. The builder
         /// owns the images and replaces them each time it is called for the same Texture.</summary>
-        public static Func<TextureTemplate, IList<Texture2D>> FrameBuilder;
+        public static Func<TextureTemplate, IList<TextureFrame>> FrameBuilder;
 
         /// <summary>Number of sides (views) per cycle, at least 1. Setting it reshapes the lists (see SetShape).</summary>
         public int Sides { get => m_sides; set => SetShape(value, m_cycles); }
@@ -166,7 +163,7 @@ namespace uWED.Acknex.Runtime.Model.Templates
             get
             {
                 EnsureFrames();
-                return m_frameIndex >= 0 && m_frameIndex < m_frames.Count ? m_frames[m_frameIndex] : null;
+                return m_animation.DisplayTexture;
             }
         }
 
@@ -175,26 +172,14 @@ namespace uWED.Acknex.Runtime.Model.Templates
         public void InvalidateFrames()
         {
             m_framesValid = false;
-            if (m_displayTextureChanged == null)
-                return;
-
-            EnsureFrames();
-            m_displayTextureChanged.Invoke();
+            if (m_animation.IsWatched)
+                EnsureFrames();
         }
 
         void EnsureFrames()
         {
-            if (m_framesValid)
-                return;
-
-            m_framesValid = true;
-            m_frames.Clear();
-            var frames = FrameBuilder?.Invoke(this);
-            if (frames != null)
-                m_frames.AddRange(frames);
-
-            m_frameIndex = m_frames.Count == 0 ? -1 : Mathf.Clamp(m_frame - 1, 0, m_frames.Count - 1);
-            m_nextFrameTime = 0d;
+            if (!m_framesValid)
+                SetFrames(FrameBuilder?.Invoke(this));
         }
 
         /// <inheritdoc/>
@@ -202,54 +187,32 @@ namespace uWED.Acknex.Runtime.Model.Templates
         {
             add
             {
-                m_displayTextureChanged += value;
-                TextureAnimationClock.Register(this);
+                EnsureFrames();
+                m_animation.DisplayTextureChanged += value;
             }
-            remove
-            {
-                m_displayTextureChanged -= value;
-                if (m_displayTextureChanged == null)
-                    TextureAnimationClock.Unregister(this);
-            }
+            remove => m_animation.DisplayTextureChanged -= value;
         }
 
-        internal float FrameSeconds
-            => m_delay != null && m_delay.Count > 0 && m_delay[0] > 0f ? m_delay[0] / TicksPerSecond : DefaultPreviewFrameSeconds;
+        /// <summary>Display time of the frame of cycle in seconds: its Delay, or that of the first cycle if
+        /// it has none.</summary>
+        internal float FrameSeconds(int cycle)
+        {
+            float delay = DelayOf(cycle);
+            if (delay <= 0f)
+                delay = DelayOf(0);
+
+            return delay > 0f ? delay / TicksPerSecond : DefaultPreviewFrameSeconds;
+        }
+
+        float DelayOf(int cycle) => m_delay != null && cycle < m_delay.Count ? m_delay[cycle] : 0f;
 
         /// <summary>Replaces the frames of the image, in playback order, and starts at the frame selected by
         /// Frame. The frames are a cache of the current bitmap state, not saved with the Template, and not
         /// copied by cloning or by an edit session's working copy.</summary>
-        public void SetFrames(IEnumerable<Texture2D> frames)
+        public void SetFrames(IEnumerable<TextureFrame> frames)
         {
             m_framesValid = true;
-            m_frames.Clear();
-            if (frames != null)
-                m_frames.AddRange(frames);
-
-            m_frameIndex = m_frames.Count == 0 ? -1 : Mathf.Clamp(m_frame - 1, 0, m_frames.Count - 1);
-            m_nextFrameTime = 0d;
-            m_displayTextureChanged?.Invoke();
-        }
-
-        /// <summary>Moves to the next frame if its time has come. Called by TextureAnimationClock.</summary>
-        internal void Advance(double now)
-        {
-            EnsureFrames();
-            if (m_frames.Count < 2)
-                return;
-
-            if (m_nextFrameTime <= 0d)
-            {
-                m_nextFrameTime = now + FrameSeconds;
-                return;
-            }
-
-            if (now < m_nextFrameTime)
-                return;
-
-            m_frameIndex = (m_frameIndex + 1) % m_frames.Count;
-            m_nextFrameTime = now + FrameSeconds;
-            m_displayTextureChanged?.Invoke();
+            m_animation.SetFrames(frames, m_frame - 1);
         }
 
         void OnEnable() => EnsureShape();

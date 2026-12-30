@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using uWED.Acknex.Runtime.Bitmaps;
 using uWED.Acknex.Runtime.Model.Assets;
+using uWED.Runtime.Bitmaps;
 using PaletteAsset = uWED.Acknex.Runtime.Model.Assets.Palette;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor

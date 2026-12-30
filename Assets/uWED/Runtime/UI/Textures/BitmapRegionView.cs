@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace uWED.Acknex.Runtime.UI.TemplateEditor
+namespace uWED.Runtime.UI.Textures
 {
     /// <summary>
     /// Zoomable, pannable view of a texture with a rectangle marking a pixel region. The mouse wheel zooms
@@ -12,7 +12,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
     /// the mouse is released, and Escape cancels it. Optionally a helper grid, or the cell grid of a font,
     /// is drawn over the texture.
     /// </summary>
-    public sealed class BitmapRegionView : VisualElement
+    [UxmlElement]
+    public sealed partial class BitmapRegionView : VisualElement
     {
         const float MinZoom = 0.1f;
         const float MaxZoom = 64f;
@@ -61,6 +62,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         public BitmapRegionView()
         {
             style.overflow = Overflow.Hidden;
+            style.minHeight = 64f;
             style.backgroundColor = new Color(0.12f, 0.12f, 0.12f, 1f);
 
             m_image.style.position = Position.Absolute;
@@ -103,6 +105,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         public float Zoom => m_zoom;
 
         /// <summary>Spacing in texture pixels of the helper grid, 0 for none.</summary>
+        [UxmlAttribute]
         public int GridSize
         {
             get => m_gridSize;
@@ -114,6 +117,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         }
 
         /// <summary>True if resizing the rectangle snaps its width and height to powers of two.</summary>
+        [UxmlAttribute]
         public bool SnapPow2 { get => m_snapPow2; set => m_snapPow2 = value; }
 
         // Before the first layout pass the size is NaN, which no comparison accepts.

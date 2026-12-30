@@ -9,7 +9,8 @@ namespace uWED.Runtime.UI.Manipulator
     /// buttons nudge by exactly Step, typing a value directly bypasses snapping.
     /// Used by every object-type Manipulator instead of duplicating this markup.
     /// </summary>
-    public class NumberStepperField : VisualElement
+    [UxmlElement]
+    public partial class NumberStepperField : VisualElement
     {
         public event Action<float> ValueChanged;
 
@@ -17,8 +18,10 @@ namespace uWED.Runtime.UI.Manipulator
         readonly Button m_decButton;
         readonly Button m_incButton;
 
+        [UxmlAttribute]
         public float Step { get; set; } = 0.1f;
 
+        [UxmlAttribute]
         public float Value
         {
             get => m_field.value;
@@ -27,6 +30,7 @@ namespace uWED.Runtime.UI.Manipulator
 
         public NumberStepperField()
         {
+            UwedControlStyles.ApplyTo(this);
             AddToClassList("stepper-row");
 
             m_decButton = new Button(() => Nudge(-1)) { text = "-" };

@@ -30,11 +30,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly Button m_closeButton;
         readonly Button m_applyButton;
         readonly Button m_discardButton;
-        readonly VisualElement m_prompt;
-        readonly Label m_promptMessage;
-        readonly VisualElement m_promptButtons;
-
-        VisualElement m_focusBeforePrompt;
+        readonly ConfirmOverlay m_prompt;
 
         ITemplateTypePane m_activePane;
 
@@ -105,23 +101,14 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_status.AddToClassList(AcknexManipulatorStyles.TemplateWindowStatus);
             m_footer.parent.Insert(m_footer.parent.IndexOf(m_footer), m_status);
 
-            m_prompt = new VisualElement();
-            m_prompt.AddToClassList(AcknexManipulatorStyles.TemplateConfirm);
-            m_prompt.style.display = DisplayStyle.None;
-            var promptBox = new VisualElement();
-            promptBox.AddToClassList(AcknexManipulatorStyles.TemplateConfirmBox);
-            m_promptMessage = new Label();
-            promptBox.Add(m_promptMessage);
-            m_promptButtons = new VisualElement();
-            m_promptButtons.AddToClassList(AcknexManipulatorStyles.TemplateConfirmButtons);
-            promptBox.Add(m_promptButtons);
-            m_prompt.Add(promptBox);
+            m_prompt = new ConfirmOverlay { FallbackFocus = m_root };
+            m_prompt.Closed += UpdateFooter;
             m_panel.Add(m_prompt);
 
             foreach (var pane in panes)
             {
                 pane.StatusChanged += message => m_status.text = message;
-                pane.PromptRequested += ShowPrompt;
+                pane.PromptRequested += m_prompt.Show;
                 pane.DirtyChanged += () =>
                 {
                     if (pane == m_activePane)
@@ -145,6 +132,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             split.Add(left);
             split.Add(right);
             m_split = split;
+            m_prompt.Block(m_split, m_footer, m_closeButton);
 
             var tabView = instance.Q<TabView>("manip-tabview");
             tabView.parent.Insert(tabView.parent.IndexOf(tabView), split);
@@ -155,8 +143,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 if (evt.keyCode != KeyCode.Escape)
                     return;
 
-                if (m_prompt.style.display == DisplayStyle.Flex)
-                    HidePrompt();
+                if (m_prompt.IsOpen)
+                    m_prompt.Close();
                 else
                     RequestClose();
                 evt.StopPropagation();
@@ -171,7 +159,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         public void Open(IMapUsageProvider usage, int typeIndex)
         {
             m_activePane?.Close();
-            HidePrompt();
+            m_prompt.Close();
             m_activePane = m_panes[typeIndex];
 
             m_typeLabel.text = "Template Manager";
@@ -202,7 +190,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         void CloseNow()
         {
-            HidePrompt();
+            m_prompt.Close();
             m_activePane?.Close();
             m_activePane = null;
             m_root.style.display = DisplayStyle.None;
@@ -223,48 +211,6 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_split.Query<VisualElement>().Where(element => element.ClassListContains("unity-two-pane-split-view__dragline-anchor")
                     || element.ClassListContains("unity-two-pane-split-view__dragline"))
                 .ForEach(element => element.focusable = false);
-        }
-
-        void ShowPrompt(string message, IReadOnlyList<PromptOption> options)
-        {
-            m_focusBeforePrompt = m_root.panel?.focusController.focusedElement as VisualElement;
-
-            m_promptMessage.text = message;
-            m_promptButtons.Clear();
-            foreach (var option in options)
-            {
-                var chosen = option;
-                var button = new Button(() =>
-                {
-                    HidePrompt();
-                    chosen.OnChosen?.Invoke();
-                }) { text = option.Label };
-                m_promptButtons.Add(button);
-            }
-
-            m_prompt.style.display = DisplayStyle.Flex;
-            m_split.SetEnabled(false);
-            m_footer.SetEnabled(false);
-            m_closeButton.SetEnabled(false);
-            m_promptButtons[0].Focus();
-        }
-
-        void HidePrompt()
-        {
-            if (m_prompt.style.display != DisplayStyle.Flex)
-                return;
-
-            m_prompt.style.display = DisplayStyle.None;
-            m_split.SetEnabled(true);
-            m_footer.SetEnabled(true);
-            m_closeButton.SetEnabled(true);
-            UpdateFooter();
-
-            if (m_focusBeforePrompt != null && m_focusBeforePrompt.canGrabFocus)
-                m_focusBeforePrompt.Focus();
-            else
-                m_root.Focus();
-            m_focusBeforePrompt = null;
         }
     }
 }
