@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
@@ -12,125 +11,51 @@ using BitmapAsset = uWED.Acknex.Runtime.Model.Assets.Bitmap;
 using PaletteAsset = uWED.Acknex.Runtime.Model.Assets.Palette;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
+using uWED.Runtime.UI.Editing;
+using uWED.Runtime.Editing;
 using uWED.Runtime.UI.Textures;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
     /// <summary>
-    /// Field panel for a given list of public Template properties, one field per property chosen by its
-    /// type: float and int (NumberStepperField, like the Manipulators' numeric fields), string (sanitized
-    /// live with NameSanitizer), enum and bool (a bool is a compact toggle). Reads and writes
-    /// TemplateEditSession.Current, so it shows the original until the session is editing and then edits
-    /// the working copy. Whether editing is allowed at all (locking, Edit/Apply buttons) is up to the host:
-    /// the panel only applies a change while the session IsEditing. Free of UnityEditor, and styled with the
-    /// shared manip-* classes (ManipulatorBase.uss) and the button class of AcknexManipulatorStyles, which a
-    /// host outside a Manipulator must load itself.
+    /// PropertyPanel of a Template type. Adds the fields for palette
+    /// sources, palette ranges and animations, Actor Targets and Template references, the Texture cards of
+    /// referenced Textures, and the preview, bitmap and palette views of a TemplatePropertyGroup. A host
+    /// outside a Manipulator must load ManipulatorBase.uss and AcknexManipulatorStyles itself.
     /// </summary>
-    public class TemplatePropertyPanel : VisualElement
+    public class TemplatePropertyPanel : PropertyPanel
     {
         const float PreviewSize = 96f;
 
-        readonly List<Action> m_refreshers = new();
-        readonly List<PropertyInfo> m_properties = new();
-        readonly List<PropertyInfo> m_boolProperties = new();
-        readonly List<NumberStepperField> m_floatSteppers = new();
-        readonly List<NumberStepperField> m_integerSteppers = new();
-        readonly IReadOnlyDictionary<string, string> m_labels;
-        readonly bool m_plainIntegers;
+        // Filled while the base constructor builds the fields.
+        readonly Dictionary<string, NameTextureSlot> m_cards = new();
+        readonly List<(string Name, string Caption, NameTextureSlot Card)> m_referencePreviews = new();
         PaletteRangeField m_rangeField;
         PaletteAnimationField m_animationField;
-        readonly List<GridField> m_grids = new();
-        readonly List<ITemplateReferenceField> m_references = new();
-        readonly List<(string Name, string Caption, NameTextureSlot Card)> m_referencePreviews = new();
-        readonly IReadOnlyList<IReadOnlyList<string>> m_previewRows;
-        const float ColumnMinWidth = 260f;
 
-        TemplateTextureView m_preview;
+        readonly IReadOnlyList<IReadOnlyList<string>> m_previewRows;
+        TextureSourceView m_preview;
         SliderInt m_sideSelector;
         TextureSideSource m_sideSource;
         TextureTemplate m_sideTexture;
         BitmapRegionField m_bitmapField;
         PaletteStrip m_paletteStrip;
-        TemplateEditSession m_session;
-        bool m_refreshing;
 
-        /// <summary>Builds one field for each named public read/write property of templateType, in the
-        /// given order. Names that don't resolve to a supported property are logged and skipped. With
-        /// columns above 1 the fields flow in that many columns. With clearAllButton a button above the
-        /// fields sets every bool property of the panel to false. Each name in placeholders is shown as a
-        /// disabled row without a property behind it, and note as a muted text below the fields. labels
-        /// replaces the caption of the properties it names, which is otherwise the property name.</summary>
-        public TemplatePropertyPanel(Type templateType, IReadOnlyList<string> propertyNames, int columns = 1, bool clearAllButton = false,
-            IReadOnlyList<string> placeholders = null, string note = null, IReadOnlyDictionary<string, string> labels = null,
-            IReadOnlyList<IReadOnlyList<string>> previewRows = null, bool plainIntegers = false)
+        TemplateEditSession TemplateSession => (TemplateEditSession)Session;
+
+        /// <summary>Builds the panel of group for templateType, plus the Texture cards, preview, bitmap or
+        /// palette views the group asks for.</summary>
+        public TemplatePropertyPanel(Type templateType, TemplatePropertyGroup group)
+            : base(templateType, group)
         {
-            m_labels = labels;
-            m_plainIntegers = plainIntegers;
-            m_previewRows = previewRows;
-            if (columns > 1)
-            {
-                style.flexDirection = FlexDirection.Row;
-                style.flexWrap = Wrap.Wrap;
-            }
-
-            foreach (var propertyName in propertyNames)
-            {
-                var info = templateType.GetProperty(propertyName, BindingFlags.Public | BindingFlags.Instance);
-                if (info == null || !info.CanRead || !info.CanWrite)
-                {
-                    Debug.LogWarning($"TemplatePropertyPanel: {templateType.Name} has no public read/write property '{propertyName}'.");
-                    continue;
-                }
-
-                var element = BuildField(info);
-                if (element == null)
-                {
-                    Debug.LogWarning($"TemplatePropertyPanel: property '{propertyName}' has unsupported type {info.PropertyType.Name}.");
-                    continue;
-                }
-
-                if (columns > 1)
-                {
-                    element.style.width = Length.Percent(100f / columns);
-                    if (info.PropertyType != typeof(bool))
-                        element.style.minWidth = ColumnMinWidth;
-                }
-
-                Add(element);
-                m_properties.Add(info);
-                if (info.PropertyType == typeof(bool))
-                    m_boolProperties.Add(info);
-            }
-
-            if (placeholders != null)
-            {
-                foreach (var placeholder in placeholders)
-                {
-                    var row = BuildPlaceholderRow(placeholder);
-                    if (columns > 1)
-                        row.style.width = Length.Percent(100f / columns);
-                    Add(row);
-                }
-            }
-
-            if (!string.IsNullOrEmpty(note))
-                Add(BuildNote(note));
-
-            if (clearAllButton)
-                Insert(0, BuildClearAllButton());
-
+            m_previewRows = group.PreviewRows;
             if (m_referencePreviews.Count > 0)
                 Insert(0, BuildReferencePreviews());
-        }
 
-        /// <summary>Builds the panel of group for templateType (see the full constructor), plus the preview
-        /// image above the fields if the group asks for it and the Template has one.</summary>
-        public TemplatePropertyPanel(Type templateType, TemplatePropertyGroup group)
-            : this(templateType, group.Properties, group.Columns, group.ClearAllButton, group.Placeholders, group.Note, group.Labels, group.PreviewRows, group.PlainIntegers)
-        {
             if (group.ShowPreview && typeof(ITextureSource).IsAssignableFrom(templateType))
             {
-                m_preview = new TemplateTextureView(PreviewSize) { style = { marginBottom = 6, alignSelf = Align.FlexStart } };
+                m_preview = new TextureSourceView(PreviewSize) { style = { marginBottom = 6, alignSelf = Align.FlexStart } };
                 if (templateType == typeof(TextureTemplate))
                 {
                     m_sideSource = new TextureSideSource();
@@ -143,6 +68,11 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                     m_sideSelector.style.display = DisplayStyle.None;
                     m_sideSelector.RegisterValueChangedCallback(_ => ShowPreview());
                     RegisterCallback<DetachFromPanelEvent>(_ => m_sideSource.Unbind());
+                    RegisterCallback<AttachToPanelEvent>(_ =>
+                    {
+                        if (Session != null)
+                            ShowPreview();
+                    });
 
                     var previewRow = new VisualElement { style = { flexDirection = FlexDirection.Row } };
                     previewRow.Add(m_preview);
@@ -157,13 +87,13 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
             if (group.ShowBitmap && typeof(BitmapAsset).IsAssignableFrom(templateType))
             {
-                m_bitmapField = new BitmapRegionField(() => m_session, Refresh);
+                m_bitmapField = new BitmapRegionField(() => TemplateSession, Refresh);
                 PlaceBitmapField();
             }
 
             if (group.ShowPalette && typeof(PaletteAsset).IsAssignableFrom(templateType))
             {
-                m_paletteStrip = new PaletteStrip(() => m_session, Refresh);
+                m_paletteStrip = new PaletteStrip(() => TemplateSession, Refresh);
                 Insert(0, m_paletteStrip);
                 if (m_rangeField != null)
                 {
@@ -220,7 +150,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         bool HasRegionFields()
         {
-            foreach (var property in m_properties)
+            foreach (var property in Properties)
             {
                 if (Array.IndexOf(RegionFields, property.Name) >= 0)
                     return true;
@@ -228,72 +158,27 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             return false;
         }
 
-        // Children of the panel correspond one to one, in order, to m_properties.
+        // Children of the panel correspond one to one, in order, to Properties.
         bool IsRegionField(int childIndex)
         {
-            return childIndex < m_properties.Count && Array.IndexOf(RegionFields, m_properties[childIndex].Name) >= 0;
+            return childIndex < Properties.Count && Array.IndexOf(RegionFields, Properties[childIndex].Name) >= 0;
         }
 
-        /// <summary>Shows and edits session's Template (null unbinds). Registers this panel's properties with
-        /// the session so Apply writes them back.</summary>
-        public void Bind(TemplateEditSession session)
+        protected override void OnRefreshed()
         {
-            if (m_session != null)
-            {
-                m_session.StateChanged -= Refresh;
-                m_session.Edited -= OnSessionEdited;
-            }
-
-            m_session = session;
-            if (m_session == null)
-                return;
-
-            foreach (var property in m_properties)
-                m_session.Track(property);
-
-            foreach (var reference in m_references)
-                reference.SetExcluded(m_session.Original);
-
-            m_session.StateChanged += Refresh;
-            m_session.Edited += OnSessionEdited;
-            Refresh();
-        }
-
-        /// <summary>The steppers of the int properties. They step by 1; a host that applies its own step to
-        /// steppers can use this list to exclude them.</summary>
-        public IReadOnlyList<NumberStepperField> IntegerSteppers => m_integerSteppers;
-
-        /// <summary>Sets the step of the float fields. Integer fields always step by 1.</summary>
-        public void SetStep(float step)
-        {
-            foreach (var stepper in m_floatSteppers)
-                stepper.Step = step;
-        }
-
-        /// <summary>Reloads every field from the session's current Template without raising change events.</summary>
-        public void Refresh()
-        {
-            if (m_session == null)
-                return;
-
-            m_refreshing = true;
-            foreach (var refresh in m_refreshers)
-                refresh();
-            m_refreshing = false;
-
             ShowPreview();
             m_bitmapField?.Refresh();
             m_paletteStrip?.Refresh();
         }
 
-        // Side 1 is the Texture's own animation; another side is shown by the panel's side source. A Sky
-        // Texture shows all sides at once, so it has no selector.
+        // A Texture is shown by the panel's side source, so that unsaved edits are visible. A Sky Texture
+        // shows all sides at once, so it has no selector.
         void ShowPreview()
         {
             if (m_preview == null)
                 return;
 
-            ITextureSource source = m_session.Original as ITextureSource;
+            ITextureSource source = Session.CurrentAsset as ITextureSource;
             var texture = source as TextureTemplate;
             if (m_sideSelector != null)
             {
@@ -302,14 +187,15 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 int side = 0;
                 if (selectable)
                 {
-                    int current = texture == m_sideTexture ? m_sideSelector.value : 1;
+                    int current = Session.OriginalAsset == m_sideTexture ? m_sideSelector.value : 1;
                     m_sideSelector.highValue = texture.Sides;
                     m_sideSelector.SetValueWithoutNotify(Mathf.Clamp(current, 1, texture.Sides));
                     side = m_sideSelector.value - 1;
                 }
 
-                m_sideTexture = texture;
-                if (side > 0)
+                // The original, because every edit session works on a new copy of it.
+                m_sideTexture = Session.OriginalAsset as TextureTemplate;
+                if (texture != null)
                 {
                     m_sideSource.Bind(texture, side);
                     source = m_sideSource;
@@ -323,46 +209,57 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_preview.Show(source);
         }
 
-        // A change of one field can change the shape of a grid (e.g. Sides, Cycles), also in another panel.
-        void OnSessionEdited()
+        protected override void OnEdited()
         {
-            foreach (var grid in m_grids)
-                grid.RebuildIfShapeChanged();
+            if (m_sideSource != null)
+            {
+                ShowPreview();
+                m_sideSource.Rebuild();
+            }
 
             m_bitmapField?.Refresh();
             m_paletteStrip?.Refresh();
         }
 
-        string LabelOf(PropertyInfo info) => m_labels != null && m_labels.TryGetValue(info.Name, out var label) ? label : info.Name;
-
-        VisualElement BuildField(PropertyInfo info)
+        protected override VisualElement BuildField(PropertyInfo info)
         {
             Type type = info.PropertyType;
-            if (type == typeof(bool)) return BuildToggle(info);
-            if (type == typeof(float)) return BuildNumberRow(info, isInteger: false);
-            if (type == typeof(int)) return BuildNumberRow(info, isInteger: true);
             if (type == typeof(string) && info.GetCustomAttribute<TemplatePaletteSourceAttribute>() != null)
                 return BuildPaletteSource(info);
-            if (type == typeof(string)) return BuildTextRow(info);
-            if (type.IsEnum) return BuildRow(info, new EnumField((Enum)Activator.CreateInstance(type)));
             if (type == typeof(List<PaletteRange>))
                 return BuildRanges(info);
             if (type == typeof(List<PaletteAnimation>))
                 return BuildAnimations(info);
-            if (typeof(IList).IsAssignableFrom(type) && info.GetCustomAttribute<TemplateGridAttribute>() != null)
-                return BuildGrid(info);
-            if (typeof(TemplateAsset).IsAssignableFrom(type))
-                return BuildReference(info);
             if (type == typeof(ActorTargetRef))
                 return BuildTarget(info);
-            return null;
+            return base.BuildField(info);
         }
 
-        static VisualElement BuildPlaceholderRow(string name)
+        protected override GridField CreateGridField(PropertyInfo info, PropertyGridAttribute grid)
+            => new TemplateGridField(info, grid, LabelOf(info), () => Session, () => IsRefreshing, CreateReferenceField);
+
+        protected override IAssetReferenceField CreateReferenceField(Type assetType)
+            => typeof(TemplateAsset).IsAssignableFrom(assetType)
+                ? (IAssetReferenceField)Activator.CreateInstance(typeof(TemplateReferenceField<>).MakeGenericType(assetType))
+                : null;
+
+        protected override void OnReferenceAdded(PropertyInfo info)
         {
-            var field = new TextField { value = "–", tooltip = "Not editable yet" };
-            field.SetEnabled(false);
-            return BuildLabeledRow(name, field);
+            if (info.PropertyType != typeof(TextureTemplate))
+                return;
+
+            var card = new NameTextureSlot();
+            card.SetOffsetSectionVisible(false);
+            card.SetCaption(LabelOf(info));
+            TextureReferenceDetailView.ShowInSlot(card, null);
+            m_cards[info.Name] = card;
+            m_referencePreviews.Add((info.Name, LabelOf(info), card));
+        }
+
+        protected override void OnReferenceShown(PropertyInfo info, NamedAsset value)
+        {
+            if (m_cards.TryGetValue(info.Name, out var card))
+                TextureReferenceDetailView.ShowInSlot(card, value as TextureTemplate);
         }
 
         /// <summary>Section with a texture card, as in the Manipulators, for every referenced Texture
@@ -412,269 +309,40 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 section.Add(row);
         }
 
-        static Label BuildNote(string text)
-        {
-            var note = new Label(text);
-            note.AddToClassList(AcknexManipulatorStyles.TemplateBarNote);
-            note.style.width = Length.Percent(100);
-            note.style.marginTop = 4;
-            note.style.whiteSpace = WhiteSpace.Normal;
-            return note;
-        }
-
-        VisualElement BuildClearAllButton()
-        {
-            var row = new VisualElement();
-            row.style.width = Length.Percent(100);
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.marginBottom = 4;
-
-            var button = new Button(ClearAllBools) { text = "Clear all" };
-            button.AddToClassList(AcknexManipulatorStyles.TemplateBarButton);
-            row.Add(button);
-            return row;
-        }
-
-        void ClearAllBools()
-        {
-            if (m_session == null || !m_session.IsEditing)
-                return;
-
-            bool changed = false;
-            foreach (var property in m_boolProperties)
-            {
-                if (!(bool)property.GetValue(m_session.Current))
-                    continue;
-
-                m_session.NotifyEditing();
-                property.SetValue(m_session.Current, false);
-                changed = true;
-            }
-
-            if (!changed)
-                return;
-
-            m_session.NotifyEdited();
-            Refresh();
-        }
-
-        VisualElement BuildGrid(PropertyInfo info)
-        {
-            var grid = new GridField(info, info.GetCustomAttribute<TemplateGridAttribute>(), LabelOf(info), () => m_session, () => m_refreshing);
-            m_grids.Add(grid);
-            m_refreshers.Add(grid.Refresh);
-            return grid;
-        }
-
         /// <summary>Palette source row: a PaletteSourceField.</summary>
         VisualElement BuildPaletteSource(PropertyInfo info)
         {
             var field = new PaletteSourceField();
-            field.ValueChanged += value =>
-            {
-                if (m_refreshing || m_session == null || !m_session.IsEditing)
-                    return;
-
-                m_session.NotifyEditing();
-                info.SetValue(m_session.Current, value);
-                m_session.NotifyEdited();
-            };
-
-            m_refreshers.Add(() => field.SetValue(ReadValue<string>(info)));
+            field.ValueChanged += value => Write(info, value);
+            AddRefresher(() => field.SetValue(ReadValue<string>(info)));
             return BuildLabeledRow(LabelOf(info), field);
         }
 
         /// <summary>Palette range list: a PaletteRangeField.</summary>
         VisualElement BuildRanges(PropertyInfo info)
         {
-            var field = new PaletteRangeField(info, LabelOf(info), () => m_session, () => m_refreshing);
+            var field = new PaletteRangeField(info, LabelOf(info), () => TemplateSession, () => IsRefreshing);
             m_rangeField = field;
-            m_refreshers.Add(field.Rebuild);
+            AddRefresher(field.Rebuild);
             return field;
         }
 
         /// <summary>Palette animation list: a PaletteAnimationField.</summary>
         VisualElement BuildAnimations(PropertyInfo info)
         {
-            var field = new PaletteAnimationField(info, LabelOf(info), () => m_session, () => m_refreshing);
+            var field = new PaletteAnimationField(info, LabelOf(info), () => TemplateSession, () => IsRefreshing);
             m_animationField = field;
-            m_refreshers.Add(field.Rebuild);
+            AddRefresher(field.Rebuild);
             return field;
-        }
-
-        /// <summary>Reference row: a TemplateReferenceField over the registry of the property's Template type.</summary>
-        VisualElement BuildReference(PropertyInfo info)
-        {
-            var field = (ITemplateReferenceField)Activator.CreateInstance(typeof(TemplateReferenceField<>).MakeGenericType(info.PropertyType));
-            NameTextureSlot card = null;
-            if (info.PropertyType == typeof(TextureTemplate))
-            {
-                card = new NameTextureSlot();
-                card.SetOffsetSectionVisible(false);
-                card.SetCaption(LabelOf(info));
-                TextureReferenceDetailView.ShowInSlot(card, null);
-                m_referencePreviews.Add((info.Name, LabelOf(info), card));
-            }
-
-            field.ValueChanged += value =>
-            {
-                if (m_refreshing || m_session == null || !m_session.IsEditing)
-                    return;
-
-                m_session.NotifyEditing();
-                info.SetValue(m_session.Current, value);
-                m_session.NotifyEdited();
-                if (card != null)
-                    TextureReferenceDetailView.ShowInSlot(card, value as TextureTemplate);
-            };
-
-            m_references.Add(field);
-            m_refreshers.Add(() =>
-            {
-                var value = (TemplateAsset)info.GetValue(m_session.Current);
-                field.SetValue(value);
-                if (card != null)
-                    TextureReferenceDetailView.ShowInSlot(card, value as TextureTemplate);
-            });
-            return BuildLabeledRow(LabelOf(info), (VisualElement)field);
         }
 
         /// <summary>Target row: an ActorTargetField, which replaces the whole Target on each change.</summary>
         VisualElement BuildTarget(PropertyInfo info)
         {
             var field = new ActorTargetField();
-            field.ValueChanged += value =>
-            {
-                if (m_refreshing || m_session == null || !m_session.IsEditing)
-                    return;
-
-                m_session.NotifyEditing();
-                info.SetValue(m_session.Current, value);
-                m_session.NotifyEdited();
-            };
-
-            m_refreshers.Add(() => field.SetValue((ActorTargetRef)info.GetValue(m_session.Current)));
+            field.ValueChanged += value => Write(info, value);
+            AddRefresher(() => field.SetValue(ReadValue<ActorTargetRef>(info)));
             return BuildLabeledRow(LabelOf(info), field);
-        }
-
-        VisualElement BuildToggle(PropertyInfo info)
-        {
-            var toggle = new Toggle { text = LabelOf(info) };
-            Wire(info, toggle);
-            return toggle;
-        }
-
-        VisualElement BuildRow<TValue>(PropertyInfo info, BaseField<TValue> field)
-        {
-            var row = BuildLabeledRow(LabelOf(info), field);
-            Wire(info, field);
-            return row;
-        }
-
-        static VisualElement BuildLabeledRow(string labelText, VisualElement field)
-        {
-            var row = new VisualElement();
-            row.AddToClassList("manip-field-row");
-
-            var label = new Label(labelText);
-            label.AddToClassList("manip-field-label");
-            row.Add(label);
-
-            field.style.flexGrow = 1;
-            row.Add(field);
-            return row;
-        }
-
-        /// <summary>Number row: a NumberStepperField. A float property's step is set through SetStep; an
-        /// int property always steps by 1 (see IntegerSteppers).</summary>
-        VisualElement BuildNumberRow(PropertyInfo info, bool isInteger)
-        {
-            if (isInteger && m_plainIntegers)
-                return BuildRow(info, new IntegerField());
-
-            var stepper = new NumberStepperField();
-            if (isInteger)
-            {
-                stepper.Step = 1f;
-                m_integerSteppers.Add(stepper);
-            }
-            else
-            {
-                m_floatSteppers.Add(stepper);
-            }
-
-            stepper.ValueChanged += value =>
-            {
-                if (m_refreshing || m_session == null || !m_session.IsEditing)
-                    return;
-
-                m_session.NotifyEditing();
-                info.SetValue(m_session.Current, isInteger ? Mathf.RoundToInt(value) : (object)value);
-                m_session.NotifyEdited();
-
-                // The Template may have corrected the value (e.g. a minimum); show what it holds.
-                float actual = Convert.ToSingle(info.GetValue(m_session.Current));
-                if (!Mathf.Approximately(actual, value))
-                {
-                    m_refreshing = true;
-                    stepper.Value = actual;
-                    m_refreshing = false;
-                }
-            };
-
-            m_refreshers.Add(() => stepper.Value = Convert.ToSingle(info.GetValue(m_session.Current)));
-            return BuildLabeledRow(LabelOf(info), stepper);
-        }
-
-        /// <summary>Text row: input is run through NameSanitizer on every change, except for a property marked
-        /// with TemplateFileAttribute, which keeps the text as typed.</summary>
-        VisualElement BuildTextRow(PropertyInfo info)
-        {
-            bool isFile = info.GetCustomAttribute<TemplateFileAttribute>() != null;
-            var field = new TextField();
-            field.RegisterValueChangedCallback(evt =>
-            {
-                string sanitized = isFile ? evt.newValue : NameSanitizer.Sanitize(evt.newValue);
-                if (sanitized != evt.newValue)
-                    field.SetValueWithoutNotify(sanitized);
-
-                if (m_session == null || !m_session.IsEditing)
-                    return;
-
-                if (sanitized == ReadValue<string>(info))
-                    return;
-
-                m_session.NotifyEditing();
-                info.SetValue(m_session.Current, sanitized);
-                m_session.NotifyEdited();
-            });
-
-            m_refreshers.Add(() => field.SetValueWithoutNotify(ReadValue<string>(info)));
-            return BuildLabeledRow(LabelOf(info), field);
-        }
-
-        void Wire<TValue>(PropertyInfo info, BaseField<TValue> field)
-        {
-            field.RegisterValueChangedCallback(evt =>
-            {
-                if (m_session == null || !m_session.IsEditing)
-                    return;
-
-                m_session.NotifyEditing();
-                info.SetValue(m_session.Current, evt.newValue);
-                m_session.NotifyEdited();
-            });
-
-            m_refreshers.Add(() => field.SetValueWithoutNotify(ReadValue<TValue>(info)));
-        }
-
-        TValue ReadValue<TValue>(PropertyInfo info)
-        {
-            object value = info.GetValue(m_session.Current);
-            if (value == null)
-                return typeof(TValue) == typeof(string) ? (TValue)(object)string.Empty : default;
-
-            return (TValue)value;
         }
     }
 }

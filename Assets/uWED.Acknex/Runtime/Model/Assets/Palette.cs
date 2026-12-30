@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using uWED.Acknex.Runtime.Model.Templates;
+using uWED.Runtime.Editing;
 
 namespace uWED.Acknex.Runtime.Model.Assets
 {
@@ -22,10 +23,10 @@ namespace uWED.Acknex.Runtime.Model.Assets
         public bool Active { get => m_active; set => m_active = value; }
 
         /// <summary>Palette source file.</summary>
-        [TemplateFile]
+        [PropertyFile]
         public string Palfile { get => m_palfile; set => m_palfile = value; }
         /// <summary>Graphics file whose colors the animation takes.</summary>
-        [TemplateFile]
+        [PropertyFile]
         public string Anifile { get => m_anifile; set => m_anifile = value; }
         /// <summary>Position of the palette in the palette animation; 0 leaves it out.</summary>
         public int Cycle { get => m_cycle; set => m_cycle = value; }

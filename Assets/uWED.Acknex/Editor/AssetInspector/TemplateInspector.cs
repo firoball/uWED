@@ -9,6 +9,7 @@ using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Acknex.Runtime.UI.TemplateEditor;
 using uWED.Editor.Bootstrap;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Editor.AssetInspector
 {
@@ -45,7 +46,7 @@ namespace uWED.Acknex.Editor.AssetInspector
 
         /// <summary>The registry of the inspected Template's type, or null if there is none. Edits are
         /// reported to it, and its changes reload the fields.</summary>
-        protected virtual ITemplateRegistry Registry => null;
+        protected virtual INamedAssetRegistry Registry => null;
 
         /// <summary>The property groups to show, in display order.</summary>
         protected abstract IReadOnlyList<TemplatePropertyGroup> Groups { get; }
@@ -224,7 +225,7 @@ namespace uWED.Acknex.Editor.AssetInspector
             Undo.undoRedoPerformed += OnUndoRedo;
             var registry = Registry;
             if (registry != null)
-                registry.TemplateChanged += OnTemplateChanged;
+                registry.AssetChanged += OnAssetChanged;
         }
 
         void Unsubscribe()
@@ -232,7 +233,7 @@ namespace uWED.Acknex.Editor.AssetInspector
             Undo.undoRedoPerformed -= OnUndoRedo;
             var registry = Registry;
             if (registry != null)
-                registry.TemplateChanged -= OnTemplateChanged;
+                registry.AssetChanged -= OnAssetChanged;
         }
 
         void OnUndoRedo()
@@ -241,7 +242,7 @@ namespace uWED.Acknex.Editor.AssetInspector
             Notify((TemplateAsset)target);
         }
 
-        void OnTemplateChanged(TemplateAsset changed)
+        void OnAssetChanged(NamedAsset changed)
         {
             if (!m_notifying && changed == target)
                 RefreshPanels();

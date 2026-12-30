@@ -73,6 +73,8 @@ Adding properties and tabs: [SegmentManipulator extension](../Runtime/UI/Manipul
 
 ## Reusable controls
 
+Interfaces and samples of all controls: [controls reference](Controls.md). The ones Manipulators use most:
+
 | Class | Use |
 |---|---|
 | `NumberStepperField` | number field with `[-][+]` buttons, snapped to the shared step |

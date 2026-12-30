@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Model.Templates;
@@ -15,15 +14,11 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
     /// </summary>
     public static class TextureReferenceDetailView
     {
-        const string EmptyLabelClass = "manip-texture-preview-label";
-
-        static readonly ConditionalWeakTable<VisualElement, TextureDisplayBinding> s_slotBindings = new();
-
         /// <summary>Square image box of texture, sized to size pixels; it shows "No preview" for a null
         /// texture or one without an image.</summary>
         public static VisualElement BuildThumbnail(TextureTemplate texture, float size = 64)
         {
-            var view = new TemplateTextureView(size);
+            var view = new TextureSourceView(size);
             view.Show(texture);
             return view;
         }
@@ -67,14 +62,7 @@ namespace uWED.Acknex.Runtime.UI.Manipulator
         /// texture shows the slot's empty state.</summary>
         public static void ShowInSlot(NameTextureSlot slot, TextureTemplate texture)
         {
-            if (!s_slotBindings.TryGetValue(slot.TexturePreview, out var binding))
-            {
-                var emptyLabel = slot.TexturePreview.Q<Label>(className: EmptyLabelClass);
-                binding = new TextureDisplayBinding(slot.TexturePreview, emptyLabel);
-                s_slotBindings.Add(slot.TexturePreview, binding);
-            }
-
-            binding.Show(texture);
+            slot.Card.Show(texture);
             slot.TextureNameValue.text = texture != null ? texture.Name : "-";
             slot.ScaleValue.text = texture != null
                 ? $"Scale X/Y: {texture.Scale_x:0.###} / {texture.Scale_y:0.###}"

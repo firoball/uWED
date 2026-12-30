@@ -102,7 +102,8 @@ selection by overriding `OnTypeChanged(int newTypeId)`.
 Opens a modal window for the extension's reusable property sets. `TemplateTypes` lists the display names in
 menu order; `Create` builds an `ITemplateWindow` (an `Element` to add to the dialog container and
 `Open(IMapUsageProvider usage, int typeIndex)`). Requires `IMapUsageProvider`, which `UwedBootstrap`
-registers. The toolbar entry appears only if both services exist.
+registers. The toolbar entry appears only if both services exist. For a window over named assets use
+`AssetWindow`, see [Controls: assets](ControlsAssets.md).
 
 ## Info panel and drawing services
 

@@ -9,6 +9,9 @@
 - Bitmap pipeline: sheets, region selection, font layouts, Ovly resolution preview, palettes
 - Textures: sides and cycles grid, per-side Mirror, side selector, Sky panorama, animated previews
 - Acknex manipulators using template tabs; info panel badges and slot captions
+- Generic controls moved into uWED: bitmap decoding and region editing, texture display and animation, edit sessions and tabs, named assets and asset window, property panel and grid
+- Texture preview shows unsaved edits
+- Controls reference in the developer docs
 
 ## In progress / open
 
@@ -17,6 +20,7 @@
 - Remaining `EditorPrefs` calls behind `Platform/` interfaces
 - Grouped-by-file Bmap/Ovly list and per-sheet region overview
 - Flic and Model texture previews; offsets in previews
+- Truecolor images (decoding is 8-bit only)
 - Creating assets from selected files, file picker
 
 ## Shelved
@@ -26,3 +30,5 @@
 - Scope-aware storage
 - Instance-level skills, per-segment `Position`
 - Typed accessors replacing reflection in the template editor
+- Remembering view settings (grid, preview side) per asset
+- Play once, random timing and frame offsets in the animation player

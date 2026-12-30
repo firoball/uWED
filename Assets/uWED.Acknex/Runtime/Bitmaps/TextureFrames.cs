@@ -2,13 +2,15 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using uWED.Acknex.Runtime.Model.Templates;
+using uWED.Runtime.Bitmaps;
+using uWED.Runtime.UI.Textures;
 
 namespace uWED.Acknex.Runtime.Bitmaps
 {
     /// <summary>
     /// Creates the frames of a Texture from its Bmaps: one image per cycle for one side, or for a Sky
-    /// Texture one panorama per cycle with all sides side by side. The caller owns the images and releases
-    /// them with BitmapSheets.Release. Raises Invalidated when frames built earlier are out of date.
+    /// Texture one panorama per cycle with all sides side by side. A frame lasts as long as the Delay of
+    /// its cycle. The caller owns the images and releases them with SourceImages.Release. Raises Invalidated when frames built earlier are out of date.
     /// </summary>
     public static class TextureFrames
     {
@@ -18,9 +20,9 @@ namespace uWED.Acknex.Runtime.Bitmaps
         internal static void RaiseInvalidated() => Invalidated?.Invoke();
 
         /// <summary>Creates the frames of texture for side (ignored for a Sky Texture).</summary>
-        public static List<Texture2D> Create(TextureTemplate texture, int side)
+        public static List<TextureFrame> Create(TextureTemplate texture, int side)
         {
-            var frames = new List<Texture2D>();
+            var frames = new List<TextureFrame>();
             if (texture.Bmaps == null)
                 return frames;
 
@@ -29,8 +31,11 @@ namespace uWED.Acknex.Runtime.Bitmaps
             for (int cycle = 0; cycle < texture.Cycles; cycle++)
             {
                 var image = texture.Sky ? CreatePanorama(texture, cycle, sides) : CreateSide(texture, side, cycle);
-                if (image != null)
-                    frames.Add(image);
+                if (image == null)
+                    continue;
+
+                int frameCycle = cycle;
+                frames.Add(new TextureFrame(image, () => texture.FrameSeconds(frameCycle)));
             }
 
             return frames;
@@ -61,27 +66,11 @@ namespace uWED.Acknex.Runtime.Bitmaps
             if (parts.Count == 0)
                 return null;
 
-            int width = 0;
-            int height = 0;
+            var panorama = SourceImages.SideBySide(parts);
             foreach (var part in parts)
-            {
-                width += part.width;
-                height = Mathf.Max(height, part.height);
-            }
+                SourceImages.Release(part);
 
-            var pixels = new Color32[width * height];
-            int x = 0;
-            foreach (var part in parts)
-            {
-                var source = part.GetPixels32();
-                for (int y = 0; y < part.height; y++)
-                    Array.Copy(source, y * part.width, pixels, y * width + x, part.width);
-
-                x += part.width;
-                BitmapSheets.Release(part);
-            }
-
-            return BitmapSheets.Build(width, height, pixels);
+            return panorama;
         }
     }
 }

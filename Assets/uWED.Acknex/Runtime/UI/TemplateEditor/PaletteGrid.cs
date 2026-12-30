@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using uWED.Acknex.Runtime.Bitmaps;
+using uWED.Runtime.Bitmaps;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
@@ -54,17 +55,17 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_overlay.RegisterCallback<PointerUpEvent>(OnPointerUp);
             m_overlay.RegisterCallback<PointerCaptureOutEvent>(_ => { m_dragging = false; m_overlay.MarkDirtyRepaint(); });
 
-            RegisterCallback<DetachFromPanelEvent>(_ => Clear());
+            RegisterCallback<DetachFromPanelEvent>(_ => ReleaseTexture());
         }
 
-        /// <summary>Shows the colors of palette (BitmapSheet.PaletteSize bytes); null shows nothing.</summary>
+        /// <summary>Shows the colors of palette (IndexedImage.PaletteSize bytes); null shows nothing.</summary>
         public void SetColors(byte[] palette)
         {
-            Clear();
+            ReleaseTexture();
             if (palette == null)
                 return;
 
-            m_texture = BitmapSheets.CreatePaletteTexture(palette);
+            m_texture = AcknexPalettes.CreatePaletteTexture(palette);
             m_image.image = m_texture;
         }
 
@@ -79,13 +80,13 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_overlay.MarkDirtyRepaint();
         }
 
-        void Clear()
+        void ReleaseTexture()
         {
             if (m_texture == null)
                 return;
 
             m_image.image = null;
-            BitmapSheets.Release(m_texture);
+            SourceImages.Release(m_texture);
             m_texture = null;
         }
 

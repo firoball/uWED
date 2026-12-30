@@ -1,6 +1,8 @@
+using System;
 using UnityEditor;
 using uWED.Editor.Platform;
 using uWED.Runtime.Platform;
+using uWED.Runtime.UI.Textures;
 
 namespace uWED.Editor.Bootstrap
 {
@@ -16,7 +18,15 @@ namespace uWED.Editor.Bootstrap
     {
         static EditorBootstrap()
         {
+            TextureAnimationClock.PumpStarter = StartAnimationPump;
             EnsureInitialized();
+        }
+
+        static Action StartAnimationPump(Action tick)
+        {
+            EditorApplication.CallbackFunction callback = tick.Invoke;
+            EditorApplication.update += callback;
+            return () => EditorApplication.update -= callback;
         }
 
         /// <summary>

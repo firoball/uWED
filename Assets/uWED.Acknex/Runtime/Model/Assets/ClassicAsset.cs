@@ -1,5 +1,6 @@
 using UnityEngine;
 using uWED.Acknex.Runtime.Model.Templates;
+using uWED.Runtime.Editing;
 
 namespace uWED.Acknex.Runtime.Model.Assets
 {
@@ -14,7 +15,7 @@ namespace uWED.Acknex.Runtime.Model.Assets
         [SerializeField] string m_file;
 
         /// <summary>Source file path/reference this asset is imported from.</summary>
-        [TemplateFile]
+        [PropertyFile]
         public string File { get => m_file; set => m_file = value; }
     }
 }

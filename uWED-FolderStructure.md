@@ -12,12 +12,13 @@ ext/
 
 - **`Runtime/`** — must not reference `UnityEditor`. Everything that isn't inherently editor-only lives here, including things that only run inside the Unity Editor today but could plausibly run standalone later.
 - **`Editor/`** — anything using `UnityEditor` APIs. Unity requires editor-only code to live under a top-level `Editor/` folder, which is the one exception to keeping things under `Runtime/`.
-- **`ext/`** — vendored third-party code (e.g. `GenericComboBoxField/`, `Triangulator/`, `WDL2CS/`, `WMPio/`). No uWED-specific logic goes here.
+- **`ext/`** — vendored third-party code (git submodules: `BmArrayLoader/`, `GenericComboBoxField/`, `MenuButton/`, `Triangulator/`, `WDL2CS/`, `WMPio/`). No uWED-specific logic goes here.
 
 ## Inside `Runtime/`
 
 ```
 Runtime/
+├── Bitmaps/
 ├── Bootstrap/
 │   └── Resources/
 ├── Core/
@@ -30,12 +31,15 @@ Runtime/
 │   ├── Model/
 │   ├── Modes/
 │   └── Utilities/
+├── Editing/
 ├── Formats/
 │   └── Wmp/
 ├── Platform/
 │   └── Standalone/
+├── Registry/
 └── UI/
     ├── Binder/
+    ├── Editing/
     ├── EventBus/
     ├── Help/
     │   └── Resources/
@@ -43,14 +47,18 @@ Runtime/
     │   └── Resources/
     ├── Manipulator/
     │   └── Resources/
+    ├── Textures/
     └── View2D/
 ```
 
+- **`Bitmaps/`** — 8-bit image decoding, asset file lookup and the cutout cache.
+- **`Editing/`** — edit sessions and the property attributes read by the property panel.
+- **`Registry/`** — named assets, their registry and storage interfaces.
 - **`Bootstrap/`** — shared, UnityEditor-independent startup/wiring, used by both the Editor entry point and (eventually) a standalone entry point. Its `.uxml`/`.uss` live in `Resources/`.
 - **`Core/`** — the domain model and logic. `Map/Model/` holds the data types themselves, `Map/IO/` how they're read/written, `Map/Container/` and `Map/Support/` the aggregate/contour/mesh support around them, `Modes/` and `Drawers/` the per-object-type editing/rendering, `Utilities/` shared geometry helpers.
 - **`Formats/`** — one subfolder per map format, each holding its loader/writer pair (e.g. `Wmp/`). Lives under `Runtime/` rather than top-level to avoid an asmdef circular dependency.
 - **`Platform/`** — the interfaces that abstract over anything that differs between the Unity Editor and a standalone build (file dialogs, prefs, defaults, ...), with `Standalone/` for their non-Editor implementations.
-- **`UI/`** — the editor UI itself, built with UI Toolkit and free of UnityEditor dependencies. `EventBus/` for cross-cutting notifications, `Binder/` wires UI to domain/platform services, `Inspector/` is the object detail/preview panels, `Manipulator/` the per-object-type edit popups plus shared building blocks, `View2D/` the 2D viewport, `Help/` in-app help. Each UI subfolder that needs UXML/USS keeps them in its own `Resources/`.
+- **`UI/`** — the editor UI itself, built with UI Toolkit and free of UnityEditor dependencies. `EventBus/` for cross-cutting notifications, `Binder/` wires UI to domain/platform services, `Inspector/` is the object detail/preview panels, `Manipulator/` the per-object-type edit popups plus shared building blocks, `View2D/` the 2D viewport, `Editing/` the property panel, grid, reference field, edit bar and tabs and the asset window, `Textures/` texture and bitmap region controls, `Help/` in-app help. Each UI subfolder that needs UXML/USS keeps them in its own `Resources/`.
 
 Plus `uWED.Runtime.asmdef` at the root of `Runtime/`.
 
@@ -104,8 +112,8 @@ uWED.Acknex/
 - **`Runtime/Model/Templates/`** — the Texture/Wall/Thing/Actor/Region/Skill property templates (shared "type" definitions).
 - **`Runtime/Registry/`** — template and asset registries, storage interfaces, name/target resolvers.
 - **`Runtime/Script/`** — WDL script import (loader, importer, property maps, import session and messages).
-- **`Runtime/Bitmaps/`** — bitmap sheets, cutouts, texture frames, side sources and the animation clock.
-- **`Runtime/UI/TemplateEditor/`** — template property panel, grid/reference/bitmap/palette fields, template window.
+- **`Runtime/Bitmaps/`** — palettes, cutouts, texture frames and side sources.
+- **`Runtime/UI/TemplateEditor/`** — template property panel, grid/reference/bitmap/palette fields, template panes and layouts.
 - **`Runtime/UI/Manipulator/`** — Acknex manipulators and providers, template tabs, list rows.
 - **`Runtime/UI/Inspector/`** — Acknex name, color and texture-info providers for the info panel.
 - **`Editor/AssetInspector/`, `Editor/AssetMenu/`** — asset inspectors and menu entries.

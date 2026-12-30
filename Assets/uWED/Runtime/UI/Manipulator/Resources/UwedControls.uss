@@ -1,0 +1,338 @@
+/* Look of the reusable controls, in Manipulator windows and in documents built with UI Builder. */
+
+.manip-section-title {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: rgb(200, 200, 200);
+    margin-top: 12px;
+    margin-bottom: 4px;
+}
+
+/* ---------------- Number stepper widget ---------------- */
+
+.stepper-row {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.stepper-btn {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    margin: 0 2px;
+    border-radius: 3px;
+    background-color: rgb(65, 65, 65);
+    color: rgb(220, 220, 220);
+    -unity-text-align: middle-center;
+    border-width: 0;
+}
+
+.stepper-btn:hover {
+    background-color: rgb(85, 85, 85);
+}
+
+.stepper-btn:disabled:hover {
+    background-color: rgb(65, 65, 65);
+}
+
+.stepper-field {
+    width: 80px;
+}
+
+/* ---------------- Vector2 stepper (e.g. Segment offset) ---------------- */
+
+.vector2-stepper-row {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.vector2-stepper-axis-label {
+    color: rgb(160, 160, 160);
+    font-size: 10px;
+    margin-right: 2px;
+    margin-left: 6px;
+}
+
+.vector2-stepper-axis-label-first {
+    margin-left: 0;
+}
+
+.vector2-stepper-axis {
+    flex-grow: 0;
+}
+
+/* ---------------- Texture card ---------------- */
+
+.manip-texture-card {
+    flex-direction: column;
+    margin-bottom: 10px;
+}
+
+.manip-texture-preview {
+    width: 96px;
+    height: 96px;
+    background-color: rgb(30, 30, 30);
+    border-width: 1px;
+    border-color: rgb(70, 70, 70);
+    border-radius: 4px;
+    margin-bottom: 6px;
+    align-items: center;
+    justify-content: center;
+}
+
+.manip-texture-preview-label {
+    color: rgb(90, 90, 90);
+    font-size: 10px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.manip-texture-hint-overlay {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 1px 4px;
+    background-color: rgba(20, 20, 20, 0.75);
+    color: rgb(200, 200, 200);
+    font-size: 10px;
+}
+
+.manip-texture-name-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+}
+
+.manip-texture-info-label {
+    color: rgb(170, 170, 170);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+/* ---------------- Name/Texture slots ---------------- */
+
+.manip-slots-row {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.manip-slot {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.manip-slot.hidden {
+    display: none;
+}
+
+.manip-slot-first {
+    margin-right: 16px;
+}
+
+/* ---------------- Confirm overlay ---------------- */
+
+.manip-confirm {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.manip-confirm-box {
+    width: 70%;
+    max-width: 420px;
+    padding: 12px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: rgb(90, 90, 90);
+    background-color: rgb(50, 50, 50);
+}
+
+.manip-confirm-box > Label {
+    white-space: normal;
+}
+
+.manip-confirm-buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+/* ---------------- Shared edit bar ---------------- */
+
+.manip-edit-bar {
+    background-color: rgb(38, 38, 38);
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-top: 6px;
+    margin-bottom: 8px;
+}
+
+.manip-edit-bar-header {
+    flex-direction: row;
+    align-items: center;
+}
+
+.manip-edit-bar-title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: rgb(220, 220, 220);
+    -unity-font-style: bold;
+}
+
+.manip-edit-bar-note {
+    color: rgb(150, 150, 150);
+    font-size: 11px;
+}
+
+.manip-edit-bar-note--empty {
+    display: none;
+}
+
+.manip-edit-bar-buttons {
+    flex-direction: row;
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+.manip-edit-bar-button {
+    height: 18px;
+    padding: 0 8px;
+    margin: 0 0 0 6px;
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: transparent;
+    background-color: rgb(65, 65, 65);
+    color: rgb(220, 220, 220);
+}
+
+.manip-edit-bar-button:hover {
+    background-color: rgb(85, 85, 85);
+}
+
+/* ---------------- Asset window ---------------- */
+
+.manip-panel.manip-asset-window {
+    width: 90%;
+    max-width: 960px;
+}
+
+.manip-asset-window-split {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.manip-asset-window-pane {
+    padding: 4px 6px;
+    min-width: 240px;
+}
+
+.manip-asset-browser-bar {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+}
+
+.manip-asset-browser-button {
+    height: 20px;
+    margin: 0 0 0 4px;
+    padding: 0 8px;
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: rgb(35, 35, 35);
+    background-color: rgb(60, 60, 60);
+    color: rgb(210, 210, 210);
+}
+
+.manip-asset-browser-button:hover {
+    background-color: rgb(75, 75, 75);
+}
+
+.manip-asset-browser-button:disabled {
+    background-color: rgb(50, 50, 50);
+    color: rgb(120, 120, 120);
+}
+
+.manip-asset-note {
+    color: rgb(150, 150, 150);
+    font-size: 11px;
+}
+
+.manip-asset-button {
+    height: 18px;
+    padding: 0 8px;
+    margin: 0 0 0 6px;
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: transparent;
+    background-color: rgb(65, 65, 65);
+    color: rgb(220, 220, 220);
+}
+
+.manip-asset-button:hover {
+    background-color: rgb(85, 85, 85);
+}
+
+.manip-asset-title {
+    font-size: 13px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.manip-asset-window .manip-edit-bar-buttons,
+.manip-asset-window .manip-edit-bar > .manip-edit-bar-note {
+    display: none;
+}
+
+.manip-asset-detail > .manip-asset-note {
+    margin-bottom: 10px;
+}
+
+.manip-asset-field-row {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin: 4px 0;
+}
+
+.manip-asset-row-unused {
+    opacity: 0.45;
+}
+
+.manip-asset-window-status {
+    flex-shrink: 0;
+    margin-top: 6px;
+    min-height: 14px;
+    color: rgb(150, 150, 150);
+    font-size: 11px;
+}
+
+/* Disabled buttons keep their resting look on hover. */
+.manip-asset-window .manip-asset-button:disabled:hover {
+    background-color: rgb(65, 65, 65);
+}
+
+.manip-asset-window .manip-asset-browser-button:disabled:hover {
+    background-color: rgb(50, 50, 50);
+}
+
+.manip-asset-window .manip-footer-button:disabled:hover {
+    background-color: rgb(65, 65, 65);
+}
+
+.manip-asset-window .manip-ok-button:disabled:hover {
+    background-color: rgb(70, 110, 70);
+}

@@ -1,22 +1,25 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Manipulator;
 
-namespace uWED.Acknex.Runtime.UI.TemplateEditor
+namespace uWED.Runtime.UI.Editing
 {
     /// <summary>
-    /// Overlay window for browsing, editing, creating, renaming and deleting the Acknex Templates of one
-    /// type, opened from the uWED toolbar's Templates menu. The Templates no instance in the open map uses
-    /// are greyed out in the browser. The map can't change while the window is open, so the usage counts
-    /// are read once on Open. Edits are applied or discarded with the footer buttons; leaving a Template,
-    /// creating one or closing the window with pending edits asks first.
+    /// Overlay window for browsing, editing, creating, renaming and deleting the assets of one type. Each
+    /// type is an IAssetPane; the window shows the list and the editor of the opened one side by side.
+    /// The map can't change while the window is open. Edits are applied or discarded with the footer
+    /// buttons; leaving an asset, creating one or closing the window with pending edits asks first.
     /// </summary>
-    internal class TemplateWindow : VisualElement, ITemplateWindow
+    public class AssetWindow : VisualElement, ITemplateWindow
     {
+        const string PanelClass = "manip-asset-window";
+        const string SplitClass = "manip-asset-window-split";
+        const string PaneClass = "manip-asset-window-pane";
+        const string StatusClass = "manip-asset-window-status";
+
         readonly IManipulatorSettings m_settings;
-        readonly IReadOnlyList<ITemplateTypePane> m_panes;
+        readonly IReadOnlyList<IAssetPane> m_panes;
         readonly VisualElement m_root;
         readonly Label m_typeLabel;
         readonly VisualElement m_listHost;
@@ -30,24 +33,24 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         readonly Button m_closeButton;
         readonly Button m_applyButton;
         readonly Button m_discardButton;
-        readonly VisualElement m_prompt;
-        readonly Label m_promptMessage;
-        readonly VisualElement m_promptButtons;
+        readonly ConfirmOverlay m_prompt;
 
-        VisualElement m_focusBeforePrompt;
+        readonly string m_title;
 
-        ITemplateTypePane m_activePane;
+        IAssetPane m_activePane;
 
         /// <inheritdoc/>
         public VisualElement Element => this;
 
         /// <summary>Builds the window from the shared Manipulator scaffold baseUxml. panes are indexed by
-        /// the type index passed to Open.</summary>
-        public TemplateWindow(VisualTreeAsset baseUxml, IManipulatorSettings settings, IReadOnlyList<ITemplateTypePane> panes)
+        /// the type index passed to Open. title heads the window, itemNoun names an asset in tooltips.</summary>
+        public AssetWindow(VisualTreeAsset baseUxml, IManipulatorSettings settings, IReadOnlyList<IAssetPane> panes,
+            string title = "Asset Manager", string itemNoun = "asset")
         {
+            m_title = title;
             m_settings = settings;
             m_panes = panes;
-            AcknexManipulatorStyles.ApplyTo(this);
+            UwedControlStyles.ApplyTo(this);
             this.StretchToParentSize();
             pickingMode = PickingMode.Ignore;
 
@@ -62,7 +65,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_root.tabIndex = -1;
 
             m_panel = instance.Q<VisualElement>("ManipulatorPanel");
-            m_panel.AddToClassList(AcknexManipulatorStyles.TemplateWindowPanel);
+            m_panel.AddToClassList(PanelClass);
             m_typeLabel = instance.Q<Label>("manip-type-label");
 
             m_closeButton = instance.Q<Button>("manip-close-button");
@@ -78,7 +81,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                     pane.SetStep(evt.newValue);
             });
 
-            // Templates have no angle fields.
+            // Assets have no angle fields.
             var angleStepField = instance.Q<FloatField>("manip-angle-step");
             var angleStepLabel = angleStepField.parent[angleStepField.parent.IndexOf(angleStepField) - 1];
             angleStepLabel.RemoveFromHierarchy();
@@ -88,7 +91,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_footer = instance.Q<VisualElement>("manip-footer");
             m_applyButton = instance.Q<Button>("manip-ok-button");
             m_applyButton.text = "Apply";
-            m_applyButton.tooltip = "Apply the changes to the Template";
+            m_applyButton.tooltip = $"Apply the changes to the {itemNoun}";
             m_applyButton.clicked += () => m_activePane?.Apply();
 
             m_discardButton = instance.Q<Button>("manip-cancel-button");
@@ -102,26 +105,17 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_footer.Add(closeFooterButton);
 
             m_status = new Label();
-            m_status.AddToClassList(AcknexManipulatorStyles.TemplateWindowStatus);
+            m_status.AddToClassList(StatusClass);
             m_footer.parent.Insert(m_footer.parent.IndexOf(m_footer), m_status);
 
-            m_prompt = new VisualElement();
-            m_prompt.AddToClassList(AcknexManipulatorStyles.TemplateConfirm);
-            m_prompt.style.display = DisplayStyle.None;
-            var promptBox = new VisualElement();
-            promptBox.AddToClassList(AcknexManipulatorStyles.TemplateConfirmBox);
-            m_promptMessage = new Label();
-            promptBox.Add(m_promptMessage);
-            m_promptButtons = new VisualElement();
-            m_promptButtons.AddToClassList(AcknexManipulatorStyles.TemplateConfirmButtons);
-            promptBox.Add(m_promptButtons);
-            m_prompt.Add(promptBox);
+            m_prompt = new ConfirmOverlay { FallbackFocus = m_root };
+            m_prompt.Closed += UpdateFooter;
             m_panel.Add(m_prompt);
 
             foreach (var pane in panes)
             {
                 pane.StatusChanged += message => m_status.text = message;
-                pane.PromptRequested += ShowPrompt;
+                pane.PromptRequested += m_prompt.Show;
                 pane.DirtyChanged += () =>
                 {
                     if (pane == m_activePane)
@@ -133,18 +127,19 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_detailHost = new VisualElement { style = { flexGrow = 1, minHeight = 0 } };
 
             var left = new VisualElement();
-            left.AddToClassList(AcknexManipulatorStyles.TemplateWindowPane);
+            left.AddToClassList(PaneClass);
             left.Add(m_listHost);
 
             var right = new VisualElement();
-            right.AddToClassList(AcknexManipulatorStyles.TemplateWindowPane);
+            right.AddToClassList(PaneClass);
             right.Add(m_detailHost);
 
             var split = new TwoPaneSplitView(0, 300, TwoPaneSplitViewOrientation.Horizontal);
-            split.AddToClassList(AcknexManipulatorStyles.TemplateWindowSplit);
+            split.AddToClassList(SplitClass);
             split.Add(left);
             split.Add(right);
             m_split = split;
+            m_prompt.Block(m_split, m_footer, m_closeButton);
 
             var tabView = instance.Q<TabView>("manip-tabview");
             tabView.parent.Insert(tabView.parent.IndexOf(tabView), split);
@@ -155,8 +150,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 if (evt.keyCode != KeyCode.Escape)
                     return;
 
-                if (m_prompt.style.display == DisplayStyle.Flex)
-                    HidePrompt();
+                if (m_prompt.IsOpen)
+                    m_prompt.Close();
                 else
                     RequestClose();
                 evt.StopPropagation();
@@ -171,10 +166,10 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         public void Open(IMapUsageProvider usage, int typeIndex)
         {
             m_activePane?.Close();
-            HidePrompt();
+            m_prompt.Close();
             m_activePane = m_panes[typeIndex];
 
-            m_typeLabel.text = "Template Manager";
+            m_typeLabel.text = m_title;
             m_status.text = string.Empty;
             m_linearStepField.SetValueWithoutNotify(m_settings.LinearStep);
             m_listHost.Clear();
@@ -184,7 +179,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
             m_root.style.display = DisplayStyle.Flex;
             m_activePane.HostStepBar(m_stepBar);
-            m_activePane.Open(m_activePane.ReadCounts(usage), m_settings.LinearStep);
+            m_activePane.Open(usage, m_settings.LinearStep);
 
             FocusTrap.ExcludeScrollbars(m_root);
             ExcludeSplitHandle();
@@ -202,7 +197,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
 
         void CloseNow()
         {
-            HidePrompt();
+            m_prompt.Close();
             m_activePane?.Close();
             m_activePane = null;
             m_root.style.display = DisplayStyle.None;
@@ -223,48 +218,6 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_split.Query<VisualElement>().Where(element => element.ClassListContains("unity-two-pane-split-view__dragline-anchor")
                     || element.ClassListContains("unity-two-pane-split-view__dragline"))
                 .ForEach(element => element.focusable = false);
-        }
-
-        void ShowPrompt(string message, IReadOnlyList<PromptOption> options)
-        {
-            m_focusBeforePrompt = m_root.panel?.focusController.focusedElement as VisualElement;
-
-            m_promptMessage.text = message;
-            m_promptButtons.Clear();
-            foreach (var option in options)
-            {
-                var chosen = option;
-                var button = new Button(() =>
-                {
-                    HidePrompt();
-                    chosen.OnChosen?.Invoke();
-                }) { text = option.Label };
-                m_promptButtons.Add(button);
-            }
-
-            m_prompt.style.display = DisplayStyle.Flex;
-            m_split.SetEnabled(false);
-            m_footer.SetEnabled(false);
-            m_closeButton.SetEnabled(false);
-            m_promptButtons[0].Focus();
-        }
-
-        void HidePrompt()
-        {
-            if (m_prompt.style.display != DisplayStyle.Flex)
-                return;
-
-            m_prompt.style.display = DisplayStyle.None;
-            m_split.SetEnabled(true);
-            m_footer.SetEnabled(true);
-            m_closeButton.SetEnabled(true);
-            UpdateFooter();
-
-            if (m_focusBeforePrompt != null && m_focusBeforePrompt.canGrabFocus)
-                m_focusBeforePrompt.Focus();
-            else
-                m_root.Focus();
-            m_focusBeforePrompt = null;
         }
     }
 }

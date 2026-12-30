@@ -1,10 +1,10 @@
-namespace uWED.Acknex.Runtime.Registry
+namespace uWED.Runtime.Registry
 {
     /// <summary>
     /// Optional performance hook for an IAssetStorageService backend that can batch a run of Create/Clone
     /// calls more cheaply than paying each one's per-operation cost individually (the Editor backend defers
     /// AssetDatabase's import/save to once per batch instead of once per call). A caller doing many such
-    /// calls in a row (see TemplateRegistry.BeginBatch/EndBatch, used by TemplateResolver.ResolveAll) checks
+    /// calls in a row (see NamedAssetRegistry.BeginBatch/EndBatch) checks
     /// for this via an `is`/`as` pattern rather than every IAssetStorageService implementation being forced
     /// to provide a no-op for a concept that may not apply to it at all (e.g. a future Standalone backend
     /// doing its own direct file I/O has no equivalent cost to defer).
