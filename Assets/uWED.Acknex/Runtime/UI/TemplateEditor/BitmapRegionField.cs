@@ -19,24 +19,20 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
     /// </summary>
     internal sealed class BitmapRegionField : VisualElement
     {
-        const float ViewHeight = 280f;
         const float PreviewBox = 128f;
         // Cell layouts a Font image can have: columns x rows.
         static readonly (int Columns, int Rows)[] FontLayouts = { (32, 4), (11, 1) };
-        const string GridKey = "uWED.Acknex::BitmapRegionField::grid";
-        const string GridSizeKey = "uWED.Acknex::BitmapRegionField::gridSize";
         const string ResolutionKey = "uWED.Acknex::BitmapRegionField::ovlyResolution";
 
         // Screen resolutions an Ovly was made for; the preview is stretched to the aspect they imply.
         static readonly (int Width, int Height)[] OvlyResolutions = { (320, 200), (320, 240), (320, 400), (640, 480), (800, 600) };
         const float StandardAspect = 0.75f;
-        const string Pow2Key = "uWED.Acknex::BitmapRegionField::pow2";
+        const string PrefsKey = "uWED.Acknex::BitmapRegionField";
 
         readonly Func<TemplateEditSession> m_session;
         readonly Action m_refreshHost;
-        readonly BitmapRegionView m_view = new BitmapRegionView();
+        readonly BitmapRegionPanel m_panel = new BitmapRegionPanel { PrefsKey = PrefsKey };
         readonly Label m_status = new Label();
-        readonly Label m_zoom = new Label();
         readonly VisualElement m_previewHost = new VisualElement();
         readonly VisualElement m_previewBox = new VisualElement();
         readonly DropdownField m_resolution;
@@ -44,8 +40,6 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         RectInt m_lastRegion;
         bool m_isOvly;
         readonly Image m_previewImage = new Image();
-        readonly Button m_regionButton;
-        readonly Toggle m_pow2;
         readonly Button[] m_fromImage = new Button[FontLayouts.Length];
         Texture2D m_texture;
         string m_key;
@@ -93,44 +87,6 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_status.style.marginBottom = 2;
             Add(m_status);
 
-            var bar = new VisualElement();
-            bar.style.flexDirection = FlexDirection.Row;
-            bar.style.flexWrap = Wrap.Wrap;
-            bar.style.alignItems = Align.Center;
-            bar.style.marginBottom = 2;
-            m_zoom.style.marginRight = 12;
-            bar.Add(m_zoom);
-            bar.Add(new Button(() => m_view.Fit()) { text = "Fit" });
-            m_regionButton = new Button(() => m_view.FitRegion()) { text = "Region" };
-            bar.Add(m_regionButton);
-            bar.Add(new Button(() => m_view.SetZoom(1f)) { text = "1:1" });
-            var reload = new Button(Reload) { text = "Reload" };
-            reload.style.marginRight = 12;
-            bar.Add(reload);
-
-            var grid = new Toggle { text = "Grid", value = GetBool(GridKey, false) };
-            var gridSize = new IntegerField { value = Mathf.Max(1, (int)GetFloat(GridSizeKey, 64f)), isDelayed = true };
-            gridSize.style.width = 44;
-            grid.RegisterValueChangedCallback(evt => { SetBool(GridKey, evt.newValue); ApplyGrid(grid.value, gridSize.value); });
-            gridSize.RegisterValueChangedCallback(evt =>
-            {
-                int size = Mathf.Max(1, evt.newValue);
-                gridSize.SetValueWithoutNotify(size);
-                SetFloat(GridSizeKey, size);
-                ApplyGrid(grid.value, size);
-            });
-            bar.Add(grid);
-            gridSize.style.marginRight = 12;
-            bar.Add(gridSize);
-
-            m_pow2 = new Toggle { text = "Pow2", value = GetBool(Pow2Key, false), tooltip = "Snap the size of the region to powers of two while dragging" };
-            m_pow2.RegisterValueChangedCallback(evt =>
-            {
-                SetBool(Pow2Key, evt.newValue);
-                m_view.SnapPow2 = evt.newValue;
-            });
-            bar.Add(m_pow2);
-
             m_fontRow.style.flexDirection = FlexDirection.Row;
             m_fontRow.style.flexShrink = 0;
             m_fontRow.style.alignItems = Align.Center;
@@ -146,19 +102,16 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 m_fromImage[i].style.flexShrink = 0;
                 m_fontRow.Add(m_fromImage[i]);
             }
-            bar.Add(m_fontRow);
-            Add(bar);
-
-            ApplyGrid(grid.value, gridSize.value);
-            m_view.SnapPow2 = m_pow2.value;
-            m_view.style.height = ViewHeight;
-            m_view.RegionChanged += OnRegionChanged;
-            m_view.RegionPreview += region => UpdateCutout(region);
-            m_view.ZoomChanged += () => m_zoom.text = $"{m_view.Zoom * 100f:0}%";
-            Add(m_view);
+            m_panel.AddToolbarItem(m_fontRow);
+            m_panel.ReloadRequested += Reload;
+            View.RegionChanged += OnRegionChanged;
+            View.RegionPreview += region => UpdateCutout(region);
+            Add(m_panel);
 
             RegisterCallback<DetachFromPanelEvent>(_ => ReleaseTexture());
         }
+
+        BitmapRegionView View => m_panel.View;
 
         /// <summary>The cutout preview, to be placed by the host.</summary>
         public VisualElement Preview => m_previewHost;
@@ -185,12 +138,10 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_isOvly = asset is AssetOvly;
             m_previewHost.style.display = isFont ? DisplayStyle.None : DisplayStyle.Flex;
             m_resolution.style.display = m_isOvly ? DisplayStyle.Flex : DisplayStyle.None;
-            m_regionButton.style.display = isFont ? DisplayStyle.None : DisplayStyle.Flex;
-            m_pow2.style.display = isFont ? DisplayStyle.None : DisplayStyle.Flex;
             m_fontRow.style.display = isFont ? DisplayStyle.Flex : DisplayStyle.None;
 
-            m_view.SetRegionVisible(!isFont);
-            m_view.SetEditable(!isFont && session.IsEditing);
+            m_panel.ShowRegion = !isFont;
+            View.SetEditable(!isFont && session.IsEditing);
             m_error = null;
             if (isFont)
             {
@@ -198,8 +149,8 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             }
             else
             {
-                m_view.ClearCellGrid();
-                m_view.SetRegion(asset.X, asset.Y, asset.Dx, asset.Dy);
+                View.ClearCellGrid();
+                View.SetRegion(asset.X, asset.Y, asset.Dx, asset.Dy);
                 UpdateCutout(EffectiveRegion(asset.X, asset.Y, asset.Dx, asset.Dy));
             }
 
@@ -224,7 +175,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
                 button.SetEnabled(false);
             if (m_texture == null)
             {
-                m_view.ClearCellGrid();
+                View.ClearCellGrid();
                 return;
             }
 
@@ -251,20 +202,20 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (chosen >= 0)
             {
                 var layout = FontLayouts[chosen];
-                m_view.SetCellGrid(font.Width, font.Height, layout.Columns, layout.Rows, true);
+                View.SetCellGrid(font.Width, font.Height, layout.Columns, layout.Rows, true);
                 m_cutout = $"{layout.Columns} x {layout.Rows} cells of {font.Width} x {font.Height}";
                 return;
             }
 
             if (fallback < 0)
             {
-                m_view.SetCellGrid(font.Width, font.Height, FontLayouts[0].Columns, FontLayouts[0].Rows, false);
+                View.SetCellGrid(font.Width, font.Height, FontLayouts[0].Columns, FontLayouts[0].Rows, false);
                 m_error = $"image {width} x {height} is not a multiple of {LayoutNames()}";
                 return;
             }
 
             var shown = FontLayouts[fallback];
-            m_view.SetCellGrid(font.Width, font.Height, shown.Columns, shown.Rows, false);
+            View.SetCellGrid(font.Width, font.Height, shown.Columns, shown.Rows, false);
             m_error = $"cell size {font.Width} x {font.Height} does not fit the image: {LayoutNames()} cells expected, e.g. {shown.Columns} x {shown.Rows} cells of {width / shown.Columns} x {height / shown.Rows}";
         }
 
@@ -296,7 +247,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         {
             ReleaseTexture();
             m_texture = texture;
-            m_view.SetTexture(texture);
+            View.SetTexture(texture);
             m_previewImage.image = texture;
             m_previewImage.style.display = texture == null ? DisplayStyle.None : DisplayStyle.Flex;
             m_imageStatus = string.IsNullOrEmpty(note) ? status : $"{status} - {note}";
@@ -305,7 +256,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (texture == null)
             {
                 m_key = null;
-                m_view.ClearCellGrid();
+                View.ClearCellGrid();
             }
 
             UpdateStatus();
@@ -316,7 +267,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             if (m_texture == null)
                 return;
 
-            m_view.SetTexture(null);
+            View.SetTexture(null);
             m_previewImage.image = null;
             BitmapSheets.Release(m_texture);
             m_texture = null;
@@ -382,8 +333,6 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             UpdateStatus();
         }
 
-        void ApplyGrid(bool on, int size) => m_view.GridSize = on ? size : 0;
-
         void OnRegionChanged(RectInt region)
         {
             var session = m_session();
@@ -412,15 +361,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
             m_refreshHost();
         }
 
-        static bool GetBool(string key, bool fallback) => ServiceLocator.TryGet<IPrefsProvider>(out var prefs) ? prefs.GetBool(key, fallback) : fallback;
-
         static float GetFloat(string key, float fallback) => ServiceLocator.TryGet<IPrefsProvider>(out var prefs) ? prefs.GetFloat(key, fallback) : fallback;
-
-        static void SetBool(string key, bool value)
-        {
-            if (ServiceLocator.TryGet<IPrefsProvider>(out var prefs))
-                prefs.SetBool(key, value);
-        }
 
         static void SetFloat(string key, float value)
         {

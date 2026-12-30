@@ -165,3 +165,57 @@
     justify-content: flex-end;
     margin-top: 10px;
 }
+
+/* ---------------- Shared edit bar ---------------- */
+
+.manip-edit-bar {
+    background-color: rgb(38, 38, 38);
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-top: 6px;
+    margin-bottom: 8px;
+}
+
+.manip-edit-bar-header {
+    flex-direction: row;
+    align-items: center;
+}
+
+.manip-edit-bar-title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: rgb(220, 220, 220);
+    -unity-font-style: bold;
+}
+
+.manip-edit-bar-note {
+    color: rgb(150, 150, 150);
+    font-size: 11px;
+}
+
+.manip-edit-bar-note--empty {
+    display: none;
+}
+
+.manip-edit-bar-buttons {
+    flex-direction: row;
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+.manip-edit-bar-button {
+    height: 18px;
+    padding: 0 8px;
+    margin: 0 0 0 6px;
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: transparent;
+    background-color: rgb(65, 65, 65);
+    color: rgb(220, 220, 220);
+}
+
+.manip-edit-bar-button:hover {
+    background-color: rgb(85, 85, 85);
+}

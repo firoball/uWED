@@ -6,6 +6,7 @@ using uWED.Acknex.Runtime.Model.Templates;
 using uWED.Acknex.Runtime.Registry;
 using uWED.Acknex.Runtime.UI.Manipulator;
 using uWED.Runtime.UI.Manipulator;
+using uWED.Runtime.UI.Editing;
 
 namespace uWED.Acknex.Runtime.UI.TemplateEditor
 {
@@ -261,7 +262,7 @@ namespace uWED.Acknex.Runtime.UI.TemplateEditor
         static void ExcludeBarButtonsFromFocusOrder(TemplateTab tab)
         {
             tab.Query<Button>()
-                .Where(button => button.parent != null && button.parent.ClassListContains(AcknexManipulatorStyles.TemplateBarButtons))
+                .Where(button => button.parent != null && button.parent.ClassListContains(SharedEditBar.ButtonRowClass))
                 .ForEach(button => button.focusable = false);
         }
 
