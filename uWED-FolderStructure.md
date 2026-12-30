@@ -71,7 +71,7 @@ Editor/
 └── Platform/
 ```
 
-- **`Bootstrap/`** — the actual Unity entry point(s): `EditorWindow`, `[MenuItem]`, menu wiring — calls into `Runtime/Bootstrap/` for the shared setup.
+- **`Bootstrap/`** — the actual Unity entry point(s): `EditorWindow` with its open and close events, `[MenuItem]`, menu wiring — calls into `Runtime/Bootstrap/` for the shared setup.
 - **`AssetInspector/`** — custom inspectors/editors for the map asset.
 - **`Platform/`** — the UnityEditor-backed implementation of each `Runtime/Platform/` interface, plus the map `ScriptableObject` wrapper and its loader/writer, and the asset storage.
 
@@ -115,7 +115,7 @@ uWED.Acknex/
 
 - **`Runtime/Model/Assets/`** — classic asset types (Bmap, Ovly, Font, Flic, Model, Sound, Music, Palette).
 - **`Runtime/Model/Templates/`** — the Texture/Wall/Thing/Actor/Region/Way templates (shared "type" definitions).
-- **`Runtime/Registry/`** — template and asset registries, name/target resolvers, template synchronizer.
+- **`Runtime/Registry/`** — media registries, template, target and palette resolvers, template synchronizer.
 - **`Runtime/Script/`** — WDL script import (loader, importer, property maps, import session and messages).
 - **`Runtime/Bitmaps/`** — palettes, cutouts, texture frames and side sources.
 - **`Runtime/UI/TemplateEditor/`** — template property panel, grid/reference/bitmap/palette fields, template panes and layouts.
