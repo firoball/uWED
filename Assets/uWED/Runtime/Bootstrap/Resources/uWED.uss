@@ -53,6 +53,11 @@
     margin-right: 2px;
 }
 
+.uwed-view-button--active {
+    background-color: rgb(70, 96, 124);
+    color: rgb(255, 255, 255);
+}
+
 /* Grid / snap controls */
 .uwed-grid-control {
     flex-grow: 0;

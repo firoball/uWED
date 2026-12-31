@@ -43,7 +43,7 @@ namespace uWED.Editor.Bootstrap
 
             ServiceLocator.Register<IPrefsProvider>(new EditorPrefsProvider());
             ServiceLocator.Register<IFileDialog>(new EditorFileDialog());
-            ServiceLocator.Register<IDefaultsProvider>(new EditorDefaultsProvider());
+            ServiceLocator.Register<IDefaultsProvider>(new DefaultsProvider());
         }
     }
 }

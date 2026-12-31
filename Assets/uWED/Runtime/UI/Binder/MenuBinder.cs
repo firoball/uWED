@@ -3,6 +3,7 @@ using System.Globalization;
 using UI.Controls;
 using UnityEngine;
 using UnityEngine.UIElements;
+using uWED.Runtime.Core.Model;
 using uWED.Runtime.Core.Utilities;
 using uWED.Runtime.Platform;
 using uWED.Runtime.UI.EventBus;
@@ -14,6 +15,8 @@ namespace uWED.Runtime.UI.Binder
 {
     public class MenuBinder
     {
+        private const string c_activeViewClass = "uwed-view-button--active";
+
         private Label m_gridSizeValue;
         private Label m_angleSizeValue;
 
@@ -23,7 +26,9 @@ namespace uWED.Runtime.UI.Binder
             BindFileMenu(menuParent, onEditorClose);
             BindAssetMenu(menuParent, manipulatorUxml, windowParent, settings);
             BindEditorMode(ev, eh, menuParent);
+            BindViewButtons(ev, menuParent);
             BindSnapControl(ev, menuParent);
+            BindBrightness(ev, menuParent);
             BindHelpButton(eh, menuParent);
 
         }
@@ -93,6 +98,37 @@ namespace uWED.Runtime.UI.Binder
                 Debug.LogError("Element 'editorModes' not found.");
         }
     
+        private void BindViewButtons(EditorView ev, VisualElement parent)
+        {
+            if (parent.Q("construct") is not Button construct || parent.Q("design") is not Button design)
+            {
+                Debug.LogError("Element 'construct' or 'design' not found.");
+                return;
+            }
+
+            void ShowActive(EditorStatus.View view)
+            {
+                construct.EnableInClassList(c_activeViewClass, view == EditorStatus.View.Construct);
+                design.EnableInClassList(c_activeViewClass, view == EditorStatus.View.Design);
+            }
+
+            ShowActive(EditorStatus.View.Construct);
+            EditorEventBus.Instance.ViewChanged.Subscribe(ShowActive);
+            construct.clicked += () => ev.Interface.OnSetView(EditorStatus.View.Construct);
+            design.clicked += () => ev.Interface.OnSetView(EditorStatus.View.Design);
+        }
+
+        private void BindBrightness(EditorView ev, VisualElement parent)
+        {
+            if (parent.Q("brightness") is Slider brightness)
+            {
+                EditorEventBus.Instance.BrightnessChanged.Subscribe(v => brightness.SetValueWithoutNotify(v));
+                brightness.RegisterCallback<ChangeEvent<float>>(ev.Interface.OnSetBrightness);
+            }
+            else
+                Debug.LogError("Element 'brightness' not found.");
+        }
+
         private void BindSnapControl(EditorView ev, VisualElement parent)
         {
             SliderInt angleSize = parent.Q("angleSize") as SliderInt;
