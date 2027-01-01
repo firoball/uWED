@@ -9,6 +9,7 @@ using uWED.Acknex.Runtime.Registry;
 using uWED.Runtime.Platform;
 using AssetFont = uWED.Acknex.Runtime.Model.Assets.Font;
 using AssetModel = uWED.Acknex.Runtime.Model.Assets.Model;
+using uWED.Editor.Platform;
 using uWED.Runtime.Registry;
 
 namespace uWED.Acknex.Editor.AssetMenu
@@ -96,23 +97,12 @@ namespace uWED.Acknex.Editor.AssetMenu
                     AssetDatabase.SaveAssetIfDirty(typed);
                 }
 
-                RenameFileToName(typed);
+                EditorAssetStorageService.RenameFile(typed);
             }
             else if (registry.ByName.TryGetValue(typed.Name, out var other) && other != null)
             {
                 registry.Rename(typed, registry.UniqueName($"{typed.Name}__copy"));
             }
-        }
-
-        static void RenameFileToName(T template)
-        {
-            string path = AssetDatabase.GetAssetPath(template);
-            if (Path.GetFileNameWithoutExtension(path) == template.Name)
-                return;
-
-            string error = AssetDatabase.RenameAsset(path, template.Name);
-            if (!string.IsNullOrEmpty(error))
-                Debug.LogWarning($"Template file '{path}' could not be renamed to '{template.Name}': {error}", template);
         }
 
         public AcknexAsset Create(string baseName)

@@ -5,7 +5,7 @@ namespace uWED.Runtime.UI.Manipulator
     /// <summary>
     /// Sanitizes freshly-typed names (not existing list entries, which stay
     /// untouched - see INameProvider). Rules: trim, lowercase, keep only
-    /// [a-z0-9_].
+    /// [a-z0-9_] and, except as first character, '-' and '?'.
     /// </summary>
     public static class NameSanitizer
     {
@@ -17,14 +17,11 @@ namespace uWED.Runtime.UI.Manipulator
             input = input.Trim().ToLowerInvariant();
 
             var sb = new StringBuilder(input.Length);
-            bool first = true;
             foreach (char c in input)
             {
-                if ((c >= 'a' && c <= 'z') || (c == '_') || (!first && (c >= '0' && c <= '9')))
-                {
+                bool word = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+                if (word || (sb.Length > 0 && (c == '-' || c == '?')))
                     sb.Append(c);
-                    first = false;
-                }
             }
 
             return sb.ToString();

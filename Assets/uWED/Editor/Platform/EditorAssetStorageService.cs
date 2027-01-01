@@ -64,7 +64,7 @@ namespace uWED.Editor.Platform
             string folder = FolderFor<T>();
             EnsureFolder(folder);
 
-            string path = $"{folder}/{name}.asset";
+            string path = $"{folder}/{FileName(name)}.asset";
             if (m_createdPaths.Contains(path) || System.IO.File.Exists(path))
                 path = AssetDatabase.GenerateUniqueAssetPath(path);
             AssetDatabase.CreateAsset(asset, path);
@@ -93,15 +93,37 @@ namespace uWED.Editor.Platform
             return result;
         }
 
+        /// <summary>File name of the asset called name, without extension. '?' is allowed in names, but not
+        /// in file names.</summary>
+        static string FileName(string name) => name.Replace("?", string.Empty);
+
+        /// <summary>Renames asset's backing .asset file to match its Name, numbered ("name 1") if another file
+        /// already has that name. A file which already matches is kept.</summary>
+        public static void RenameFile(NamedAsset asset)
+        {
+            string path = AssetDatabase.GetAssetPath(asset);
+            string current = System.IO.Path.GetFileNameWithoutExtension(path);
+            string file = FileName(asset.Name);
+            if (current == file || (current.StartsWith(file + " ") && int.TryParse(current.Substring(file.Length + 1), out _)))
+                return;
+
+            string folder = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
+            string target = $"{folder}/{file}.asset";
+            if (System.IO.File.Exists(target))
+                target = AssetDatabase.GenerateUniqueAssetPath(target);
+
+            string error = AssetDatabase.RenameAsset(path, System.IO.Path.GetFileNameWithoutExtension(target));
+            if (!string.IsNullOrEmpty(error))
+                Debug.LogWarning($"Asset file '{path}' could not be renamed to '{target}': {error}", asset);
+        }
+
         /// <summary>Sets asset's Name and renames its backing .asset file to match.</summary>
         public void Rename<T>(T asset, string newName) where T : NamedAsset
         {
             asset.Name = newName;
             EditorUtility.SetDirty(asset);
 
-            string error = AssetDatabase.RenameAsset(AssetDatabase.GetAssetPath(asset), newName);
-            if (!string.IsNullOrEmpty(error))
-                Debug.LogWarning($"EditorAssetStorageService.Rename: {error}");
+            RenameFile(asset);
 
             SaveAssetsUnlessBatching();
         }
@@ -112,7 +134,7 @@ namespace uWED.Editor.Platform
             string folder = FolderFor<T>();
             EnsureFolder(folder);
 
-            string destPath = AssetDatabase.GenerateUniqueAssetPath($"{folder}/{newName}.asset");
+            string destPath = AssetDatabase.GenerateUniqueAssetPath($"{folder}/{FileName(newName)}.asset");
             if (!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(source), destPath))
             {
                 Debug.LogError($"EditorAssetStorageService.Clone: failed to copy to {destPath}");
